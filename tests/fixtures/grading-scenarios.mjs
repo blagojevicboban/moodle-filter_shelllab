@@ -81,6 +81,28 @@ const CONFLICT = {
     ],
 };
 
+const TEAM = {
+    schema: 'shelllab-v1',
+    mode: 'git',
+    cwd: '/home/student/repo',
+    git: {
+        path: '/home/student/repo',
+        history: [{commit: 'Shared base', files: {'team.txt': 'base\n'}}],
+        remote: {
+            name: 'origin',
+            path: '/srv/git/team.git',
+            ahead: [{commit: 'Teammate', files: {'notes.txt': 'hi\n'}}],
+        },
+    },
+    assertions: [
+        {type: 'git_file_tracked', branch: 'main', file: 'notes.txt', weight: 1},
+        {type: 'git_file_tracked', branch: 'main', file: 'mine.txt', weight: 1},
+        {type: 'git_remote_synced', remote: 'origin', branch: 'main', weight: 2},
+        {type: 'git_tag_exists', tag: 'v1.0', weight: 1},
+        {type: 'git_clean_working_tree', weight: 1},
+    ],
+};
+
 export const FIXTURES = [
     {name: 'logs-correct', scenario: LOGS,
         commands: ['grep 404 logs/access.log > errors.txt', 'chmod 600 errors.txt']},
@@ -97,4 +119,9 @@ export const FIXTURES = [
     {name: 'conflict-unresolved', scenario: CONFLICT, commands: ['git merge en']},
     {name: 'conflict-markers-committed', scenario: CONFLICT,
         commands: ['git merge en', 'git add .', 'git commit -m "Spojeno"']},
+    {name: 'remote-synced-and-tagged', scenario: TEAM,
+        commands: ['git pull', 'echo mine > mine.txt', 'git add mine.txt', 'git commit -m "My work"',
+            'git tag -a v1.0 -m "Release 1"', 'git push']},
+    {name: 'remote-not-pushed', scenario: TEAM,
+        commands: ['git pull', 'echo mine > mine.txt', 'git add mine.txt', 'git commit -m "My work"']},
 ];

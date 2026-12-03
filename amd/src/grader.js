@@ -29,7 +29,7 @@ import {gitObjectId, utf8} from './engine/sha1';
 export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 'file_content_equals', 'file_content_regex',
     'file_mode', 'file_owner', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used', 'max_commands',
     'last_exit_code', 'git_branch_exists', 'git_head_branch', 'git_commit_count', 'git_file_tracked',
-    'git_clean_working_tree', 'git_merged_into', 'git_tag_exists'];
+    'git_clean_working_tree', 'git_merged_into', 'git_tag_exists', 'git_remote_synced'];
 
 /**
  * Normalise a path (no "." or "..", no trailing slash).
@@ -74,7 +74,7 @@ const repoOf = (snap, a) => {
     if (typeof a.repo === 'string') {
         return repos.find((r) => r.root === norm(a.repo)) || null;
     }
-    return repos[0] || null;
+    return repos.find((r) => !r.bare) || repos[0] || null;
 };
 
 /**
@@ -266,6 +266,24 @@ export const check = (snap, a) => {
             const from = tipOf(repo, a.branch);
             const into = tipOf(repo, a.into || 'HEAD');
             return !!from && !!into && ancestors(repo, into).has(from);
+        }
+        case 'git_remote_synced': {
+            const remoteName = typeof a.remote === 'string' && a.remote ? a.remote : 'origin';
+            const headBranch = repo.head && repo.head.ref ? repo.head.ref.replace(/^refs\/heads\//, '') : 'main';
+            const branchName = typeof a.branch === 'string' && a.branch ? a.branch : headBranch;
+            const localTip = tipOf(repo, branchName);
+            const url = repo.remotes && repo.remotes[remoteName];
+            if (!localTip || typeof url !== 'string') {
+                return false;
+            }
+            const remoteRoot = url.startsWith('/') ? norm(url) : norm(`${repo.root}/${url}`);
+            const repos = Array.isArray(snap.repos) ? snap.repos : [];
+            const remoteRepo = repos.find((r) => r.root === remoteRoot);
+            if (!remoteRepo) {
+                return false;
+            }
+            const remoteTip = remoteRepo.refs && remoteRepo.refs[`refs/heads/${branchName}`];
+            return !!remoteTip && ancestors(remoteRepo, remoteTip).has(localTip);
         }
         default:
             return false;

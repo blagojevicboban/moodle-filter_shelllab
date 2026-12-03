@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 (2026120302), 2026-12-03
+
+- Phase 2, the Git set.
+- Inspection and undo commands: `diff` (working tree, `--staged`/`--cached`, commit ranges, `--stat`, `--name-only`,
+  `--name-status`, paths), `show` (commit diff, `--stat`, `<rev>:<path>`), `log` (`--graph`, `--stat`, `-p`,
+  `--format`/`--pretty`, paths), `reset` (`--soft`, `--mixed`, `--hard`, paths), `restore` (`--staged`, `--source`),
+  `revert` (with conflicts and `--abort`/`--continue`), `tag` (lightweight and annotated `-a -m` with tag objects),
+  `rm` with safety checks, `mv`, `commit --amend`, `cat-file`, and `reflog`.
+- Local bare remotes in the virtual file system: `init --bare`, `clone`, `remote` (`-v`, `add`, `remove`, `get-url`,
+  `set-url`), `fetch`, `pull` (fast-forward and merge), `push` (`-u`, new branches, non-fast-forward rejection),
+  `branch -a/-r/-vv`, upstream ahead/behind status, and `git.remote` in scenarios.
+- History rewriting and stash: `cherry-pick` (with conflicts, `--continue`, `--abort`), `rebase` (with conflicts,
+  `--continue`, `--abort`, `--skip`), and `stash` (`push`, `-m`, `-u`, `list`, `show`, `pop`, `apply`, `drop`, `clear`).
+- Live SVG Git commit graph (`ui/git_graph.js`) with branch lanes, HEAD, branch, tag and remote badges, refreshed after
+  every command, plus a Graph toggle button in the toolbar (`ui.showGitGraph`, on by default in `git` mode).
+- `git_remote_synced` assertion in `grader.js` and bare repositories included in snapshots.
+- 8 ready Git exercises (`git-first-repo`, `git-branch`, `git-merge-ff`, `git-merge-conflict`, `git-rebase`, `git-undo`,
+  `git-stash`, `git-team`) with model solutions and translations in en, sr_lt and sr_cr.
+- Differential tests: 271 command sequences, all identical to bash 5.2, coreutils 9.4 and git 2.43.
+
 ## 0.2.0 (2026120301), 2026-12-03
 
 - Phase 1, the Linux set. Shell language: if, for (also arithmetic for), while, until, case, functions with local and

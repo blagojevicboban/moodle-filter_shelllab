@@ -43,6 +43,9 @@ export const runCase = (c) => {
     }
     const tree = {};
     for (const [p, e] of Object.entries(sh.dump('/home/student'))) {
+        if (/(^|\/)[^/]*\.git(\/|$)/.test(p)) {
+            continue;
+        }
         tree[p] = e.type === 'file' ? {type: e.type, mode: e.mode, content: e.content}
             : (e.type === 'link' ? {type: e.type, mode: e.mode, target: e.target} : {type: e.type, mode: e.mode});
     }

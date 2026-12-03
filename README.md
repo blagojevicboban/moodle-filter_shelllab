@@ -4,9 +4,11 @@ ShellLab turns an embedded exercise into a live Linux terminal with a virtual fi
 the browser: no server, container or virtual machine per student, and nothing the student types can reach the real
 server.
 
-**Status: 0.2.0 alpha (phase 1).** The Linux set is done: the shell language for scripts, about 85 commands, a
-terminal with colours, Tab completion and history search, a file tree, the nano editor and 22 ready exercises with a
-Check button. The Git set (graph, rebase, stash, remotes) comes in phase 2.
+**Status: 0.3.0 alpha (phase 2).** Both the Linux set and the Git set are done: the shell language for scripts, about 85
+Linux commands, the full Git workflow (`diff`, `show`, `log --graph`, `reset`, `restore`, `revert`, `tag`, `mv`, `rm`,
+`commit --amend`, `reflog`, bare remotes with `clone`/`remote`/`fetch`/`pull`/`push`, `cherry-pick`, `rebase`, `stash`),
+a terminal with colours, Tab completion and history search, a file tree, a live SVG Git commit graph, the nano editor and
+30 ready exercises (22 Linux + 8 Git) with a Check button.
 
 ## What it has
 
@@ -16,7 +18,12 @@ Check button. The Git set (graph, rebase, stash, remotes) comes in phase 2.
 - **Commands:** files (`ls`, `cp`, `mv`, `ln`, `rm`, `rmdir`, `mkdir`, `touch`, `tree`, `stat`, `find`, `chmod`,
   `chown`, `chgrp`, `du`), text (`cat`, `grep`, `head`, `tail`, `sort`, `uniq`, `cut`, `tr`, `tee`, `wc`, `diff`, `nl`,
   `rev`, `seq`, `printf`, `sed`, `awk`), system (`sudo`, `useradd`, `usermod`, `groupadd`, `passwd`, `id`, `groups`,
-  `ps`, `env`, `which`, `type`, `uname`, `date`), `tar`, `man`, `help` and Git (`init` to `merge` with conflicts).
+  `ps`, `env`, `which`, `type`, `uname`, `date`), `tar`, `man`, `help` and Git (`init` including `--bare`, `clone`,
+  `remote`, `fetch`, `pull`, `push`, `add`, `rm`, `mv`, `commit` including `--amend`, `status`, `diff`, `show`, `log`
+  with `--graph`/`--stat`/`-p`/`--format`, `branch -a/-r/-vv`, `switch`, `checkout`, `merge`, `reset`, `restore`,
+  `revert`, `cherry-pick`, `rebase`, `stash`, `tag`, `reflog`, `rev-parse`, `cat-file`, `config`).
+- **Live Git graph** beside the terminal (`ui.showGitGraph`, on by default in `git` mode) showing commit lanes, `HEAD`,
+  branches, tags and remote-tracking refs, refreshed after every command.
 - **Terminal:** ANSI colours (`ls --color`, `grep --color`), Tab completion (commands, paths, `~`, variables), history
   with the arrow keys, Ctrl+R, Ctrl+C, Ctrl+L, Ctrl+A/E/U/K/W, continuation lines and a key bar on touch screens.
 - **File tree** beside the terminal with permissions and owners, refreshed after every command (`ui.showFileTree`).
@@ -29,16 +36,17 @@ Check button. The Git set (graph, rebase, stash, remotes) comes in phase 2.
 
 ## Ready exercises
 
-A scenario with `"preset": "<id>"` loads one of 22 Linux exercises with its files, task text and checks; the Check
-button shows which checks pass. The ids, in course order: `first-steps`, `navigate`, `organize`, `backup-copy`,
-`cleanup`, `make-executable`, `shared-folder`, `symlink`, `write-file`, `append-log`, `grep-errors`, `count-lines`,
-`sort-unique`, `top-visitor`, `cut-column`, `sed-config`, `awk-total`, `find-logs`, `script-greet`, `script-backup`,
-`users-groups`, `archive`. Own files and checks of the scenario are added to those of the preset.
+A scenario with `"preset": "<id>"` loads one of 30 exercises (22 Linux and 8 Git) with its files, task text and checks;
+the Check button shows which checks pass. Linux ids: `first-steps`, `navigate`, `organize`, `backup-copy`, `cleanup`,
+`make-executable`, `shared-folder`, `symlink`, `write-file`, `append-log`, `grep-errors`, `count-lines`, `sort-unique`,
+`top-visitor`, `cut-column`, `sed-config`, `awk-total`, `find-logs`, `script-greet`, `script-backup`, `users-groups`,
+`archive`. Git ids: `git-first-repo`, `git-branch`, `git-merge-ff`, `git-merge-conflict`, `git-rebase`, `git-undo`,
+`git-stash`, `git-team`. Own files and checks of the scenario are added to those of the preset.
 
 ## Tested against real bash and git
 
-`tests/differential/` holds 239 command sequences. `devtools/shelllab-diff.mjs` runs them in bash 5.2, coreutils 9.4
-and git 2.43 (WSL, `LC_ALL=C.UTF-8`) and in the engine and compares output, exit codes and the final files: all 239 are
+`tests/differential/` holds 271 command sequences. `devtools/shelllab-diff.mjs` runs them in bash 5.2, coreutils 9.4
+and git 2.43 (WSL, `LC_ALL=C.UTF-8`) and in the engine and compares output, exit codes and the final files: all 271 are
 identical. The expected results are stored in `tests/differential/expected.json`, so CI runs the comparison without
 bash. The unit tests also run the model solution of every ready exercise.
 

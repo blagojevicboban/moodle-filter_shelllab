@@ -29,6 +29,7 @@
     * task - task text of the exercise (may be empty)
     * checkable - the exercise has checks and a Check button
     * filetree - show the file tree
+    * gitgraph - show the live Git commit graph
 
     Example context (json):
     {
@@ -37,7 +38,8 @@
         "title": "First steps",
         "task": "Create the folder projects and the empty file notes.txt in it.",
         "checkable": true,
-        "filetree": true
+        "filetree": true,
+        "gitgraph": false
     }
 }}
 <div class="shelllab" data-region="shelllab">
@@ -47,6 +49,10 @@
         <button type="button" class="btn btn-secondary btn-sm" data-action="files" aria-pressed="true"
             aria-controls="{{uid}}-files">{{#str}}files, filter_shelllab{{/str}}</button>
         {{/filetree}}
+        {{#gitgraph}}
+        <button type="button" class="btn btn-secondary btn-sm" data-action="graph" aria-pressed="true"
+            aria-controls="{{uid}}-graph">{{#str}}gitgraph, filter_shelllab{{/str}}</button>
+        {{/gitgraph}}
         {{^readonly}}
         {{#checkable}}
         <button type="button" class="btn btn-primary btn-sm" data-action="check">{{#str}}check, filter_shelllab{{/str}}</button>
@@ -82,6 +88,9 @@
             {{/readonly}}
             <div class="shelllab-editor-host" data-region="editor-host" hidden></div>
         </div>
+        {{#gitgraph}}
+        <div class="shelllab-graph" id="{{uid}}-graph" data-region="graph" hidden></div>
+        {{/gitgraph}}
         {{#filetree}}
         <div class="shelllab-files" id="{{uid}}-files" data-region="files"></div>
         {{/filetree}}

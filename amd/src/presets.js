@@ -216,6 +216,156 @@ export const PRESETS = {
             {type: 'file_content_regex', path: `${H}/project.tar.gz`, pattern: 'project/src/main\\.c'},
         ],
     },
+    'git-first-repo': {
+        mode: 'git',
+        cwd: `${H}/project`,
+        files: {[`${H}/project`]: {type: 'dir'}},
+        assertions: [
+            {type: 'git_commit_count', min: 1},
+            {type: 'git_file_tracked', file: 'README.md'},
+            {type: 'git_tag_exists', tag: 'v1.0'},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
+    'git-branch': {
+        mode: 'git',
+        cwd: `${H}/repo`,
+        files: {},
+        git: {
+            path: `${H}/repo`,
+            history: [{commit: 'Initial commit', files: {'app.txt': 'v1\n'}}],
+        },
+        assertions: [
+            {type: 'git_branch_exists', branch: 'feature'},
+            {type: 'git_file_tracked', branch: 'feature', file: 'feature.txt'},
+            {type: 'git_head_branch', branch: 'main'},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
+    'git-merge-ff': {
+        mode: 'git',
+        cwd: `${H}/repo`,
+        files: {},
+        git: {
+            path: `${H}/repo`,
+            history: [
+                {commit: 'Initial commit', files: {'app.txt': 'v1\n'}},
+                {branch: 'hotfix'},
+                {'switch': 'hotfix'},
+                {commit: 'Add hotfix', files: {'fix.txt': 'fixed\n'}},
+                {'switch': 'main'},
+            ],
+        },
+        assertions: [
+            {type: 'git_head_branch', branch: 'main'},
+            {type: 'git_file_tracked', branch: 'main', file: 'fix.txt'},
+            {type: 'git_commit_count', branch: 'main', expected: 2},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
+    'git-merge-conflict': {
+        mode: 'git',
+        cwd: `${H}/repo`,
+        files: {},
+        git: {
+            path: `${H}/repo`,
+            history: [
+                {commit: 'Initial config', files: {'config.txt': 'port=8080\n'}},
+                {branch: 'feature'},
+                {'switch': 'feature'},
+                {commit: 'Use port 9090', files: {'config.txt': 'port=9090\n'}},
+                {'switch': 'main'},
+                {commit: 'Use port 3000', files: {'config.txt': 'port=3000\n'}},
+            ],
+        },
+        assertions: [
+            {type: 'git_merged_into', branch: 'feature', into: 'main'},
+            {type: 'file_content_equals', path: `${H}/repo/config.txt`, expected: 'port=9090'},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
+    'git-rebase': {
+        mode: 'git',
+        cwd: `${H}/repo`,
+        files: {},
+        git: {
+            path: `${H}/repo`,
+            history: [
+                {commit: 'Base', files: {'base.txt': 'base\n'}},
+                {branch: 'feature'},
+                {commit: 'Main update', files: {'main.txt': 'main\n'}},
+                {'switch': 'feature'},
+                {commit: 'Feature work', files: {'feat.txt': 'feat\n'}},
+            ],
+        },
+        assertions: [
+            {type: 'git_head_branch', branch: 'feature'},
+            {type: 'git_merged_into', branch: 'main', into: 'feature'},
+            {type: 'git_commit_count', branch: 'feature', expected: 3},
+            {type: 'command_used', pattern: 'git\\s+rebase'},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
+    'git-undo': {
+        mode: 'git',
+        cwd: `${H}/repo`,
+        files: {},
+        git: {
+            path: `${H}/repo`,
+            history: [
+                {commit: 'Initial commit', files: {'app.txt': 'ok\n'}},
+                {commit: 'Add feature', files: {'feat.txt': 'hi\n'}},
+                {commit: 'Broken change', files: {'app.txt': 'BROKEN\n'}},
+            ],
+        },
+        assertions: [
+            {type: 'git_commit_count', branch: 'main', expected: 4},
+            {type: 'file_content_equals', path: `${H}/repo/app.txt`, expected: 'ok'},
+            {type: 'command_used', pattern: 'git\\s+revert'},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
+    'git-stash': {
+        mode: 'git',
+        cwd: `${H}/repo`,
+        files: {},
+        git: {
+            path: `${H}/repo`,
+            history: [
+                {commit: 'Stable release', files: {'app.txt': 'stable\n'}},
+                {worktree: {'app.txt': 'stable\nwip\n'}},
+            ],
+        },
+        assertions: [
+            {type: 'git_file_tracked', branch: 'main', file: 'hotfix.txt'},
+            {type: 'file_content_regex', path: `${H}/repo/app.txt`, pattern: 'wip'},
+            {type: 'command_used', pattern: 'git\\s+stash'},
+        ],
+    },
+    'git-team': {
+        mode: 'git',
+        cwd: `${H}/repo`,
+        files: {},
+        git: {
+            path: `${H}/repo`,
+            history: [{commit: 'Shared base', files: {'team.txt': 'base\n'}}],
+            remote: {
+                name: 'origin',
+                path: '/srv/git/team.git',
+                ahead: [{
+                    commit: 'Teammate notes',
+                    files: {'notes.txt': 'from teammate\n'},
+                    author: {name: 'Ana', email: 'ana@shelllab.local'},
+                }],
+            },
+        },
+        assertions: [
+            {type: 'git_file_tracked', branch: 'main', file: 'notes.txt'},
+            {type: 'git_file_tracked', branch: 'main', file: 'mine.txt'},
+            {type: 'git_remote_synced', remote: 'origin', branch: 'main'},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
 };
 
 /** Ids in course order. */
@@ -232,8 +382,15 @@ export const applyPreset = (raw) => {
         return raw;
     }
     const p = PRESETS[raw.preset];
-    return Object.assign({}, raw, {
-        files: Object.assign({}, p.files, raw.files || {}),
-        assertions: [...p.assertions, ...(Array.isArray(raw.assertions) ? raw.assertions : [])],
-    });
+    return Object.assign(
+        {},
+        p.mode ? {mode: p.mode} : {},
+        p.cwd ? {cwd: p.cwd} : {},
+        p.git ? {git: p.git} : {},
+        raw,
+        {
+            files: Object.assign({}, p.files, raw.files || {}),
+            assertions: [...p.assertions, ...(Array.isArray(raw.assertions) ? raw.assertions : [])],
+        }
+    );
 };

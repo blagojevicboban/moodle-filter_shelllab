@@ -53,7 +53,8 @@ export const buildSnapshot = (sh) => {
     }
     const repos = [];
     for (const [root, repo] of sh.repos) {
-        if (!sh.vfs.exists(`${root === '/' ? '' : root}/.git`, '/', false)) {
+        const marker = repo.bare ? root : `${root === '/' ? '' : root}/.git`;
+        if (!sh.vfs.exists(marker, '/', false)) {
             continue;
         }
         repos.push(repo.toJSON());

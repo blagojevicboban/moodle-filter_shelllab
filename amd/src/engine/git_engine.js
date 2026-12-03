@@ -29,6 +29,9 @@
 import {gitObjectId, utf8, concatBytes, hexToBytes} from './sha1';
 import {FsError, compareBytes, normalizePath, hasBits, applyUmask} from './vfs';
 import {countChanges, merge3} from './textdiff';
+import {moreCommands} from './git_more';
+import {remoteCommands, aheadBehind, upstreamStatus} from './git_remote';
+import {rewriteCommands} from './git_rewrite';
 
 export const DEFAULT_AUTHOR = {name: 'Student', email: 'student@shelllab.local'};
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -70,6 +73,15 @@ export const commitText = (c) => {
 };
 
 /**
+ * Text of an annotated tag object.
+ *
+ * @param {Object} t {object, objectType, tag, tagger, message}
+ * @returns {string}
+ */
+export const tagText = (t) => `object ${t.object}\ntype ${t.objectType}\ntag ${t.tag}\n` +
+    `tagger ${t.tagger.name} <${t.tagger.email}> ${t.tagger.time} ${t.tagger.tz || '+0000'}\n\n${t.message}`;
+
+/**
  * Git sorts tree entries as if directory names ended with a slash.
  *
  * @param {{name: string, mode: string}} a
@@ -92,6 +104,13 @@ export class Repo {
         this.merge = null;
         this.config = {};
         this.previous = null;
+        this.specialRefs = {};
+        this.stash = [];
+        this.sequencer = null;
+        this.bare = false;
+        this.remotes = {};
+        this.upstream = {};
+        this.reflog = [];
     }
 
     /**
@@ -106,6 +125,8 @@ export class Repo {
             body = utf8(obj.content);
         } else if (obj.type === 'tree') {
             body = treeBytes(obj.entries);
+        } else if (obj.type === 'tag') {
+            body = utf8(tagText(obj));
         } else {
             body = utf8(commitText(obj));
         }
@@ -225,21 +246,88 @@ export class Repo {
     }
 
     /**
-     * Resolve a revision (HEAD, branch, id prefix, with ~N and ^N) to a commit id.
+     * Follow annotated tags to the object they point to (a commit in ShellLab).
+     *
+     * @param {string|null} id
+     * @returns {string|null}
+     */
+    peel(id) {
+        let cur = id;
+        while (cur && this.objects.get(cur)?.type === 'tag') {
+            cur = this.objects.get(cur).object;
+        }
+        return cur;
+    }
+
+    /**
+     * The object a revision names without peeling tags (rev-parse v1 gives the tag object), with ^{commit} and ^{}.
+     *
+     * @param {string} rev
+     * @returns {string|null}
+     */
+    resolveObject(rev) {
+        const colon = rev.indexOf(':');
+        if (colon >= 0) {
+            const left = rev.slice(0, colon);
+            const path = rev.slice(colon + 1).replace(/^\//, '');
+            if (!left) {
+                const e = this.index.get(path);
+                return e && !e.conflict ? e.hash : null;
+            }
+            const cid = this.resolve(left);
+            if (!cid) {
+                return null;
+            }
+            const e = this.filesOf(cid).get(path);
+            return e ? e.hash : null;
+        }
+        const peel = /\^\{(commit|)\}$/.exec(rev);
+        if (peel) {
+            return this.resolve(rev.slice(0, peel.index));
+        }
+        if (/^[^~^]+$/.test(rev)) {
+            if (this.refs.has(`refs/tags/${rev}`) && !this.refs.has(`refs/heads/${rev}`)) {
+                return this.refs.get(`refs/tags/${rev}`);
+            }
+            if (/^[0-9a-f]{4,40}$/.test(rev)) {
+                const found = [...this.objects.keys()].filter((k) => k.startsWith(rev) && this.objects.get(k).type !== 'blob' &&
+                    this.objects.get(k).type !== 'tree');
+                if (found.length === 1) {
+                    return found[0];
+                }
+            }
+        }
+        return this.resolve(rev);
+    }
+
+    /**
+     * Resolve a revision (HEAD, branch, tag, remote branch, id prefix, with ~N and ^N) to a commit id.
      *
      * @param {string} rev
      * @returns {string|null}
      */
     resolve(rev) {
-        const m = /^(.*?)((?:[~^][0-9]*)*)$/.exec(rev);
+        const peel = /\^\{(commit|)\}$/.exec(rev);
+        const m = /^(.*?)((?:[~^][0-9]*)*)$/.exec(peel ? rev.slice(0, peel.index) : rev);
         let base = m[1];
         let id = null;
         if (base === 'HEAD' || base === '@') {
             id = this.headCommit();
+        } else if (base === 'ORIG_HEAD' || base === 'MERGE_HEAD' || base === 'CHERRY_PICK_HEAD' || base === 'REVERT_HEAD') {
+            id = this.specialRefs?.[base] || null;
         } else if (this.refs.has(`refs/heads/${base}`)) {
             id = this.refs.get(`refs/heads/${base}`);
         } else if (this.refs.has(`refs/tags/${base}`)) {
-            id = this.refs.get(`refs/tags/${base}`);
+            id = this.peel(this.refs.get(`refs/tags/${base}`));
+        } else if (this.refs.has(`refs/remotes/${base}`)) {
+            id = this.refs.get(`refs/remotes/${base}`);
+        } else if (this.refs.has(`refs/remotes/${base}/HEAD`)) {
+            id = this.refs.get(`refs/remotes/${base}/HEAD`);
+        } else if (base.startsWith('refs/') && this.refs.has(base)) {
+            id = this.peel(this.refs.get(base));
+        } else if (/^stash(@\{\d+\})?$/.test(base) && this.stash?.length) {
+            const n = base === 'stash' ? 0 : Number(base.slice(7, -1));
+            id = this.stash[n] || null;
         } else if (/^[0-9a-f]{4,40}$/.test(base)) {
             const found = [...this.objects.keys()].filter((k) => k.startsWith(base) && this.objects.get(k).type === 'commit');
             id = found.length === 1 ? found[0] : null;
@@ -339,6 +427,10 @@ export class Repo {
             objects: Object.fromEntries(this.objects),
             index: Object.fromEntries(this.index),
             merge: this.merge,
+            stash: this.stash.slice(),
+            bare: this.bare,
+            remotes: Object.assign({}, this.remotes),
+            upstream: Object.assign({}, this.upstream),
         };
     }
 }
@@ -354,7 +446,8 @@ export const findRepo = (shell, dir) => {
     let path = dir;
     for (;;) {
         const repo = shell.repos.get(path);
-        if (repo && shell.vfs.exists(`${path === '/' ? '' : path}/.git`, '/', false)) {
+        const marker = repo && (repo.bare ? path : `${path === '/' ? '' : path}/.git`);
+        if (repo && shell.vfs.exists(marker, '/', false)) {
             return repo;
         }
         if (repo) {
@@ -525,6 +618,16 @@ const compare = (shell, repo) => {
             }
         }
     }
+    // Exact renames among the staged changes: a deleted and an added path with the same blob.
+    for (const d of staged.filter((c) => c.status === 'D')) {
+        const hash = headFiles.get(d.path).hash;
+        const add = staged.find((c) => c.status === 'A' && repo.index.get(c.path).hash === hash);
+        if (add) {
+            add.status = 'R';
+            add.from = d.path;
+            staged.splice(staged.indexOf(d), 1);
+        }
+    }
     // Untracked files; a directory with only untracked files is shown once as "dir/".
     const untrackedFiles = [...work.keys()].filter((p) => !repo.index.has(p)).sort(compareBytes);
     const tracked = [...repo.index.keys()];
@@ -672,9 +775,10 @@ const renameText = (from, to) => {
  * The summary lines after a commit or merge (" 1 file changed, ...", create mode ...).
  *
  * @param {Array} list from changes()
+ * @param {boolean} [withModes=true] include create/delete/rename mode lines
  * @returns {string}
  */
-const summary = (list) => {
+const summary = (list, withModes = true) => {
     const ins = list.reduce((s, c) => s + c.added, 0);
     const del = list.reduce((s, c) => s + c.deleted, 0);
     let out = ` ${list.length} file${list.length === 1 ? '' : 's'} changed`;
@@ -685,6 +789,9 @@ const summary = (list) => {
         out += `, ${del} deletion${del === 1 ? '' : 's'}(-)`;
     }
     out += '\n';
+    if (!withModes) {
+        return out;
+    }
     for (const c of list) {
         if (c.status === 'A') {
             out += ` create mode ${c.newMode} ${c.path}\n`;
@@ -703,9 +810,10 @@ const summary = (list) => {
  * Diffstat lines ( name | 3 ++-) followed by the summary.
  *
  * @param {Array} list
+ * @param {boolean} [withModes=true] include create/delete/rename mode lines
  * @returns {string}
  */
-const diffstat = (list) => {
+const diffstat = (list, withModes = true) => {
     if (!list.length) {
         return '';
     }
@@ -726,7 +834,7 @@ const diffstat = (list) => {
         const graph = '+'.repeat(plus) + '-'.repeat(minus);
         out += ` ${names[i].padEnd(nameWidth)} | ${counts[i].padStart(countWidth)}${graph ? ` ${graph}` : ''}\n`;
     });
-    return out + summary(list);
+    return out + summary(list, withModes);
 };
 
 /**
@@ -741,6 +849,7 @@ const longStatus = (shell, repo, forCommit = false) => {
     const st = compare(shell, repo);
     const rel = (p) => relPath(repo, shell.cwd, p);
     let out = repo.head.detached ? `HEAD detached at ${repo.short(repo.head.detached)}\n` : `On branch ${repo.branch()}\n`;
+    out += upstreamStatus(repo);
     const initial = !repo.headCommit();
     if (repo.merge) {
         out += st.unmerged.length
@@ -758,7 +867,7 @@ const longStatus = (shell, repo, forCommit = false) => {
                 : '  (use "git restore --staged <file>..." to unstage)\n';
         }
         for (const c of st.staged) {
-            out += `\t${label(c.status).padEnd(12)}${rel(c.path)}\n`;
+            out += `\t${label(c.status).padEnd(12)}${c.from !== undefined ? `${rel(c.from)} -> ` : ''}${rel(c.path)}\n`;
         }
         out += '\n';
     }
@@ -934,10 +1043,168 @@ const keptChanges = (shell, repo) => {
 const validBranch = (name) => name !== '' && name !== 'HEAD' && !name.startsWith('-') &&
     !/(\.\.|[\s~^:?*[\\]|@\{|\/\/|\.lock$|\/$|^\/|\.$)/.test(name);
 
+/**
+ * Refuse a merge-like operation when local changes are in the way of the files it changes.
+ *
+ * @param {Object} shell
+ * @param {Repo} repo
+ * @param {Map} baseFiles
+ * @param {Map} theirFiles
+ * @param {string} [verb=merge]
+ */
+const checkInTheWay = (shell, repo, baseFiles, theirFiles, verb = 'merge') => {
+    const st = compare(shell, repo);
+    const dirty = new Set([...st.staged, ...st.unstaged].map((c) => c.path));
+    const touched = [...new Set([...theirFiles.keys(), ...baseFiles.keys()])].filter((p) => {
+        const b = baseFiles.get(p);
+        const t = theirFiles.get(p);
+        return (b && b.hash) !== (t && t.hash);
+    });
+    const inTheWay = touched.filter((p) => dirty.has(p));
+    if (inTheWay.length) {
+        throw new GitError(`error: Your local changes to the following files would be overwritten by ${verb}:\n` +
+            inTheWay.sort(compareBytes).map((p) => `\t${p}\n`).join('') +
+            `Please commit your changes or stash them before you ${verb}.\nAborting\n`, 1);
+    }
+};
+
+/**
+ * Three-way merge of file maps.
+ *
+ * @param {Repo} repo
+ * @param {Map} baseFiles
+ * @param {Map} ourFiles
+ * @param {Map} theirFiles
+ * @param {{ours: string, theirs: string}} labels names in conflict markers and messages
+ * @returns {{result: Map, conflicts: Array, log: string}}
+ */
+const mergeTrees = (repo, baseFiles, ourFiles, theirFiles, labels) => {
+    const result = new Map();
+    const conflicts = [];
+    let log = '';
+    const paths = [...new Set([...baseFiles.keys(), ...ourFiles.keys(), ...theirFiles.keys()])].sort(compareBytes);
+    for (const path of paths) {
+        const b = baseFiles.get(path);
+        const o = ourFiles.get(path);
+        const t = theirFiles.get(path);
+        const same = (x, y) => (!x && !y) || (x && y && x.hash === y.hash && x.mode === y.mode);
+        if (same(o, t) || same(b, t)) {
+            if (o) {
+                result.set(path, o);
+            }
+            continue;
+        }
+        if (same(b, o)) {
+            if (t) {
+                result.set(path, t);
+            }
+            continue;
+        }
+        const text = (e) => (e ? repo.objects.get(e.hash).content : '');
+        if (o && t) {
+            log += `Auto-merging ${path}\n`;
+            const merged = merge3(text(b), text(o), text(t), labels);
+            const mode = o.mode === (b && b.mode) ? t.mode : o.mode;
+            if (merged.conflicts) {
+                log += `CONFLICT (${b ? 'content' : 'add/add'}): Merge conflict in ${path}\n`;
+                conflicts.push({path, kind: b ? 'UU' : 'AA', content: merged.text, mode, b, o, t});
+            } else {
+                result.set(path, {hash: repo.put({type: 'blob', content: merged.text}), mode});
+            }
+        } else {
+            // Modified on one side, deleted on the other.
+            const kept = o || t;
+            const deletedIn = o ? labels.theirs : labels.ours;
+            const modifiedIn = o ? labels.ours : labels.theirs;
+            log += `CONFLICT (modify/delete): ${path} deleted in ${deletedIn} and modified in ${modifiedIn}.  ` +
+                `Version ${modifiedIn} of ${path} left in tree.\n`;
+            conflicts.push({path, kind: o ? 'UD' : 'DU', content: text(kept), mode: kept.mode, b, o, t});
+        }
+    }
+    return {result, conflicts, log};
+};
+
+/**
+ * Write the result of a merge into the work tree and the index (conflicts as unmerged entries).
+ *
+ * @param {Object} shell
+ * @param {Repo} repo
+ * @param {Map} ourFiles files of HEAD before the merge
+ * @param {Map} result
+ * @param {Array} conflicts
+ */
+const applyMerge = (shell, repo, ourFiles, result, conflicts) => {
+    const merged = new Map(result);
+    conflicts.forEach((c) => merged.set(c.path, {hash: repo.put({type: 'blob', content: c.content}), mode: c.mode}));
+    for (const path of new Set([...ourFiles.keys(), ...merged.keys()])) {
+        const now = merged.get(path);
+        const before = ourFiles.get(path);
+        if (now && (!before || before.hash !== now.hash || before.mode !== now.mode)) {
+            checkoutFile(shell, repo, path, now);
+        } else if (!now) {
+            removeFile(shell, repo, path);
+        }
+    }
+    // Paths changed in the work tree but not by the merge keep their index entry (only possible for files the merge
+    // does not touch, see checkInTheWay).
+    const index = new Map(result);
+    for (const [path, e] of repo.index) {
+        const o = ourFiles.get(path);
+        const r = result.get(path);
+        if (!e.conflict && o && r && o.hash === r.hash && o.mode === r.mode && (e.hash !== o.hash || e.mode !== o.mode)) {
+            index.set(path, e);
+        } else if (!o && !result.has(path) && !conflicts.some((c) => c.path === path)) {
+            index.set(path, e);
+        }
+    }
+    repo.index = index;
+    for (const c of conflicts) {
+        repo.index.set(c.path, {conflict: {kind: c.kind, base: c.b, ours: c.o, theirs: c.t}});
+    }
+};
+
+/**
+ * The lines git prints after it made a commit: [branch id] subject, an optional Date line, the summary.
+ *
+ * @param {Repo} repo
+ * @param {string} id
+ * @param {Object} [o] {showDate}
+ * @returns {string}
+ */
+const commitSummary = (repo, id, o = {}) => {
+    const c = repo.objects.get(id);
+    const parent = c.parents[0] || null;
+    const where = repo.head.detached ? 'detached HEAD' : repo.branch();
+    let out = `[${where}${parent ? '' : ' (root-commit)'} ${repo.short(id)}] ${c.message.split('\n')[0]}\n`;
+    if (o.showDate) {
+        out += ` Date: ${logDate(c.author.time)}\n`;
+    }
+    return out + summary(changes(repo, repo.filesOf(parent), repo.filesOf(id)));
+};
+
+/**
+ * Move the current branch (or a detached HEAD) to a commit.
+ *
+ * @param {Repo} repo
+ * @param {string} id
+ * @param {string} [message=''] reflog entry message
+ */
+const setHead = (repo, id, message = '') => {
+    if (repo.head.detached) {
+        repo.head = {detached: id};
+    } else {
+        repo.refs.set(repo.head.ref, id);
+    }
+    if (id && message) {
+        repo.reflog.unshift({id, message});
+    }
+};
+
 /** The git subcommands. */
 const SUB = {
     init(ctx, args) {
         const quiet = args.includes('-q') || args.includes('--quiet');
+        const bare = args.includes('--bare');
         const dirArg = args.find((a) => !a.startsWith('-'));
         const sh = ctx.shell;
         const root = normalizePath(dirArg || '.', sh.cwd);
@@ -950,19 +1217,22 @@ const SUB = {
                 }
             }
         }
-        const exists = sh.repos.has(root) && sh.vfs.exists(`${root === '/' ? '' : root}/.git`, '/', false);
+        const marker = bare ? root : `${root === '/' ? '' : root}/.git`;
+        const exists = sh.repos.has(root) && sh.vfs.exists(marker, '/', false);
         if (!exists) {
-            if (!sh.vfs.exists(`${root}/.git`, '/', false)) {
+            if (!bare && !sh.vfs.exists(`${root}/.git`, '/', false)) {
                 sh.vfs.mkdir(`${root}/.git`, '/');
             }
             const repo = new Repo(root);
+            repo.bare = bare;
             const b = args.indexOf('-b') >= 0 ? args[args.indexOf('-b') + 1] : (sh.gitDefaultBranch || 'main');
             repo.head = {ref: `refs/heads/${b}`};
             sh.repos.set(root, repo);
         }
         if (!quiet) {
             const where = root === '/' ? '' : root;
-            ctx.out(`${exists ? 'Reinitialized existing' : 'Initialized empty'} Git repository in ${where}/.git/\n`);
+            const kind = exists ? 'Reinitialized existing' : 'Initialized empty';
+            ctx.out(`${kind} Git repository in ${where}${bare ? '' : '/.git'}/\n`);
         }
         return 0;
     },
@@ -1005,34 +1275,6 @@ const SUB = {
         return 0;
     },
 
-    rm(ctx, args, repo) {
-        const sh = ctx.shell;
-        const cached = args.includes('--cached');
-        const recursive = args.includes('-r');
-        const quiet = args.includes('-q');
-        const specs = args.filter((a) => !a.startsWith('-'));
-        for (const s of specs) {
-            const p = toRepoPath(sh, repo, s);
-            const paths = [...repo.index.keys()].filter((k) => under(k, p ?? '\0'));
-            if (!paths.length) {
-                throw fatal(`pathspec '${s}' did not match any files`);
-            }
-            if (paths.some((k) => k !== p) && !recursive) {
-                throw fatal(`not removing '${s}' recursively without -r`);
-            }
-            for (const k of paths.sort(compareBytes)) {
-                repo.index.delete(k);
-                if (!cached) {
-                    removeFile(sh, repo, k);
-                }
-                if (!quiet) {
-                    ctx.out(`rm '${k}'\n`);
-                }
-            }
-        }
-        return 0;
-    },
-
     commit(ctx, args, repo) {
         const sh = ctx.shell;
         const messages = [];
@@ -1040,6 +1282,7 @@ const SUB = {
         let all = false;
         let allowEmpty = false;
         let noEdit = false;
+        let amend = false;
         for (let i = 0; i < args.length; i++) {
             const a = args[i];
             if (a === '-m' || a === '--message') {
@@ -1059,7 +1302,15 @@ const SUB = {
                 allowEmpty = true;
             } else if (a === '--no-edit') {
                 noEdit = true;
+            } else if (a === '--amend') {
+                amend = true;
             }
+        }
+        if (amend && !repo.headCommit()) {
+            throw fatal('You have nothing to amend.');
+        }
+        if (amend && repo.merge) {
+            throw fatal('You are in the middle of a merge -- cannot amend.');
         }
         if ([...repo.index.values()].some((e) => e.conflict)) {
             ctx.out([...repo.index.keys()].filter((k) => repo.index.get(k).conflict).sort(compareBytes)
@@ -1080,19 +1331,27 @@ const SUB = {
                 }
             }
         }
+        const old = amend ? repo.objects.get(repo.headCommit()) : null;
+        const seq = repo.sequencer;
         let message;
         if (messages.length) {
             message = cleanup(messages.join('\n\n'));
-        } else if (repo.merge && noEdit) {
+        } else if (repo.merge) {
+            // The editor of the merge message is not available: the prepared message is used as with --no-edit.
             message = cleanup(repo.merge.message);
+        } else if (seq && seq.message) {
+            message = cleanup(seq.message);
+        } else if (amend) {
+            message = old.message;
         } else {
+            void noEdit;
             ctx.err(`shelllab: ${sh.t('msg_git_editor')}\n`);
             return 1;
         }
-        const parent = repo.headCommit();
+        const parent = amend ? (old.parents[0] || null) : repo.headCommit();
         const tree = repo.writeTree(repo.index);
         const parentTree = parent ? repo.objects.get(parent).tree : null;
-        if (tree === parentTree && !repo.merge && !allowEmpty || (!parent && repo.index.size === 0 && !allowEmpty)) {
+        if (!amend && (tree === parentTree && !repo.merge && !allowEmpty || (!parent && repo.index.size === 0 && !allowEmpty))) {
             ctx.out(longStatus(sh, repo, true).text);
             return 1;
         }
@@ -1100,22 +1359,37 @@ const SUB = {
             ctx.err('Aborting commit due to empty commit message.\n');
             return 1;
         }
-        const parents = parent ? [parent] : [];
+        let parents = [];
+        if (amend) {
+            parents = old.parents.slice();
+        } else if (parent) {
+            parents = [parent];
+        }
         if (repo.merge) {
             parents.push(repo.merge.head);
         }
         const who = person(sh, repo);
-        const id = repo.put({type: 'commit', tree, parents, author: who, committer: who, message});
-        if (repo.head.detached) {
-            repo.head = {detached: id};
-        } else {
-            repo.refs.set(repo.head.ref, id);
+        let author = who;
+        if (amend) {
+            author = old.author;
+        } else if (seq && seq.author) {
+            author = seq.author;
         }
+        const id = repo.put({type: 'commit', tree, parents, author, committer: who, message});
+        repo.specialRefs.ORIG_HEAD = amend ? repo.headCommit() : repo.specialRefs.ORIG_HEAD;
+        let kind = 'commit (initial)';
+        if (amend) {
+            kind = 'commit (amend)';
+        } else if (parent) {
+            kind = 'commit';
+        }
+        setHead(repo, id, `${kind}: ${message.split('\n')[0]}`);
         repo.merge = null;
+        if (seq && !seq.rebase) {
+            repo.sequencer = null;
+        }
         if (!quiet) {
-            const where = repo.head.detached ? 'detached HEAD' : repo.branch();
-            ctx.out(`[${where}${parent ? '' : ' (root-commit)'} ${repo.short(id)}] ${message.split('\n')[0]}\n`);
-            ctx.out(summary(changes(repo, repo.filesOf(parent), repo.flatten(tree))));
+            ctx.out(commitSummary(repo, id, {showDate: amend || !!(seq && (seq.author || seq.op === 'revert'))}));
         }
         return 0;
     },
@@ -1143,98 +1417,13 @@ const SUB = {
             rows.set(c.path, [c.kind[0], c.kind[1]]);
         }
         let out = '';
+        const from = new Map(st.staged.filter((c) => c.from !== undefined).map((c) => [c.path, c.from]));
         for (const p of [...rows.keys()].sort(compareBytes)) {
-            out += `${rows.get(p).join('')} ${rel(p)}\n`;
+            out += `${rows.get(p).join('')} ${from.has(p) ? `${rel(from.get(p))} -> ` : ''}${rel(p)}\n`;
         }
         for (const p of st.untracked) {
             out += `?? ${rel(p)}\n`;
         }
-        ctx.out(out);
-        return 0;
-    },
-
-    log(ctx, args, repo) {
-        const sh = ctx.shell;
-        let oneline = false;
-        let max = Infinity;
-        let decorate = sh.tty;
-        const revs = [];
-        let all = false;
-        for (let i = 0; i < args.length; i++) {
-            const a = args[i];
-            if (a === '--oneline') {
-                oneline = true;
-            } else if (a === '-n') {
-                max = Number(args[++i]);
-            } else if (/^-n?[0-9]+$/.test(a)) {
-                max = Number(a.replace(/^-n?/, ''));
-            } else if (a.startsWith('--max-count=')) {
-                max = Number(a.slice(12));
-            } else if (a === '--decorate') {
-                decorate = true;
-            } else if (a === '--no-decorate') {
-                decorate = false;
-            } else if (a === '--all') {
-                all = true;
-            } else if (!a.startsWith('-')) {
-                revs.push(a);
-            }
-        }
-        let starts;
-        if (all) {
-            starts = [repo.headCommit(), ...[...repo.refs.keys()].sort().map((r) => repo.refs.get(r))].filter(Boolean);
-        } else if (revs.length) {
-            starts = revs.map((r) => {
-                const id = repo.resolve(r);
-                if (!id) {
-                    throw fatal(`ambiguous argument '${r}': unknown revision or path not in the working tree.\n` +
-                        "Use '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'");
-                }
-                return id;
-            });
-        } else {
-            const head = repo.headCommit();
-            if (!head) {
-                throw fatal(`your current branch '${repo.branch()}' does not have any commits yet`);
-            }
-            starts = [head];
-        }
-        const ids = repo.walk(starts).slice(0, max);
-        const deco = (id) => {
-            if (!decorate) {
-                return '';
-            }
-            const names = [];
-            const headId = repo.headCommit();
-            const branches = [...repo.refs.keys()].filter((r) => r.startsWith('refs/heads/') && repo.refs.get(r) === id)
-                .map((r) => r.slice(11)).sort();
-            if (id === headId) {
-                if (repo.head.detached) {
-                    names.push('HEAD');
-                } else {
-                    names.push(`HEAD -> ${repo.branch()}`);
-                    branches.splice(branches.indexOf(repo.branch()), 1);
-                }
-            }
-            const tags = [...repo.refs.keys()].filter((r) => r.startsWith('refs/tags/') && repo.refs.get(r) === id)
-                .map((r) => `tag: ${r.slice(10)}`);
-            names.push(...branches, ...tags);
-            return names.length ? ` (${names.join(', ')})` : '';
-        };
-        let out = '';
-        ids.forEach((id, n) => {
-            const c = repo.objects.get(id);
-            if (oneline) {
-                out += `${repo.short(id)}${deco(id)} ${c.message.split('\n')[0]}\n`;
-                return;
-            }
-            out += `${n ? '\n' : ''}commit ${id}${deco(id)}\n`;
-            if (c.parents.length > 1) {
-                out += `Merge: ${c.parents.map((p) => repo.short(p)).join(' ')}\n`;
-            }
-            out += `Author: ${c.author.name} <${c.author.email}>\nDate:   ${logDate(c.author.time)}\n\n`;
-            out += c.message.replace(/\n$/, '').split('\n').map((l) => `    ${l}`).join('\n') + '\n';
-        });
         ctx.out(out);
         return 0;
     },
@@ -1274,12 +1463,53 @@ const SUB = {
             return code;
         }
         if (!names.length) {
-            let out = '';
-            if (repo.head.detached) {
-                out += `* (HEAD detached at ${repo.short(repo.head.detached)})\n`;
+            const showAll = args.includes('-a') || args.includes('--all');
+            const showRemotes = args.includes('-r') || args.includes('--remotes');
+            const vv = args.includes('-vv');
+            const verbose = vv || args.includes('-v') || args.includes('--verbose');
+            const remotes = [...repo.refs.keys()].filter((r) => r.startsWith('refs/remotes/')).map((r) => r.slice(13))
+                .sort(compareBytes);
+            const rows = [];
+            if (!showRemotes) {
+                if (repo.head.detached) {
+                    rows.push({cur: true, label: `(HEAD detached at ${repo.short(repo.head.detached)})`,
+                        id: repo.head.detached, local: null});
+                }
+                for (const h of heads) {
+                    rows.push({cur: repo.branch() === h, label: h, id: repo.refs.get(`refs/heads/${h}`), local: h});
+                }
             }
-            for (const h of heads) {
-                out += `${repo.branch() === h ? '* ' : '  '}${h}\n`;
+            if (showAll || showRemotes) {
+                for (const r of remotes) {
+                    rows.push({cur: false, label: showAll ? `remotes/${r}` : r, id: repo.refs.get(`refs/remotes/${r}`),
+                        local: null});
+                }
+            }
+            const width = verbose && rows.length ? Math.max(...rows.map((r) => r.label.length)) : 0;
+            let out = '';
+            for (const row of rows) {
+                const pre = row.cur ? '* ' : '  ';
+                if (!verbose) {
+                    out += `${pre}${row.label}\n`;
+                    continue;
+                }
+                let track = '';
+                if (vv && row.local && repo.upstream[row.local]) {
+                    const up = repo.upstream[row.local];
+                    const name = `${up.remote}/${up.branch}`;
+                    const remId = repo.refs.get(`refs/remotes/${name}`);
+                    const {ahead, behind} = aheadBehind(repo, row.id, remId);
+                    const parts = [];
+                    if (ahead) {
+                        parts.push(`ahead ${ahead}`);
+                    }
+                    if (behind) {
+                        parts.push(`behind ${behind}`);
+                    }
+                    track = `[${name}${parts.length ? `: ${parts.join(', ')}` : ''}] `;
+                }
+                const subj = repo.objects.get(row.id).message.split('\n')[0];
+                out += `${pre}${row.label.padEnd(width)} ${repo.short(row.id)} ${track}${subj}\n`;
             }
             ctx.out(out);
             return 0;
@@ -1303,8 +1533,9 @@ const SUB = {
     switch(ctx, args, repo) {
         const create = args.find((a) => a === '-c' || a === '-C' || a === '--create');
         const detach = args.includes('--detach') || args.includes('-d');
+        const quiet = args.includes('-q') || args.includes('--quiet');
         const names = args.filter((a) => !a.startsWith('-'));
-        return switchTo(ctx, repo, names, {create: !!create, detach, command: 'switch'});
+        return switchTo(ctx, repo, names, {create: !!create, detach, quiet, command: 'switch'});
     },
 
     checkout(ctx, args, repo) {
@@ -1313,11 +1544,12 @@ const SUB = {
             return restorePaths(ctx, repo, args.slice(dash + 1));
         }
         const create = args.includes('-b') || args.includes('-B');
+        const quiet = args.includes('-q') || args.includes('--quiet');
         const names = args.filter((a) => !a.startsWith('-'));
         if (!create && names.length === 1 && !repo.resolve(names[0]) && repo.index.has(toRepoPath(ctx.shell, repo, names[0]))) {
             return restorePaths(ctx, repo, names);
         }
-        return switchTo(ctx, repo, names, {create, detach: false, command: 'checkout'});
+        return switchTo(ctx, repo, names, {create, detach: false, quiet, command: 'checkout'});
     },
 
     merge(ctx, args, repo) {
@@ -1389,11 +1621,7 @@ const SUB = {
             moveTo(sh, repo, theirs, 'merge');
             out(`Updating ${ours ? repo.short(ours) : ''}..${repo.short(theirs)}\nFast-forward\n`);
             out(diffstat(changes(repo, repo.filesOf(ours), repo.filesOf(theirs))));
-            if (repo.head.detached) {
-                repo.head = {detached: theirs};
-            } else {
-                repo.refs.set(repo.head.ref, theirs);
-            }
+            setHead(repo, theirs, `merge ${name}: Fast-forward`);
             return 0;
         }
         if (ffOnly) {
@@ -1407,78 +1635,9 @@ const SUB = {
         const baseFiles = repo.filesOf(base);
         const ourFiles = repo.filesOf(ours);
         const theirFiles = repo.filesOf(theirs);
-        // Refuse when local changes are in the way.
-        const st = compare(sh, repo);
-        const dirty = new Set([...st.staged, ...st.unstaged].map((c) => c.path));
-        const touched = [...new Set([...theirFiles.keys(), ...baseFiles.keys()])].filter((p) => {
-            const b = baseFiles.get(p);
-            const t = theirFiles.get(p);
-            return (b && b.hash) !== (t && t.hash);
-        });
-        const inTheWay = touched.filter((p) => dirty.has(p));
-        if (inTheWay.length) {
-            throw new GitError('error: Your local changes to the following files would be overwritten by merge:\n' +
-                inTheWay.sort(compareBytes).map((p) => `\t${p}\n`).join('') +
-                'Please commit your changes or stash them before you merge.\nAborting\n', 1);
-        }
-        const result = new Map();
-        const conflicts = [];
-        let log = '';
-        const paths = [...new Set([...baseFiles.keys(), ...ourFiles.keys(), ...theirFiles.keys()])].sort(compareBytes);
-        for (const path of paths) {
-            const b = baseFiles.get(path);
-            const o = ourFiles.get(path);
-            const t = theirFiles.get(path);
-            const same = (x, y) => (!x && !y) || (x && y && x.hash === y.hash && x.mode === y.mode);
-            if (same(o, t) || same(b, t)) {
-                if (o) {
-                    result.set(path, o);
-                }
-                continue;
-            }
-            if (same(b, o)) {
-                if (t) {
-                    result.set(path, t);
-                }
-                continue;
-            }
-            const text = (e) => (e ? repo.objects.get(e.hash).content : '');
-            if (o && t) {
-                log += `Auto-merging ${path}\n`;
-                const merged = merge3(text(b), text(o), text(t), {ours: 'HEAD', theirs: name});
-                const mode = o.mode === (b && b.mode) ? t.mode : o.mode;
-                if (merged.conflicts) {
-                    log += `CONFLICT (${b ? 'content' : 'add/add'}): Merge conflict in ${path}\n`;
-                    conflicts.push({path, kind: b ? 'UU' : 'AA', content: merged.text, mode, b, o, t});
-                } else {
-                    result.set(path, {hash: repo.put({type: 'blob', content: merged.text}), mode});
-                }
-            } else {
-                // Modified on one side, deleted on the other.
-                const kept = o || t;
-                const deletedIn = o ? name : 'HEAD';
-                const modifiedIn = o ? 'HEAD' : name;
-                log += `CONFLICT (modify/delete): ${path} deleted in ${deletedIn} and modified in ${modifiedIn}.  ` +
-                    `Version ${modifiedIn} of ${path} left in tree.\n`;
-                conflicts.push({path, kind: o ? 'UD' : 'DU', content: text(kept), mode: kept.mode, b, o, t});
-            }
-        }
-        // Update the work tree and the index.
-        const merged = new Map(result);
-        conflicts.forEach((c) => merged.set(c.path, {hash: repo.put({type: 'blob', content: c.content}), mode: c.mode}));
-        for (const path of new Set([...ourFiles.keys(), ...merged.keys()])) {
-            const now = merged.get(path);
-            const before = ourFiles.get(path);
-            if (now && (!before || before.hash !== now.hash || before.mode !== now.mode)) {
-                checkoutFile(sh, repo, path, now);
-            } else if (!now) {
-                removeFile(sh, repo, path);
-            }
-        }
-        repo.index = new Map(result);
-        for (const c of conflicts) {
-            repo.index.set(c.path, {conflict: {kind: c.kind, base: c.b, ours: c.o, theirs: c.t}});
-        }
+        checkInTheWay(sh, repo, baseFiles, theirFiles);
+        const {result, conflicts, log} = mergeTrees(repo, baseFiles, ourFiles, theirFiles, {ours: 'HEAD', theirs: name});
+        applyMerge(sh, repo, ourFiles, result, conflicts);
         if (conflicts.length) {
             repo.merge = {head: theirs, message: message ?? defaultMsg};
             ctx.out(log + 'Automatic merge failed; fix conflicts and then commit the result.\n');
@@ -1488,11 +1647,7 @@ const SUB = {
         const who = person(sh, repo);
         const id = repo.put({type: 'commit', tree, parents: [ours, theirs], author: who, committer: who,
             message: cleanup(message ?? defaultMsg)});
-        if (repo.head.detached) {
-            repo.head = {detached: id};
-        } else {
-            repo.refs.set(repo.head.ref, id);
-        }
+        setHead(repo, id, `merge ${name}: Merge made by the 'ort' strategy.`);
         out(log + "Merge made by the 'ort' strategy.\n");
         out(diffstat(changes(repo, ourFiles, repo.filesOf(id))));
         return 0;
@@ -1516,7 +1671,7 @@ const SUB = {
                     out += `${repo.head.detached ? 'HEAD' : repo.branch()}\n`;
                     continue;
                 }
-                const id = repo.resolve(a);
+                const id = repo.resolveObject(a);
                 if (!id) {
                     ctx.out(out);
                     ctx.out(`${a}\n`);
@@ -1546,6 +1701,34 @@ const SUB = {
         return 0;
     },
 };
+
+const objectBody = (obj) => {
+    if (obj.type === 'blob') {
+        return obj.content;
+    }
+    if (obj.type === 'tag') {
+        return tagText(obj);
+    }
+    if (obj.type === 'commit') {
+        return commitText(obj);
+    }
+    return '';
+};
+
+Object.assign(SUB, moreCommands({
+    GitError, fatal, compare, workFiles, blobContent, hashOfNode, modeOf, checkoutFile, removeFile, relPath, cleanup,
+    diffstat, under, toRepoPath, person, mergeTrees, applyMerge, checkInTheWay, commitSummary, setHead, SUB,
+    objectBody, writeIndexTree: (repo) => repo.writeTree(repo.index), longStatus,
+}));
+
+Object.assign(SUB, remoteCommands({
+    Repo, GitError, fatal, checkoutFile, setHead, SUB,
+}));
+
+Object.assign(SUB, rewriteCommands({
+    GitError, fatal, compare, workFiles, blobContent, hashOfNode, modeOf, checkoutFile, removeFile, person,
+    mergeTrees, applyMerge, moveTo, commitSummary, setHead, diffstat, changes, longStatus,
+}));
 
 /**
  * Restore paths for git checkout --: files from the index.
@@ -1619,21 +1802,27 @@ const switchTo = (ctx, repo, names, o) => {
         if (names[1]) {
             ctx.out(keptChanges(sh, repo));
         }
-        ctx.err(`Switched to a new branch '${name}'\n`);
+        if (!o.quiet) {
+            ctx.err(`Switched to a new branch '${name}'\n`);
+        }
         return 0;
     }
     const ref = `refs/heads/${name}`;
     if (repo.refs.has(ref) && !o.detach) {
         if (repo.head.ref === ref) {
             ctx.out(keptChanges(sh, repo));
-            ctx.err(`Already on '${name}'\n`);
+            if (!o.quiet) {
+                ctx.err(`Already on '${name}'\n`);
+            }
             return 0;
         }
         moveTo(sh, repo, repo.refs.get(ref), 'checkout');
         repo.head = {ref};
         repo.previous = before;
         ctx.out(keptChanges(sh, repo));
-        ctx.err(`Switched to branch '${name}'\n`);
+        if (!o.quiet) {
+            ctx.err(`Switched to branch '${name}'\n`);
+        }
         return 0;
     }
     const id = repo.resolve(name);
@@ -1652,7 +1841,9 @@ const switchTo = (ctx, repo, names, o) => {
     repo.head = {detached: id};
     repo.previous = before;
     ctx.out(keptChanges(sh, repo));
-    ctx.err(`HEAD is now at ${repo.short(id)} ${repo.objects.get(id).message.split('\n')[0]}\n`);
+    if (!o.quiet) {
+        ctx.err(`HEAD is now at ${repo.short(id)} ${repo.objects.get(id).message.split('\n')[0]}\n`);
+    }
     return 0;
 };
 
@@ -1697,7 +1888,7 @@ export const gitCommand = (ctx) => {
     }
     try {
         let repo = null;
-        if (sub !== 'init') {
+        if (sub !== 'init' && sub !== 'clone') {
             repo = findRepo(shell, cwd);
             if (!repo) {
                 throw fatal('not a git repository (or any of the parent directories): .git');

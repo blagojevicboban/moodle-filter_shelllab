@@ -226,6 +226,23 @@ const loadGit = (sh, cfg) => {
             run(`git switch -q ${shellQuote(step.switch)}`);
         } else if (typeof step.merge === 'string') {
             run(`git merge -q --no-edit ${shellQuote(step.merge)}`);
+        } else if (typeof step.tag === 'string') {
+            if (typeof step.message === 'string') {
+                run(`git tag -a ${shellQuote(step.tag)} -m ${shellQuote(step.message)}`);
+            } else {
+                run(`git tag ${shellQuote(step.tag)}`);
+            }
+        } else if (step.worktree && typeof step.worktree === 'object') {
+            for (const [rel, content] of Object.entries(step.worktree)) {
+                const path = `${root}/${rel}`;
+                const dir = path.slice(0, path.lastIndexOf('/'));
+                run(`mkdir -p ${shellQuote(dir)}`);
+                if (content === null) {
+                    run(`rm -f ${shellQuote(path)}`);
+                } else {
+                    sh.vfs.writeFile(path, '/', String(content));
+                }
+            }
         } else if (typeof step.commit === 'string') {
             for (const [rel, content] of Object.entries(step.files || {})) {
                 const path = `${root}/${rel}`;
@@ -239,6 +256,59 @@ const loadGit = (sh, cfg) => {
             }
             run('git add -A');
             run(`git commit -q --allow-empty -m ${shellQuote(step.commit)}`);
+        }
+    }
+    if (git.remote && typeof git.remote === 'object' && typeof git.remote.path === 'string') {
+        const rname = typeof git.remote.name === 'string' && git.remote.name ? git.remote.name : 'origin';
+        const rpath = git.remote.path;
+        const asUser = {uid: sh.vfs.uid, gid: sh.vfs.gid};
+        const u = sh.users[cfg.user];
+        sh.vfs.uid = 0;
+        sh.vfs.gid = 0;
+        let dir = '';
+        for (const part of rpath.split('/').filter(Boolean)) {
+            dir += `/${part}`;
+            if (!sh.vfs.exists(dir, '/', false)) {
+                const node = sh.vfs.mkdir(dir, '/', 0o755);
+                if (u) {
+                    node.uid = u.uid;
+                    node.gid = u.gid;
+                }
+            }
+        }
+        sh.vfs.uid = asUser.uid;
+        sh.vfs.gid = asUser.gid;
+        run(`git init -q --bare ${shellQuote(rpath)}`);
+        run(`git remote add ${shellQuote(rname)} ${shellQuote(rpath)}`);
+        const repo = sh.repos.get(root);
+        const cur = repo ? repo.branch() : 'main';
+        const heads = repo ? [...repo.refs.keys()].filter((r) => r.startsWith('refs/heads/')).map((r) => r.slice(11)) : [];
+        for (const b of heads) {
+            run(`git push -q ${b === cur ? '-u ' : ''}${shellQuote(rname)} ${shellQuote(b)}`);
+        }
+        if (Array.isArray(git.remote.ahead) && git.remote.ahead.length) {
+            const tmp = '/tmp/.shelllab-remote-setup';
+            run(`git clone -q ${shellQuote(rpath)} ${shellQuote(tmp)}`);
+            sh.cwd = tmp;
+            const savedAuthor = sh.gitAuthor;
+            for (const step of git.remote.ahead) {
+                if (step.author) {
+                    sh.gitAuthor = step.author;
+                }
+                for (const [rel, content] of Object.entries(step.files || {})) {
+                    const path = `${tmp}/${rel}`;
+                    const dir = path.slice(0, path.lastIndexOf('/'));
+                    run(`mkdir -p ${shellQuote(dir)}`);
+                    sh.vfs.writeFile(path, '/', String(content));
+                }
+                run('git add -A');
+                run(`git commit -q --allow-empty -m ${shellQuote(step.commit || 'Remote update')}`);
+            }
+            run('git push -q');
+            sh.gitAuthor = savedAuthor;
+            sh.cwd = root;
+            run(`rm -rf ${shellQuote(tmp)}`);
+            sh.repos.delete(tmp);
         }
     }
     sh.cwd = saved;

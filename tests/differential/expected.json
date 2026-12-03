@@ -2994,5 +2994,598 @@
     "content": "hi\n"
    }
   }
+ },
+ "git-diff-work": {
+  "out": "diff --git a/n.txt b/n.txt\nindex c9e9e05..e1c485e 100644\n--- a/n.txt\n+++ b/n.txt\n@@ -1,10 +1,10 @@\n one\n two\n-three\n+THREE\n four\n five\n six\n seven\n eight\n-nine\n+NINE\n ten\n n.txt | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)\nn.txt\nM\tn.txt\n[0]\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\nTHREE\nfour\nfive\nsix\nseven\neight\nNINE\nten\n"
+   }
+  }
+ },
+ "git-diff-staged": {
+  "out": "diff --git a/n.txt b/n.txt\nindex c9e9e05..6bfbf55 100644\n--- a/n.txt\n+++ b/n.txt\n@@ -8,3 +8,4 @@ seven\n eight\n nine\n ten\n+eleven\ndiff --git a/new.txt b/new.txt\nnew file mode 100644\nindex 0000000..3e75765\n--- /dev/null\n+++ b/new.txt\n@@ -0,0 +1 @@\n+new\n n.txt   | 1 +\n new.txt | 1 +\n 2 files changed, 2 insertions(+)\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\neleven\n"
+   },
+   "new.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "new\n"
+   }
+  }
+ },
+ "git-diff-delete-mode": {
+  "out": "diff --git a/a.txt b/a.txt\ndeleted file mode 100644\nindex 7898192..0000000\n--- a/a.txt\n+++ /dev/null\n@@ -1 +0,0 @@\n-a\ndiff --git a/n.txt b/n.txt\nold mode 100644\nnew mode 100755\nD\ta.txt\nM\tn.txt\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "n.txt": {
+    "type": "file",
+    "mode": 493,
+    "content": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   }
+  }
+ },
+ "git-diff-commits": {
+  "out": "diff --git a/n.txt b/n.txt\nnew file mode 100644\nindex 0000000..3b3c186\n--- /dev/null\n+++ b/n.txt\n@@ -0,0 +1,9 @@\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n n.txt | 1 -\n 1 file changed, 1 deletion(-)\ndiff --git a/n.txt b/n.txt\nindex c9e9e05..3b3c186 100644\n--- a/n.txt\n+++ b/n.txt\n@@ -1,4 +1,3 @@\n-one\n two\n three\n four\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "two\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   }
+  }
+ },
+ "git-diff-no-newline": {
+  "out": "diff --git a/a.txt b/a.txt\nindex 7898192..c1b0730 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-a\n+x\n\\ No newline at end of file\ndiff --git a/a.txt b/a.txt\nindex c1b0730..b77b4eb 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1,2 @@\n-x\n\\ No newline at end of file\n+x\n+y\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "x\ny\n"
+   }
+  }
+ },
+ "git-diff-hunks": {
+  "out": "diff --git a/s.txt b/s.txt\nindex e8823e1..bd29702 100644\n--- a/s.txt\n+++ b/s.txt\n@@ -1,5 +1,5 @@\n 1\n-2\n+two\n 3\n 4\n 5\n@@ -12,7 +12,7 @@\n 12\n 13\n 14\n-15\n+fifteen\n 16\n 17\n 18\n@@ -26,5 +26,5 @@\n 26\n 27\n 28\n-29\n+x\n 30\ndiff --git a/s.txt b/s.txt\nindex e8823e1..bd29702 100644\n--- a/s.txt\n+++ b/s.txt\n@@ -1,3 +1,3 @@\n 1\n-2\n+two\n 3\n@@ -14,3 +14,3 @@\n 14\n-15\n+fifteen\n 16\n@@ -28,3 +28,3 @@\n 28\n-29\n+x\n 30\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "s.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\ntwo\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\nfifteen\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\nx\n30\n"
+   }
+  }
+ },
+ "git-show": {
+  "out": "commit 2b828742e7dae720ed464d3720ed0042440969a3\nAuthor: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:07:00 2026 +0000\n\n    numbers\n\ndiff --git a/n.txt b/n.txt\nnew file mode 100644\nindex 0000000..c9e9e05\n--- /dev/null\n+++ b/n.txt\n@@ -0,0 +1,10 @@\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\ncommit 269fcb1c79b9d426c0552474e17138c12bc9948e\nAuthor: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:04:00 2026 +0000\n\n    first\n\n a.txt | 1 +\n 1 file changed, 1 insertion(+)\none\ntwo\nthree\nfirst\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   }
+  }
+ },
+ "git-log-format": {
+  "out": "2b82874 numbers\n269fcb1 first\n2b828742e7dae720ed464d3720ed0042440969a3|Student|student@shelllab.local\n2026-01-01  (HEAD -> main)\n2026-01-01 \ncommit 2b828742e7dae720ed464d3720ed0042440969a3\nAuthor: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:07:00 2026 +0000\n\n    numbers\n\n n.txt | 10 ++++++++++\n 1 file changed, 10 insertions(+)\ncommit 269fcb1c79b9d426c0552474e17138c12bc9948e\nAuthor: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:04:00 2026 +0000\n\n    first\n\ndiff --git a/a.txt b/a.txt\nnew file mode 100644\nindex 0000000..7898192\n--- /dev/null\n+++ b/a.txt\n@@ -0,0 +1 @@\n+a\n2b82874 numbers\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   }
+  }
+ },
+ "git-log-graph": {
+  "out": "* 433e295 m1\n| * 3ec7bbf f2\n| * c5932c2 f1\n|/  \n* 269fcb1 first\n*   d45677d Merge branch 'f'\n|\\  \n| * 3ec7bbf f2\n| * c5932c2 f1\n* | 433e295 m1\n|/  \n* 269fcb1 first\n*   Merge branch 'f'\n|\\  \n| * f2\n| * f1\n* | m1\n|/  \n* first\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "f\n"
+   },
+   "g": {
+    "type": "file",
+    "mode": 420,
+    "content": "g\n"
+   },
+   "m": {
+    "type": "file",
+    "mode": 420,
+    "content": "m\n"
+   }
+  }
+ },
+ "git-log-graph-linear": {
+  "out": "* 2b82874 numbers\n* 269fcb1 first\n* commit 2b828742e7dae720ed464d3720ed0042440969a3\n| Author: Student <student@shelllab.local>\n| Date:   Thu Jan 1 00:07:00 2026 +0000\n| \n|     numbers\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   }
+  }
+ },
+ "git-log-graph-three": {
+  "out": "* 95fd3e1 c\n| * 023f0af b\n|/  \n| * dfcd9c5 m\n|/  \n* 269fcb1 first\n*   83c2bd7 Merge branch 'c'\n|\\  \n| * 95fd3e1 c\n* |   3633cea Merge branch 'b'\n|\\ \\  \n| * | 023f0af b\n| |/  \n* / dfcd9c5 m\n|/  \n* 269fcb1 first\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": "b\n"
+   },
+   "c": {
+    "type": "file",
+    "mode": 420,
+    "content": "c\n"
+   },
+   "m": {
+    "type": "file",
+    "mode": 420,
+    "content": "m\n"
+   }
+  }
+ },
+ "git-reset-modes": {
+  "out": "M  a.txt\nUnstaged changes after reset:\nM\ta.txt\n M a.txt\n?? n.txt\n269fcb1 first\nHEAD is now at 269fcb1 first\n?? n.txt\na\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   }
+  }
+ },
+ "git-reset-hard-commit": {
+  "out": "HEAD is now at 269fcb1 first\na.txt\n269fcb1 first\n",
+  "err": "fatal: ambiguous argument 'nope': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n",
+  "code": 128,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-reset-path": {
+  "out": "Unstaged changes after reset:\nM\ta.txt\n M a.txt\nA  z.txt\n M a.txt\n?? z.txt\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\ny\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   },
+   "z.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "z\n"
+   }
+  }
+ },
+ "git-restore": {
+  "out": "M  a.txt\n M a.txt\na.txt\n D n.txt\n",
+  "err": "error: pathspec 'nope' did not match any file(s) known to git\n",
+  "code": 1,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-revert": {
+  "out": "[main 7dcbc32] Revert \"numbers\"\n Date: Thu Jan 1 00:08:00 2026 +0000\n 1 file changed, 10 deletions(-)\n delete mode 100644 n.txt\n7dcbc32 Revert \"numbers\"\n2b82874 numbers\n269fcb1 first\na.txt\ncommit 7dcbc325547a1b4e23fe8dae800212d66f1dd173\nAuthor: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:08:00 2026 +0000\n\n    Revert \"numbers\"\n    \n    This reverts commit 2b828742e7dae720ed464d3720ed0042440969a3.\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-revert-conflict": {
+  "out": "Auto-merging n.txt\nCONFLICT (content): Merge conflict in n.txt\nUU n.txt\n206e08e again\n720cd49 up\n2b82874 numbers\n269fcb1 first\n",
+  "err": "error: could not revert 720cd49... up\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git revert --continue\".\nhint: You can instead skip this commit with \"git revert --skip\".\nhint: To abort and get back to the state before \"git revert\",\nhint: run \"git revert --abort\".\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\n2\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   }
+  }
+ },
+ "git-tag": {
+  "out": "v1.0\nv2.0\nv1.0\n2b82874 (HEAD -> main, tag: v2.0) numbers\n269fcb1 (tag: v1.0) first\ntag v2.0\nTagger: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:09:00 2026 +0000\n\nRelease 2\n\ncommit 2b828742e7dae720ed464d3720ed0042440969a3\nAuthor: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:07:00 2026 +0000\n\n    numbers\n\n n.txt | 10 ++++++++++\n 1 file changed, 10 insertions(+)\n2b828742e7dae720ed464d3720ed0042440969a3\n269fcb1c79b9d426c0552474e17138c12bc9948e\nDeleted tag 'v1.0' (was 269fcb1)\nv2.0\n",
+  "err": "fatal: tag 'v1.0' already exists\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   }
+  }
+ },
+ "git-tag-object-hash": {
+  "out": "c723cf4480b08c38d554490a1a2de9126fc8d485\ntag\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-mv-rm": {
+  "out": "R  a.txt -> b.txt\nR  a.txt -> b.txt\nR  n.txt -> d/n.txt\n.:\nb.txt\nd\n\n./d:\nn.txt\n",
+  "err": "error: the following file has changes staged in the index:\n    b.txt\n(use --cached to keep the file, or -f to force removal)\nfatal: pathspec 'nope' did not match any files\n",
+  "code": 128,
+  "tree": {
+   "b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   }
+  }
+ },
+ "git-amend": {
+  "out": "[main 19d7b0f] numbers 1-10\n Date: Thu Jan 1 00:07:00 2026 +0000\n 1 file changed, 10 insertions(+)\n create mode 100644 n.txt\n19d7b0f numbers 1-10\n269fcb1 first\nnumbers 1-10\n\n n.txt | 10 ++++++++++\n z     |  1 +\n 2 files changed, 11 insertions(+)\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   },
+   "z": {
+    "type": "file",
+    "mode": 420,
+    "content": "z\n"
+   }
+  }
+ },
+ "git-reflog": {
+  "out": "HEAD is now at 269fcb1 first\n269fcb1 HEAD@{0}: reset: moving to HEAD~1\n2b82874 HEAD@{1}: commit: numbers\n269fcb1 HEAD@{2}: commit (initial): first\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-remote-basic": {
+  "out": "origin\norigin\t../r.git (fetch)\norigin\t../r.git (push)\nOn branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean\n* main\n  remotes/origin/main\n  origin/main\n* main 6da5b41 [origin/main] first\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "work": {
+    "type": "dir",
+    "mode": 493
+   },
+   "work/a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-clone-push-pull": {
+  "out": "one\nOn branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean\nOn branch main\nYour branch is ahead of 'origin/main' by 1 commit.\n  (use \"git push\" to publish your local commits)\n\nnothing to commit, working tree clean\nOn branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean\nOn branch main\nYour branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.\n  (use \"git pull\" to update your local branch)\n\nnothing to commit, working tree clean\none\ntwo\nOn branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "dir",
+    "mode": 493
+   },
+   "b": {
+    "type": "dir",
+    "mode": 493
+   },
+   "a/f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\n"
+   },
+   "b/f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\n"
+   }
+  }
+ },
+ "git-push-rejected-and-branch": {
+  "out": "push=1\nOn branch main\nYour branch and 'origin/main' have diverged,\nand have 1 and 1 different commits each, respectively.\n  (use \"git pull\" if you want to integrate the remote branch with yours)\n\nnothing to commit, working tree clean\npush2=0\n* feat af46fc6 [origin/feat] feat1\n  main ec61578 [origin/main] Merge branch 'main' of ../remote\n",
+  "err": "To ../remote.git\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to '../remote.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.\n",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "dir",
+    "mode": 493
+   },
+   "b": {
+    "type": "dir",
+    "mode": 493
+   },
+   "a/f": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\n"
+   },
+   "a/g": {
+    "type": "file",
+    "mode": 420,
+    "content": "2\n"
+   },
+   "b/f": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\n"
+   },
+   "b/g": {
+    "type": "file",
+    "mode": 420,
+    "content": "2\n"
+   },
+   "b/h": {
+    "type": "file",
+    "mode": 420,
+    "content": "3\n"
+   },
+   "b/x": {
+    "type": "file",
+    "mode": 420,
+    "content": "x\n"
+   }
+  }
+ },
+ "git-cherry-pick": {
+  "out": "[main 13fa7b3] f2\n Date: Thu Jan 1 00:07:00 2026 +0000\n 1 file changed, 1 insertion(+)\n create mode 100644 g\n13fa7b3 f2\n433e295 m1\n269fcb1 first\na.txt\ng\nm\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "g": {
+    "type": "file",
+    "mode": 420,
+    "content": "g\n"
+   },
+   "m": {
+    "type": "file",
+    "mode": 420,
+    "content": "m\n"
+   }
+  }
+ },
+ "git-cherry-pick-conflict": {
+  "out": "Auto-merging a.txt\nCONFLICT (content): Merge conflict in a.txt\ncp=1\nUU a.txt\nAuto-merging a.txt\nCONFLICT (content): Merge conflict in a.txt\ncp2=1\n[main 8dc834a] change-f\n Date: Thu Jan 1 00:05:00 2026 +0000\n 1 file changed, 1 insertion(+), 1 deletion(-)\n8dc834a change-f\ne60b4f5 change-main\n269fcb1 first\n",
+  "err": "error: could not apply 5f8b861... change-f\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\nerror: could not apply 5f8b861... change-f\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "resolved\n"
+   }
+  }
+ },
+ "git-rebase-clean": {
+  "out": "0655c1e f2\n591031d f1\n433e295 m1\n269fcb1 first\n433e2958907d456a8ff2be43ba72569eee4cc1fb\n433e2958907d456a8ff2be43ba72569eee4cc1fb\n",
+  "err": "Rebasing (1/2)\rRebasing (2/2)\r\r                                                                                \rSuccessfully rebased and updated refs/heads/f.\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "f\n"
+   },
+   "g": {
+    "type": "file",
+    "mode": 420,
+    "content": "g\n"
+   },
+   "m": {
+    "type": "file",
+    "mode": 420,
+    "content": "m\n"
+   }
+  }
+ },
+ "git-rebase-conflict": {
+  "out": "Auto-merging a.txt\nCONFLICT (content): Merge conflict in a.txt\nrb=1\nUU a.txt\nAuto-merging a.txt\nCONFLICT (content): Merge conflict in a.txt\nrb2=1\n[detached HEAD a45fe1d] f1\n 1 file changed, 1 insertion(+), 1 deletion(-)\n73eb15f f2\na45fe1d f1\n0b0cc6b m1\n269fcb1 first\n",
+  "err": "Rebasing (1/2)\rerror: could not apply 9929c58... f1\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nCould not apply 9929c58... f1\nRebasing (1/2)\rerror: could not apply 9929c58... f1\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nCould not apply 9929c58... f1\nRebasing (2/2)\r\r                                                                                \rSuccessfully rebased and updated refs/heads/f.\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "both\n"
+   },
+   "b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "f2\n"
+   }
+  }
+ },
+ "git-rebase-skip": {
+  "out": "Auto-merging a.txt\nCONFLICT (content): Merge conflict in a.txt\nrb=1\n6db4a70 f2\nf584e78 m1\n269fcb1 first\ndiff\na.txt\nb.txt\n",
+  "err": "Rebasing (1/2)\rerror: could not apply 139de0d... f1\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nCould not apply 139de0d... f1\nRebasing (2/2)\r\r                                                                                \rSuccessfully rebased and updated refs/heads/f.\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "diff\n"
+   },
+   "b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "extra\n"
+   }
+  }
+ },
+ "git-stash": {
+  "out": "Saved working directory and index state WIP on main: 2b82874 numbers\nstash@{0}: WIP on main: 2b82874 numbers\n a.txt | 1 +\n 1 file changed, 1 insertion(+)\nOn branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   a.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\nDropped refs/stash@{0} (8c32c2daaee1a0724d46f48c44d60bafe7359005)\n M a.txt\na\nwip\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\nwip\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   }
+  }
+ },
+ "git-stash-options": {
+  "out": "Saved working directory and index state On main: work in progress\nstash@{0}: On main: work in progress\nSaved working directory and index state On main: second\nstash@{0}: On main: second\nstash@{1}: On main: work in progress\nOn branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   a.txt\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tu.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n M a.txt\n?? u.txt\nDropped stash@{0} (e0cefb4c64b990f68a246585a31ccc55f252da68)\nstash@{0}: On main: work in progress\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\nm1\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+   },
+   "u.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "untr\n"
+   }
+  }
  }
 }

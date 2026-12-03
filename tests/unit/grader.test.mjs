@@ -30,6 +30,7 @@ const EXPECTED = {
     'logs-correct': 1, 'logs-wrong-mode': 0.7, 'logs-wrong-content': 0.5, 'logs-nothing': 0,
     'git-merged': 1, 'git-not-merged': 0.4, 'git-merged-dirty': 0.8, 'git-merged-on-feature': 0.5,
     'conflict-resolved': 1, 'conflict-unresolved': 0, 'conflict-markers-committed': 0.75,
+    'remote-synced-and-tagged': 1, 'remote-not-pushed': 0.5,
 };
 
 for (const f of FIXTURES) {

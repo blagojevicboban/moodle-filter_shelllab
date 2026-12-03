@@ -29,6 +29,7 @@ import {PRESETS, PRESET_IDS} from '../../amd/src/presets.js';
 import {checklist, describe} from '../../amd/src/checklist.js';
 import {parseAnsi, stripAnsi} from '../../amd/src/ui/ansi.js';
 import {complete} from '../../amd/src/ui/complete.js';
+import {layoutGraph} from '../../amd/src/ui/git_graph.js';
 
 const T = (key) => key;
 
@@ -56,6 +57,17 @@ const SOLUTIONS = {
     'script-backup': ['mkdir backup', "echo 'for f in docs/*.txt; do cp \"$f\" backup/; done' > backup.sh", 'bash backup.sh'],
     'users-groups': ['sudo groupadd devs', 'sudo useradd -m ana', 'sudo usermod -aG devs ana'],
     'archive': ['tar czf project.tar.gz project'],
+    'git-first-repo': ['git init', 'echo "# Project" > README.md', 'git add README.md', 'git commit -m "Initial"',
+        'git tag -a v1.0 -m "First release"'],
+    'git-branch': ['git switch -c feature', 'echo hi > feature.txt', 'git add feature.txt', 'git commit -m "Feature"',
+        'git switch main'],
+    'git-merge-ff': ['git merge hotfix', 'git branch -d hotfix'],
+    'git-merge-conflict': ['git merge feature || true', 'echo "port=9090" > config.txt', 'git add config.txt',
+        'git commit -m "Resolve conflict"'],
+    'git-rebase': ['git rebase main'],
+    'git-undo': ['git revert --no-edit HEAD'],
+    'git-stash': ['git stash', 'echo fix > hotfix.txt', 'git add hotfix.txt', 'git commit -m "Hotfix"', 'git stash pop'],
+    'git-team': ['git pull', 'echo mine > mine.txt', 'git add mine.txt', 'git commit -m "My work"', 'git push'],
 };
 
 test('presets: every preset has a solution, strings in all languages, and is not solved at the start', () => {
@@ -138,4 +150,25 @@ test('complete: commands, paths, home and variables', () => {
     assert.equal(complete(sh, 'ls ~/noteb', 10).text, '~/notebook/');
     assert.equal(complete(sh, 'echo $HOM', 9).text, '$HOME ');
     assert.deepEqual(complete(sh, 'echo $HO', 8).candidates, ['HOME', 'HOSTNAME']);
+});
+
+test('git graph layout: lanes, merge edges, HEAD, branch, tag and remote badges', () => {
+    const cfg = normalise({preset: 'git-team'});
+    const sh = buildShell(cfg);
+    sh.run('git pull');
+    sh.run('git switch -c feat');
+    sh.run('echo f > f.txt; git add f.txt; git commit -m "feat"');
+    sh.run('git switch main');
+    sh.run('echo m > m.txt; git add m.txt; git commit -m "main2"');
+    sh.run('git merge --no-edit feat');
+    sh.run('git tag -a v1 -m "rel"');
+    const repo = sh.repos.get('/home/student/repo');
+    const g = layoutGraph(repo);
+    assert.ok(g.nodes.length >= 5);
+    assert.ok(g.cols >= 2);
+    assert.equal(g.nodes[0].isHead, true);
+    assert.ok(g.nodes[0].badges.some((b) => b.kind === 'head' && b.label === 'HEAD -> main'));
+    assert.ok(g.nodes[0].badges.some((b) => b.kind === 'tag' && b.label === 'v1'));
+    assert.ok(g.nodes.some((n) => n.badges.some((b) => b.kind === 'remote' && b.label === 'origin/main')));
+    assert.ok(g.edges.some((e) => e.fromCol !== e.toCol));
 });

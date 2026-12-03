@@ -30,6 +30,7 @@ import {CHECK_KEYS, checklist} from './checklist';
 import {SYNOPSIS} from './engine/builtins_users';
 import {Terminal} from './ui/terminal';
 import {FileTree} from './ui/fs_explorer';
+import {GitGraph} from './ui/git_graph';
 import {openEditor} from './ui/editor';
 import {complete} from './ui/complete';
 
@@ -37,7 +38,8 @@ const COMPONENT = 'filter_shelllab';
 const MESSAGE_KEYS = ['invalidconfig', 'msg_steps', 'msg_output', 'msg_depth', 'msg_quota', 'msg_git_editor', 'msg_sudo_shell',
     'msg_history_clear', 'msg_nested_shell', 'msg_editor_usage', 'msg_editor_terminal', 'man_name', 'man_synopsis',
     'help_intro', 'editor_readonly', 'editor_saved', 'editor_unsaved', 'term_search', 'term_search_failed', 'tree_denied',
-    'tree_more', 'files', 'checkpassed', 'checkfailed', ...CHECK_KEYS, ...Object.keys(SYNOPSIS).map((n) => `man_${n}`)];
+    'tree_more', 'files', 'gitgraph', 'gitgraph_empty', 'gitgraph_aria', 'checkpassed', 'checkfailed', ...CHECK_KEYS,
+    ...Object.keys(SYNOPSIS).map((n) => `man_${n}`)];
 let idCounter = 0;
 
 /**
@@ -108,12 +110,14 @@ export const mount = async(element, config, options = {}) => {
         task: cfg.preset ? t(presetKeys[1]) : '',
         checkable: cfg.assertions.length > 0,
         filetree: cfg.ui.showFileTree,
+        gitgraph: cfg.ui.showGitGraph,
     });
     Templates.replaceNodeContents(element, html, js);
     const root = element.querySelector('[data-region="shelllab"]');
     const editorHost = root.querySelector('[data-region="editor-host"]');
     const checklistHost = root.querySelector('[data-region="checklist"]');
     const filesEl = root.querySelector('[data-region="files"]');
+    const graphEl = root.querySelector('[data-region="graph"]');
     let sh;
     let pending = '';
     let editing = false;
@@ -123,6 +127,7 @@ export const mount = async(element, config, options = {}) => {
         }
     };
     const tree = filesEl ? new FileTree(filesEl, {t}) : null;
+    const graph = graphEl ? new GitGraph(graphEl, {t, visible: cfg.ui.showGitGraph}) : null;
     const term = new Terminal(root, {
         t,
         onLine: (line) => run(line),
@@ -136,6 +141,9 @@ export const mount = async(element, config, options = {}) => {
         term.setPrompt(pending ? '> ' : promptOf(sh));
         if (tree) {
             tree.refresh(sh);
+        }
+        if (graph) {
+            graph.refresh(sh);
         }
     };
     const edit = (request) => {
@@ -235,7 +243,10 @@ export const mount = async(element, config, options = {}) => {
         } else if (action === 'files' && filesEl) {
             filesEl.hidden = !filesEl.hidden;
             button.setAttribute('aria-pressed', filesEl.hidden ? 'false' : 'true');
-        } else if (!button && !editing && !e.target.closest('[data-region="files"], [data-key]') &&
+        } else if (action === 'graph' && graph) {
+            const on = graph.toggle(sh);
+            button.setAttribute('aria-pressed', on ? 'true' : 'false');
+        } else if (!button && !editing && !e.target.closest('[data-region="files"], [data-region="graph"], [data-key]') &&
                 window.getSelection().toString() === '') {
             term.focus();
         }
