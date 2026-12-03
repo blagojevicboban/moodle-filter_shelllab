@@ -371,6 +371,7 @@
     font: inherit;
     tab-size: 8;
     white-space: pre;
+    overflow: auto;
 }
 
 .shelllab-editor-text:focus-visible {
