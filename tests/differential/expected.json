@@ -1,0 +1,2998 @@
+{
+ "pwd": {
+  "out": "/home/student\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "echo": {
+  "out": "hello world\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "echo-n": {
+  "out": "abcdef\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "echo-e": {
+  "out": "a\tb\nc\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "quotes": {
+  "out": "a  b c  d e f\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "escapes": {
+  "out": "a$b c\"d e\\f\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "variables": {
+  "out": "5 5x 5\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "unset-variable": {
+  "out": "[] []\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "field-splitting": {
+  "out": "a\nb\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "quoted-no-split": {
+  "out": "a   b\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a   b": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "status-variable": {
+  "out": "1\n0\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "and-or": {
+  "out": "yes\nno\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "sequence": {
+  "out": "a\nb\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "comment": {
+  "out": "a\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "export": {
+  "out": "1\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "assignment-prefix": {
+  "out": "1\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "tilde": {
+  "out": "/home/student /home/student/x\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "whoami": {
+  "out": "student\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "not-found": {
+  "out": "127\n",
+  "err": "bash: line 2: nope: command not found\n",
+  "code": 0,
+  "tree": {}
+ },
+ "syntax-error": {
+  "out": "",
+  "err": "bash: line 2: syntax error near unexpected token `|'\nbash: line 2: `echo a | | b'\n",
+  "code": 2,
+  "tree": {}
+ },
+ "exit": {
+  "out": "a\n",
+  "err": "",
+  "code": 3,
+  "tree": {}
+ },
+ "redirect-out": {
+  "out": "hi\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "hi\n"
+   }
+  }
+ },
+ "redirect-append": {
+  "out": "a\nb\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\nb\n"
+   }
+  }
+ },
+ "redirect-in": {
+  "out": "4\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "abc\n"
+   }
+  }
+ },
+ "redirect-err": {
+  "out": "cat: nope: No such file or directory\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "err": {
+    "type": "file",
+    "mode": 420,
+    "content": "cat: nope: No such file or directory\n"
+   }
+  }
+ },
+ "redirect-both": {
+  "out": "cat: nope: No such file or directory\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "all": {
+    "type": "file",
+    "mode": 420,
+    "content": "cat: nope: No such file or directory\n"
+   }
+  }
+ },
+ "redirect-order": {
+  "out": "cat: nope: No such file or directory\n---\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "out": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "redirect-amp": {
+  "out": "cat: nope: No such file or directory\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "both": {
+    "type": "file",
+    "mode": 420,
+    "content": "cat: nope: No such file or directory\n"
+   }
+  }
+ },
+ "redirect-truncates": {
+  "out": "0 f\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "redirect-to-dir": {
+  "out": "",
+  "err": "bash: line 2: d: Is a directory\n",
+  "code": 1,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "redirect-missing-dir": {
+  "out": "",
+  "err": "bash: line 2: nope/f: No such file or directory\n",
+  "code": 1,
+  "tree": {}
+ },
+ "pipe": {
+  "out": "b\nc\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "pipe-wc": {
+  "out": "3\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "pipe-chain": {
+  "out": "2\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "pipe-stderr": {
+  "out": "0\n",
+  "err": "cat: nope: No such file or directory\n",
+  "code": 0,
+  "tree": {}
+ },
+ "cd": {
+  "out": "/home/student/d\n/home/student\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "cd-dash": {
+  "out": "/home/student\n/home/student\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "cd-missing": {
+  "out": "1\n",
+  "err": "bash: line 2: cd: nope: No such file or directory\n",
+  "code": 0,
+  "tree": {}
+ },
+ "cd-file": {
+  "out": "",
+  "err": "bash: line 2: cd: f: Not a directory\n",
+  "code": 1,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "cd-home": {
+  "out": "/home/student\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "cd-in-pipe": {
+  "out": "/home/student\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "mkdir-exists": {
+  "out": "",
+  "err": "mkdir: cannot create directory ‘d’: File exists\n",
+  "code": 1,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "mkdir-no-parent": {
+  "out": "",
+  "err": "mkdir: cannot create directory ‘a/b’: No such file or directory\n",
+  "code": 1,
+  "tree": {}
+ },
+ "mkdir-p": {
+  "out": ".:\na\n\n./a:\nb\n\n./a/b:\nc\n\n./a/b/c:\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "dir",
+    "mode": 493
+   },
+   "a/b": {
+    "type": "dir",
+    "mode": 493
+   },
+   "a/b/c": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "mkdir-p-file": {
+  "out": "",
+  "err": "mkdir: cannot create directory ‘f’: Not a directory\n",
+  "code": 1,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "mkdir-m": {
+  "out": "drwx------ 2 student student 4096 Dec  3 04:42 d\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 448
+   }
+  }
+ },
+ "touch": {
+  "out": "a\nb\nc\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "touch-no-dir": {
+  "out": "",
+  "err": "touch: cannot touch 'x/y': No such file or directory\n",
+  "code": 1,
+  "tree": {}
+ },
+ "ls-hidden": {
+  "out": "v\n.\n..\n.h\nv\n.h\nv\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   ".h": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "v": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "ls-long": {
+  "out": "total 8\ndrwxr-xr-x 2 student student 4096 Dec  3 04:42 d\n-rw-r--r-- 1 student student    4 Dec  3 04:42 f\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "abc\n"
+   }
+  }
+ },
+ "ls-missing": {
+  "out": "2\n",
+  "err": "ls: cannot access 'nope': No such file or directory\n",
+  "code": 0,
+  "tree": {}
+ },
+ "ls-operands": {
+  "out": "f\n\nd:\nx\n\ne:\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "e": {
+    "type": "dir",
+    "mode": 493
+   },
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "d/x": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "ls-d": {
+  "out": "d\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "ls-sort": {
+  "out": "1\nB\n_c\na\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "1": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "B": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "_c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "ls-human": {
+  "out": "total 4.0K\ndrwxr-xr-x 2 student student 4.0K Dec  3 04:42 d\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "ls-recursive": {
+  "out": ".:\na\n\n./a:\nb\nf\n\n./a/b:\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "dir",
+    "mode": 493
+   },
+   "a/b": {
+    "type": "dir",
+    "mode": 493
+   },
+   "a/f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "ls-classify": {
+  "out": "d/\nf*\ng\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "f": {
+    "type": "file",
+    "mode": 493,
+    "content": ""
+   },
+   "g": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "glob-star": {
+  "out": "a.txt\nb.txt\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "c.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "glob-question": {
+  "out": "a1 a2\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a1": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "a10": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "a2": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "glob-no-match": {
+  "out": "*.zzz\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "glob-bracket": {
+  "out": "a b\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "glob-hidden": {
+  "out": "y\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   ".x": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "y": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "glob-dir": {
+  "out": "d/e d/f\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/e": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "glob-quoted": {
+  "out": "* * a\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "cat-n": {
+  "out": "     1\ta\n     2\tb\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\nb\n"
+   }
+  }
+ },
+ "cat-missing": {
+  "out": "1\n",
+  "err": "cat: nope: No such file or directory\n",
+  "code": 0,
+  "tree": {}
+ },
+ "cat-dir": {
+  "out": "",
+  "err": "cat: d: Is a directory\n",
+  "code": 1,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "cat-many": {
+  "out": "a\nb\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "x": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "y": {
+    "type": "file",
+    "mode": 420,
+    "content": "b\n"
+   }
+  }
+ },
+ "cat-dash": {
+  "out": "in\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "grep": {
+  "out": "404 /missing\n404 /old\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "access.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "200 /index.html\n404 /missing\n500 /api/err\n404 /old\n"
+   }
+  }
+ },
+ "grep-count": {
+  "out": "2\n2\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "access.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "200 /index.html\n404 /missing\n500 /api/err\n404 /old\n"
+   }
+  }
+ },
+ "grep-redirect": {
+  "out": "-rw------- 1 student student 22 Dec  3 04:42 errors.txt\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "access.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "200 /index.html\n404 /missing\n500 /api/err\n404 /old\n"
+   },
+   "errors.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "404 /missing\n404 /old\n"
+   }
+  }
+ },
+ "grep-i": {
+  "out": "Apple\napple\nAPPLE\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "grep-n-many": {
+  "out": "x:1:a\ny:1:a\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "x": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "y": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "grep-no-match": {
+  "out": "1\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "grep-missing": {
+  "out": "2\n",
+  "err": "grep: nope: No such file or directory\n",
+  "code": 0,
+  "tree": {}
+ },
+ "grep-bre-plus": {
+  "out": "a+b\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "grep-ere-plus": {
+  "out": "aab\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "grep-bre-escaped-plus": {
+  "out": "aab\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "grep-anchor": {
+  "out": "start x\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "grep-o": {
+  "out": "1\n22\n333\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "grep-w": {
+  "out": "cat\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "grep-l": {
+  "out": "x\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "x": {
+    "type": "file",
+    "mode": 420,
+    "content": "hit\n"
+   },
+   "y": {
+    "type": "file",
+    "mode": 420,
+    "content": "miss\n"
+   }
+  }
+ },
+ "grep-class": {
+  "out": "ab1\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "grep-alternation": {
+  "out": "foo\nbaz\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "grep-recursive": {
+  "out": "d/a:hit\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/a": {
+    "type": "file",
+    "mode": 420,
+    "content": "hit\n"
+   },
+   "d/b": {
+    "type": "file",
+    "mode": 420,
+    "content": "miss\n"
+   }
+  }
+ },
+ "wc": {
+  "out": " 2  3 14 f\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "one two\nthree\n"
+   }
+  }
+ },
+ "wc-total": {
+  "out": "1 1 2 x\n1 2 6 y\n2 3 8 total\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "x": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "y": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb cc\n"
+   }
+  }
+ },
+ "wc-stdin": {
+  "out": "3\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "wc-width": {
+  "out": " 1  1 17 f\n 1  1 f\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "0123456789012345\n"
+   }
+  }
+ },
+ "wc-missing": {
+  "out": "1 1 2 f\n1 1 2 total\n1\n",
+  "err": "wc: nope: No such file or directory\n",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "chmod-octal": {
+  "out": "-rwxr-xr-x 1 student student 0 Dec  3 04:42 f\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 493,
+    "content": ""
+   }
+  }
+ },
+ "chmod-symbolic": {
+  "out": "-rwx------ 1 student student 0 Dec  3 04:42 f\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 448,
+    "content": ""
+   }
+  }
+ },
+ "chmod-umask": {
+  "out": "-rw-r--r-- 1 student student 0 Dec  3 04:42 f\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "chmod-equals": {
+  "out": "-r--r--r-- 1 student student 0 Dec  3 04:42 f\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 292,
+    "content": ""
+   }
+  }
+ },
+ "chmod-invalid": {
+  "out": "1\n",
+  "err": "chmod: invalid mode: ‘xyz’\nTry 'chmod --help' for more information.\n",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "chmod-missing": {
+  "out": "",
+  "err": "chmod: cannot access 'nope': No such file or directory\n",
+  "code": 1,
+  "tree": {}
+ },
+ "chmod-recursive": {
+  "out": "d:\ntotal 4\ndrwx------ 2 student student 4096 Dec  3 04:42 e\n\nd/e:\ntotal 0\n-rwx------ 1 student student 0 Dec  3 04:42 f\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 448
+   },
+   "d/e": {
+    "type": "dir",
+    "mode": 448
+   },
+   "d/e/f": {
+    "type": "file",
+    "mode": 448,
+    "content": ""
+   }
+  }
+ },
+ "permission-read": {
+  "out": "",
+  "err": "cat: f: Permission denied\n",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 384,
+    "content": "s\n"
+   }
+  }
+ },
+ "permission-dir": {
+  "out": "",
+  "err": "touch: cannot touch 'd/x': Permission denied\n",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "rm": {
+  "out": "b\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "rm-dir": {
+  "out": "",
+  "err": "rm: cannot remove 'd': Is a directory\n",
+  "code": 1,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "rm-r": {
+  "out": "",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "rm-missing": {
+  "out": "0\n",
+  "err": "rm: cannot remove 'nope': No such file or directory\n",
+  "code": 0,
+  "tree": {}
+ },
+ "rm-dot": {
+  "out": "",
+  "err": "rm: refusing to remove '.' or '..' directory: skipping '.'\n",
+  "code": 1,
+  "tree": {}
+ },
+ "git-first-commit": {
+  "out": "Initialized empty Git repository in /home/student/.git/\n[main (root-commit) 269fcb1] first\n 1 file changed, 1 insertion(+)\n create mode 100644 a.txt\ncommit 269fcb1c79b9d426c0552474e17138c12bc9948e\nAuthor: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:04:00 2026 +0000\n\n    first\n269fcb1c79b9d426c0552474e17138c12bc9948e\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-not-repo": {
+  "out": "",
+  "err": "fatal: not a git repository (or any of the parent directories): .git\n",
+  "code": 128,
+  "tree": {}
+ },
+ "git-untracked": {
+  "out": "?? d/\n?? f\nOn branch main\n\nNo commits yet\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\td/\n\tf\n\nnothing added to commit but untracked files present (use \"git add\" to track)\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "d/e": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/e/x": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-status-mixed": {
+  "out": " M a\n D b\nA  c\nOn branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tnew file:   c\n\nChanges not staged for commit:\n  (use \"git add/rm <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   a\n\tdeleted:    b\n\n M a\n D b\nA  c\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\na2\n"
+   },
+   "c": {
+    "type": "file",
+    "mode": 420,
+    "content": "c\n"
+   }
+  }
+ },
+ "git-nothing-to-commit": {
+  "out": "On branch main\n\nInitial commit\n\nnothing to commit (create/copy files and use \"git add\" to track)\nOn branch main\n\nInitial commit\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\ta\n\nnothing added to commit but untracked files present (use \"git add\" to track)\nOn branch main\nnothing to commit, working tree clean\n",
+  "err": "",
+  "code": 1,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-tree-hashes": {
+  "out": "[main (root-commit) ab9060e] tree\n 3 files changed, 3 insertions(+)\n create mode 100644 c\n create mode 100644 src/b.js\n create mode 100644 src/lib/a.js\nab9060e tree\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "c": {
+    "type": "file",
+    "mode": 420,
+    "content": "z\n"
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/b.js": {
+    "type": "file",
+    "mode": 420,
+    "content": "y\n"
+   },
+   "src/lib": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/lib/a.js": {
+    "type": "file",
+    "mode": 420,
+    "content": "x\n"
+   }
+  }
+ },
+ "git-branch-switch": {
+  "out": "  feature\n* main\n* feature\n  main\na.txt\neb4d179 feat\n269fcb1 first\n",
+  "err": "Switched to branch 'feature'\nSwitched to branch 'main'\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-ff-merge": {
+  "out": "Updating 269fcb1..0e614ed\nFast-forward\n f.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 f.txt\n0e614ed feat\n269fcb1 first\na.txt\nf.txt\n",
+  "err": "Switched to a new branch 'feature'\nSwitched to branch 'main'\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "f\n"
+   }
+  }
+ },
+ "git-3way-merge": {
+  "out": "Merge made by the 'ort' strategy.\n f.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 f.txt\n769aee6 Merge branch 'feature'\nf10d0ae feature-work\nd456334 main-work\n269fcb1 first\ncommit 769aee60fc76ca227cb48c02282c23bad844d88b\nMerge: d456334 f10d0ae\nAuthor: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:14:00 2026 +0000\n\n    Merge branch 'feature'\na.txt\nf.txt\nm.txt\n",
+  "err": "Switched to branch 'feature'\nSwitched to branch 'main'\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "f\n"
+   },
+   "m.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "m\n"
+   }
+  }
+ },
+ "git-merge-same-file-clean": {
+  "out": "Auto-merging n.txt\nMerge made by the 'ort' strategy.\n n.txt | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n1\nTWO\n3\n4\n5\n6\nSEVEN\n89e5b80 Merge branch 'f'\n1a488ae seven\nd529d43 two\nf7fb4e1 base\n",
+  "err": "Switched to a new branch 'f'\nSwitched to branch 'main'\n",
+  "code": 0,
+  "tree": {
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\nTWO\n3\n4\n5\n6\nSEVEN\n"
+   }
+  }
+ },
+ "git-conflict": {
+  "out": "Auto-merging a.txt\nCONFLICT (content): Merge conflict in a.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n<<<<<<< HEAD\nmain\n=======\nfeature\n>>>>>>> feature\nUU a.txt\nOn branch main\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   a.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\nU\ta.txt\nOn branch main\nAll conflicts fixed but you are still merging.\n  (use \"git commit\" to conclude merge)\n\nChanges to be committed:\n\tmodified:   a.txt\n\n3b1f430 merged\na47f77b main\n934648d feature\n269fcb1 first\n",
+  "err": "Switched to a new branch 'feature'\nSwitched to branch 'main'\nerror: Committing is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "resolved\n"
+   }
+  }
+ },
+ "git-conflict-context": {
+  "out": "Auto-merging t.txt\nCONFLICT (content): Merge conflict in t.txt\nAutomatic merge failed; fix conflicts and then commit the result.\ntop\n<<<<<<< HEAD\nOURS\n=======\nTHEIRS\n>>>>>>> f\nbottom\n",
+  "err": "Switched to a new branch 'f'\nSwitched to branch 'main'\n",
+  "code": 0,
+  "tree": {
+   "t.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "top\n<<<<<<< HEAD\nOURS\n=======\nTHEIRS\n>>>>>>> f\nbottom\n"
+   }
+  }
+ },
+ "git-add-add-conflict": {
+  "out": "Auto-merging n.txt\nCONFLICT (add/add): Merge conflict in n.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n<<<<<<< HEAD\ntwo\n=======\none\n>>>>>>> f\nAA n.txt\n",
+  "err": "Switched to a new branch 'f'\nSwitched to branch 'main'\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "<<<<<<< HEAD\ntwo\n=======\none\n>>>>>>> f\n"
+   }
+  }
+ },
+ "git-merge-abort": {
+  "out": "Auto-merging a.txt\nCONFLICT (content): Merge conflict in a.txt\nAutomatic merge failed; fix conflicts and then commit the result.\nm\nOn branch main\nnothing to commit, working tree clean\n",
+  "err": "Switched to a new branch 'f'\nSwitched to branch 'main'\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "m\n"
+   }
+  }
+ },
+ "git-switch-carry": {
+  "out": " M a.txt\n",
+  "err": "Switched to a new branch 'topic'\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\nchange\n"
+   }
+  }
+ },
+ "git-switch-blocked": {
+  "out": "  f\n* main\n",
+  "err": "Switched to a new branch 'f'\nSwitched to branch 'main'\nerror: Your local changes to the following files would be overwritten by checkout:\n\ta.txt\nPlease commit your changes or stash them before you switch branches.\nAborting\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "dirty\n"
+   }
+  }
+ },
+ "git-branch-delete": {
+  "out": "Deleted branch merged (was 269fcb1).\nDeleted branch open (was 71e9cee).\n* main\n",
+  "err": "Switched to a new branch 'open'\nSwitched to branch 'main'\nerror: the branch 'open' is not fully merged.\nIf you are sure you want to delete it, run 'git branch -D open'\nerror: cannot delete branch 'main' used by worktree at '/home/student'\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-branch-errors": {
+  "out": "",
+  "err": "fatal: not a valid object name: 'main'\nfatal: a branch named 'first' already exists\nfatal: invalid reference: nope\n",
+  "code": 128,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-commit-all-delete": {
+  "out": "[main dac101b] update\n 2 files changed, 1 insertion(+), 1 deletion(-)\n delete mode 100644 a.txt\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "b\nb2\n"
+   }
+  }
+ },
+ "git-rename": {
+  "out": "[main 884eb8e] rename\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename a.txt => b.txt (100%)\n[main 5513b4b] move\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename b.txt => d/c.txt (100%)\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/c.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-mode-change": {
+  "out": " M a.txt\n[main 3de02ee] exec\n 1 file changed, 0 insertions(+), 0 deletions(-)\n mode change 100644 => 100755 a.txt\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 493,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-subdir-status": {
+  "out": "On branch main\n\nNo commits yet\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\t./\n\t../top\n\nnothing added to commit but untracked files present (use \"git add\" to track)\n?? ./\n?? ../top\n?? d/\n?? top\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "top": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "d/x": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-restore-file": {
+  "out": "a\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-log-options": {
+  "out": "2de555d third\ndf62643 second\ncommit 2de555dcda0d659fd9f979f16399f2dccb3be4d1\nAuthor: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:06:00 2026 +0000\n\n    third\ndf62643\nmain\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": "b\n"
+   },
+   "c": {
+    "type": "file",
+    "mode": 420,
+    "content": "c\n"
+   }
+  }
+ },
+ "git-merge-up-to-date": {
+  "out": "Already up to date.\n128\n",
+  "err": "Switched to a new branch 'side'\nSwitched to branch 'main'\nhint: Diverging branches can't be fast-forwarded, you need to either:\nhint: \nhint: \tgit merge --no-ff\nhint: \nhint: or:\nhint: \nhint: \tgit rebase\nhint: \nhint: Disable this message with \"git config advice.diverging false\"\nfatal: Not possible to fast-forward, aborting.\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "m": {
+    "type": "file",
+    "mode": 420,
+    "content": "m\n"
+   }
+  }
+ },
+ "git-merge-into-branch": {
+  "out": "Merge made by the 'ort' strategy.\n f | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 f\nfcbf59a Merge branch 'feat' into dev\n",
+  "err": "Switched to a new branch 'dev'\nSwitched to a new branch 'feat'\nSwitched to branch 'dev'\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "d": {
+    "type": "file",
+    "mode": 420,
+    "content": "d\n"
+   },
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "f\n"
+   }
+  }
+ },
+ "git-commit-multi-message": {
+  "out": "commit abb81d830033d94237b58f494d2ed2497a217065\nAuthor: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:06:00 2026 +0000\n\n    Title\n    \n    Body line\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": "b\n"
+   }
+  }
+ },
+ "if-else": {
+  "out": "yes\nno\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "if-elif": {
+  "out": "mid\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "if-multiline": {
+  "out": "one\ntwo\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "if-status": {
+  "out": "0\n2\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "for-list": {
+  "out": "item a\nitem b\nitem c\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "for-glob": {
+  "out": "x.txt\ny.txt\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "x.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "y.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "z.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "for-multiline": {
+  "out": "n=1\nn=2\nn=3\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "for-arith": {
+  "out": "0\n1\n2\n10\n6\n2\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "while-counter": {
+  "out": "0\n1\n2\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "until-loop": {
+  "out": "3\n2\n1\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "while-read-file": {
+  "out": "1:anna\n2:bob\n3:cid\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "anna 1\nbob 2\ncid 3\n"
+   }
+  }
+ },
+ "while-read-pipe": {
+  "out": "<x>\n<y>\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "break-continue": {
+  "out": "1\n3\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "break-nested": {
+  "out": "1x\nend\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "case": {
+  "out": "fruit\nnum\nother\nletter\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "case-multiline": {
+  "out": "stopping\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "group-redirect": {
+  "out": "a\nb\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "out.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\nb\n"
+   }
+  }
+ },
+ "subshell": {
+  "out": "2 /tmp\n1 /home/student\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "pipe-subshell": {
+  "out": "1\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "negation": {
+  "out": "0\n1\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "function": {
+  "out": "Hello, World\n3\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "function-keyword": {
+  "out": "42\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "function-local": {
+  "out": "2\n1 3\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "function-recursion": {
+  "out": "720\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "function-args": {
+  "out": "3 a b c\nb\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "cmdsub": {
+  "out": "n=4\nnow back\na b\na\nb\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "cmdsub-status": {
+  "out": "1\n3\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "arith": {
+  "out": "14 3 1 1024 16 -3\n21 7 1 20\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "arith-command": {
+  "out": "10\n1\n7 14\n7\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "arith-error": {
+  "out": "",
+  "err": "bash: line 2: 10/0: division by 0 (error token is \"0\")\nbash: line 4: 1 +: syntax error: operand expected (error token is \"+\")\n",
+  "code": 1,
+  "tree": {}
+ },
+ "arith-bases": {
+  "out": "31 8 5 255\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "param-ops": {
+  "out": "report.tar report tar.gz gz 13\ndefault set\nset\n[x] [] [] [z]\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "param-string": {
+  "out": "HELLO ell lo heLlo heLLo Hello\ndoc.txt /home/student\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "param-error": {
+  "out": "",
+  "err": "bash: line 2: nothing: is missing\n",
+  "code": 1,
+  "tree": {}
+ },
+ "brace-expansion": {
+  "out": "a.txt b.txt c.txt file1 file2 file3 5 4 3 2 1 a c e 01 02 03 x xy\nproj:\ndocs\nsrc\n\nproj/docs:\nv1\nv2\n\nproj/docs/v1:\n\nproj/docs/v2:\n\nproj/src:\nv1\nv2\n\nproj/src/v1:\n\nproj/src/v2:\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "proj": {
+    "type": "dir",
+    "mode": 493
+   },
+   "proj/docs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "proj/src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "proj/docs/v1": {
+    "type": "dir",
+    "mode": 493
+   },
+   "proj/docs/v2": {
+    "type": "dir",
+    "mode": 493
+   },
+   "proj/src/v1": {
+    "type": "dir",
+    "mode": 493
+   },
+   "proj/src/v2": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "heredoc": {
+  "out": "value 5\nsub\n$x literal\nno $x here\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "heredoc-tabs": {
+  "out": "indented\ndeeper\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "herestring": {
+  "out": "3\nsecond-first\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "ifs": {
+  "out": "y\n[a]\n[b]\n[]\n[d]\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "quoted-at": {
+  "out": "[a b]\n[c]\n<a>\n<b>\n<c>\na b c 2\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "ansi-c-quote": {
+  "out": "tab\there q's\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "test-errors": {
+  "out": "2\n1\n2\n0\ngt\n",
+  "err": "bash: line 2: [: a: integer expression expected\nbash: line 6: [: missing `]'\n",
+  "code": 0,
+  "tree": {}
+ },
+ "test-files": {
+  "out": "f e\nf f\nd e\nd d\nl e\nl f\nl L\nempty\nx\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "l": {
+    "type": "link",
+    "mode": 511,
+    "target": "f"
+   }
+  }
+ },
+ "test-strings": {
+  "out": "z\nn\neq\nlt\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "double-bracket": {
+  "out": "match\nre\nlt\ngt\ndir\nquoted\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "script-args": {
+  "out": "args: 2\nfirst: one\n[one]\n[two three]\nargs: 0\nfirst: \n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "s.sh": {
+    "type": "file",
+    "mode": 420,
+    "content": "echo \"args: $#\"\necho \"first: $1\"\nfor a in \"$@\"; do echo \"[$a]\"; done\n"
+   }
+  }
+ },
+ "script-exec": {
+  "out": "126\nargs: 2\nfirst: a\n[a]\n[b]\n0\n",
+  "err": "bash: line 8: ./s.sh: Permission denied\n",
+  "code": 0,
+  "tree": {
+   "s.sh": {
+    "type": "file",
+    "mode": 493,
+    "content": "echo \"args: $#\"\necho \"first: $1\"\nfor a in \"$@\"; do echo \"[$a]\"; done\n"
+   }
+  }
+ },
+ "script-error-line": {
+  "out": "start\nend\n0\n",
+  "err": "e.sh: line 2: nope: command not found\n",
+  "code": 0,
+  "tree": {
+   "e.sh": {
+    "type": "file",
+    "mode": 420,
+    "content": "echo start\nnope\necho end\n"
+   }
+  }
+ },
+ "script-exit": {
+  "out": "in\n4\nstill here\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "x.sh": {
+    "type": "file",
+    "mode": 420,
+    "content": "echo in\nexit 4\necho never\n"
+   }
+  }
+ },
+ "script-set-e": {
+  "out": "one\n1\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "e.sh": {
+    "type": "file",
+    "mode": 420,
+    "content": "set -e\necho one\nfalse\necho two\n"
+   }
+  }
+ },
+ "script-xtrace": {
+  "out": "a b\n",
+  "err": "+ x='a b'\n+ echo a b\n",
+  "code": 0,
+  "tree": {
+   "t.sh": {
+    "type": "file",
+    "mode": 420,
+    "content": "set -x\nx=\"a b\"\necho $x\n"
+   }
+  }
+ },
+ "script-syntax": {
+  "out": "2\n",
+  "err": "b.sh: line 3: syntax error near unexpected token `fi'\nb.sh: line 3: `fi fi'\n",
+  "code": 0,
+  "tree": {
+   "b.sh": {
+    "type": "file",
+    "mode": 420,
+    "content": "if true; then\necho a\nfi fi\n"
+   }
+  }
+ },
+ "script-vars-isolated": {
+  "out": "[] /home/student\n[1] /tmp\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "v.sh": {
+    "type": "file",
+    "mode": 420,
+    "content": "Z=1; cd /tmp\n"
+   }
+  }
+ },
+ "script-missing": {
+  "out": "127\n127\n126\n",
+  "err": "bash: nope.sh: No such file or directory\nbash: line 4: ./nope.sh: No such file or directory\nbash: line 6: ./dd: Is a directory\n",
+  "code": 0,
+  "tree": {
+   "dd": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "eval": {
+  "out": "hi there\n42\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "type": {
+  "out": "cd is a shell builtin\nif is a shell keyword\nls is /usr/bin/ls\nf is a function\nf () \n{ \n    :\n}\n1\n",
+  "err": "bash: line 6: type: nope: not found\n",
+  "code": 0,
+  "tree": {}
+ },
+ "unset": {
+  "out": "[]\n127\n",
+  "err": "bash: line 4: f: command not found\n",
+  "code": 0,
+  "tree": {}
+ },
+ "readonly": {
+  "out": "1\n",
+  "err": "bash: line 2: R: readonly variable\nbash: line 4: unset: R: cannot unset: readonly variable\n",
+  "code": 0,
+  "tree": {}
+ },
+ "exit-numeric": {
+  "out": "44\n2\n",
+  "err": "bash: line 1: exit: abc: numeric argument required\n",
+  "code": 0,
+  "tree": {}
+ },
+ "bash-c": {
+  "out": "name one two\n127\n",
+  "err": "bash: line 1: nope: command not found\n",
+  "code": 0,
+  "tree": {}
+ },
+ "local-outside": {
+  "out": "1\n",
+  "err": "bash: line 2: local: can only be used in a function\n",
+  "code": 0,
+  "tree": {}
+ },
+ "rmdir": {
+  "out": "0\n1\n1\nb\n",
+  "err": "rmdir: failed to remove 'b': Directory not empty\nrmdir: failed to remove 'nope': No such file or directory\nrmdir: failed to remove 'b/f': Not a directory\n",
+  "code": 0,
+  "tree": {
+   "b": {
+    "type": "dir",
+    "mode": 493
+   },
+   "b/f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "rmdir-p": {
+  "out": "rmdir: removing directory, 'x/y/z'\nrmdir: removing directory, 'x/y'\nrmdir: removing directory, 'x'\n0\n1\n",
+  "err": "rmdir: missing operand\nTry 'rmdir --help' for more information.\n",
+  "code": 0,
+  "tree": {}
+ },
+ "cp-file": {
+  "out": "data\n'a' -> 'c'\na\nb\n1\n1\n",
+  "err": "cp: missing destination file operand after 'a'\nTry 'cp --help' for more information.\ncp: cannot stat 'nope': No such file or directory\n",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": "data\n"
+   },
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": "data\n"
+   },
+   "c": {
+    "type": "file",
+    "mode": 420,
+    "content": "data\n"
+   },
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/a": {
+    "type": "file",
+    "mode": 420,
+    "content": "data\n"
+   },
+   "d/b": {
+    "type": "file",
+    "mode": 420,
+    "content": "data\n"
+   }
+  }
+ },
+ "cp-dir": {
+  "out": "1\nf\n'd' -> 'e/d'\n'd/f' -> 'e/d/f'\nd\nf\n",
+  "err": "cp: -r not specified; omitting directory 'd'\n",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "e": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "e/d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "e/f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "e/d/f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "cp-errors": {
+  "out": "1\n1\ncp: -r not specified; omitting directory 'd/'\n1\n1\n",
+  "err": "cp: 'a' and 'a' are the same file\ncp: target 'c': No such file or directory\ncp: cannot copy a directory, 'd', into itself, 'd/sub'\n",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/sub": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "cp-modes": {
+  "out": "-rwx------\n-rwx------\n-rwx------\n-rw-------\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "s": {
+    "type": "file",
+    "mode": 448,
+    "content": "x\n"
+   },
+   "t": {
+    "type": "file",
+    "mode": 448,
+    "content": "x\n"
+   },
+   "u": {
+    "type": "file",
+    "mode": 448,
+    "content": "x\n"
+   },
+   "v": {
+    "type": "file",
+    "mode": 384,
+    "content": "x\n"
+   }
+  }
+ },
+ "cp-flags": {
+  "out": "old\nold\nnew\n0\n",
+  "err": "cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead\ncp: overwrite 'b'? ",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": "new\n"
+   },
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": "new\n"
+   }
+  }
+ },
+ "mv-rename": {
+  "out": "b\nrenamed 'b' -> 'c'\nc\n.:\ne\n\n./e:\nc\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "e": {
+    "type": "dir",
+    "mode": 493
+   },
+   "e/c": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "mv-errors": {
+  "out": "1\n1\n1\n1\n1\n",
+  "err": "mv: cannot stat 'nope': No such file or directory\nmv: cannot move 'd' to a subdirectory of itself, 'd/sub'\nmv: missing destination file operand after 'f'\nTry 'mv --help' for more information.\nmv: target 'h': No such file or directory\nmv: cannot overwrite non-directory 'e/d' with directory 'd'\n",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "e": {
+    "type": "dir",
+    "mode": 493
+   },
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "e/d": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "mv-overwrite": {
+  "out": "2\n1\nb\n1\n",
+  "err": "mv: not replacing 'b'\nmv: cannot overwrite non-directory 'y/x' with directory 'x'\n",
+  "code": 0,
+  "tree": {
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\n"
+   },
+   "x": {
+    "type": "dir",
+    "mode": 493
+   },
+   "y": {
+    "type": "dir",
+    "mode": 493
+   },
+   "y/x": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "ln-symlink": {
+  "out": "t\nlrwxrwxrwx\ntarget\n1\n1\n'h' -> '/etc/hostname'\n",
+  "err": "ln: failed to create symbolic link 'link': File exists\ncat: link: No such file or directory\n",
+  "code": 0,
+  "tree": {
+   "h": {
+    "type": "link",
+    "mode": 511,
+    "target": "/etc/hostname"
+   },
+   "link": {
+    "type": "link",
+    "mode": 511,
+    "target": "nowhere"
+   },
+   "target": {
+    "type": "file",
+    "mode": 420,
+    "content": "t\n"
+   }
+  }
+ },
+ "ln-hard": {
+  "out": "x\nmore\n-rw-r--r-- 2\nx\nmore\n1\n1\n",
+  "err": "ln: d: hard link not allowed for directory\nln: failed to access 'nope': No such file or directory\n",
+  "code": 0,
+  "tree": {
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": "x\nmore\n"
+   },
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "ln-dir": {
+  "out": "../f\n/home/student/f\n/home/student/f\nt/..\n1\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "t": {
+    "type": "link",
+    "mode": 511,
+    "target": "/tmp"
+   },
+   "d/f": {
+    "type": "link",
+    "mode": 511,
+    "target": "../f"
+   }
+  }
+ },
+ "stat-format": {
+  "out": "f 6 640 -rw-r----- regular file student student\nd 4096 755 drwxr-xr-x directory student student\nl 1 777 lrwxrwxrwx symbolic link student student\nf:1\nregular file\n1\n",
+  "err": "stat: cannot statx 'nope': No such file or directory\n",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "f": {
+    "type": "file",
+    "mode": 416,
+    "content": "hello\n"
+   },
+   "l": {
+    "type": "link",
+    "mode": 511,
+    "target": "f"
+   }
+  }
+ },
+ "find-basic": {
+  "out": "p\np/a\np/a/b\np/a/b/g.txt\np/a/f.txt\np/c\np/c/e.log\np/top.txt\np/a/b/g.txt\np/a/f.txt\np/c/e.log\np/top.txt\np\np/a\np/a/b\np/c\np/a/b/g.txt\np/a/f.txt\np/top.txt\n.\n./p\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "p": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/a": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/c": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/top.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "p/a/b": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/a/f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hi\n"
+   },
+   "p/a/b/g.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "p/c/e.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "find-tests": {
+  "out": "p/a/b/g.txt\np/a/f.txt\np/c/e.log\np/top.txt\np/c/e.log\np/c/e.log\np/top.txt\np/a/b/g.txt\np/a/f.txt\np/c/e.log\np/a/f.txt\np/a/b\np/a/b/g.txt\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "p": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/a": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/c": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/top.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "p/a/b": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/a/f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hi\n"
+   },
+   "p/a/b/g.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "p/c/e.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "find-size": {
+  "out": "p/a/b/g.txt\np/a/f.txt\np/c/e.log\np/top.txt\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "p": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/a": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/c": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/top.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "p/a/b": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/a/f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hi\n"
+   },
+   "p/a/b/g.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "p/c/e.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "find-actions": {
+  "out": "0 p/top.txt\n3 p/a/f.txt\n6 p/a/b/g.txt\np/a/b/g.txt\np/a/f.txt\np/top.txt\np\np/a\np/a/b\np/a/b/g.txt\np/a/f.txt\np/c\np/top.txt\np/a/b/g.txt\np/a/f.txt\np/top.txt\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "p": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/a": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/c": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/top.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "p/a/b": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/a/f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hi\n"
+   },
+   "p/a/b/g.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   }
+  }
+ },
+ "find-errors": {
+  "out": "1\n1\n1\n1\n",
+  "err": "find: ‘nope’: No such file or directory\nfind: unknown predicate `-foo'\nfind: missing argument to `-name'\nfind: Unknown argument to -type: q\n",
+  "code": 0,
+  "tree": {}
+ },
+ "find-perm": {
+  "out": "./a\n./d\n./a\n./a\n./b\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 493,
+    "content": ""
+   },
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "chown-user": {
+  "out": "0\n1\n1\n1\n1\n",
+  "err": "chown: changing ownership of 'f': Operation not permitted\nchown: changing ownership of 'f': Operation not permitted\nchown: invalid user: ‘nouser’\nchown: missing operand\nTry 'chown --help' for more information.\n",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "du": {
+  "out": "24\tp\n16\tp/a\n8\tp/a/b\n4\tp/c\n24\tp\n24K\tp\n16\tp/a\n8\tp/a/b\n4\tp/a/b/g.txt\n4\tp/a/f.txt\n16\tp/a\n8\tp/a/b\n4\tp/c\n20\ttotal\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "p": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/a": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/c": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/top.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "p/a/b": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/a/f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hi\n"
+   },
+   "p/a/b/g.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "p/c/e.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "head": {
+  "out": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n1\n2\n3\n1\n2\n3\n1\n2\n3\n1\n2\n3\n1\n==> n.txt <==\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n\n==> n.txt <==\n1\n",
+  "err": "head: cannot open 'nope' for reading: No such file or directory\n",
+  "code": 0,
+  "tree": {
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"
+   }
+  }
+ },
+ "tail": {
+  "out": "3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n11\n12\n11\n12\n11\n12\n\n12\nb\n==> n.txt <==\n12\n\n==> n.txt <==\n12\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"
+   }
+  }
+ },
+ "printf": {
+  "out": "a-b\nc-d\n42     7|7    |00007\nff 10 FF 1.500000e+03\n3.14    2.500 h %\n\na\tb\na\\ b\n0\n1\n[        hi][hi        ]\n005\n",
+  "err": "bash: line 16: printf: abc: invalid number\n",
+  "code": 0,
+  "tree": {}
+ },
+ "sort": {
+  "out": "\n10\n9\nPear\napple\napple\nbanana\nbanana\npear\npear\nbanana\nbanana\napple\napple\nPear\n9\n10\n\n\nPear\napple\napple\nbanana\nbanana\npear\n9\n10\n\n10\n9\nPear\napple\nbanana\npear\n\n10\n9\napple\napple\nbanana\nbanana\nPear\npear\n\n10\n9\nPear\napple\nbanana\npear\n      1 \n      1 10\n      1 9\n      1 Pear\n      2 apple\n      2 banana\n      1 pear\napple\nbanana\n\n10\n9\nPear\npear\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "w.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "pear\napple\nPear\nbanana\napple\n10\n9\n\nbanana\n"
+   }
+  }
+ },
+ "sort-keys": {
+  "out": "name,age,city\nana,22,Subotica\nbob,25,Beograd\nana,31,Novi Sad\ncid,40,Nis\nana,22,Subotica\nana,31,Novi Sad\nbob,25,Beograd\ncid,40,Nis\nname,age,city\nbob,25,Beograd\ncid,40,Nis\nana,31,Novi Sad\nana,22,Subotica\nname,age,city\ncid,40,Nis\nana,31,Novi Sad\nbob,25,Beograd\nana,22,Subotica\nc 1\nb 2\na 10\n2\n",
+  "err": "sort: cannot read: nope: No such file or directory\n",
+  "code": 0,
+  "tree": {
+   "p.csv": {
+    "type": "file",
+    "mode": 420,
+    "content": "name,age,city\nana,31,Novi Sad\nbob,25,Beograd\ncid,40,Nis\nana,22,Subotica\n"
+   }
+  }
+ },
+ "sort-misc": {
+  "out": "512\n1K\n2M\n3G\na\nb\nc\n0\n1\nv1.2\nv1.9\nv1.10\n",
+  "err": "sort: -:2: disorder: a\n",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\nb\nc\n"
+   }
+  }
+ },
+ "uniq-opts": {
+  "out": "a\nA\nb\na\nb\n      2 a\n      1 A\n      3 b\na\nA\nb\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "out": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\nA\nb\n"
+   },
+   "u": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\na\nA\nb\nb\nb\n"
+   }
+  }
+ },
+ "cut": {
+  "out": "name\nana\nbob\ncid\nana\nname,city\nana,Novi Sad\nbob,Beograd\ncid,Nis\nana,Subotica\nage,city\n31,Novi Sad\n25,Beograd\n40,Nis\n22,Subotica\nnam\nana\nbob\ncid\nana\nb\nabc\n1\n",
+  "err": "cut: you must specify a list of bytes, characters, or fields\nTry 'cut --help' for more information.\n",
+  "code": 0,
+  "tree": {
+   "p.csv": {
+    "type": "file",
+    "mode": 420,
+    "content": "name,age,city\nana,31,Novi Sad\nbob,25,Beograd\ncid,40,Nis\nana,22,Subotica\n"
+   }
+  }
+ },
+ "tr": {
+  "out": "HELLO\na b c\nheo\nxyz\n123\nHELLO\na\nb\nc\n1\n",
+  "err": "tr: missing operand\nTry 'tr --help' for more information.\n",
+  "code": 0,
+  "tree": {}
+ },
+ "sed-subst": {
+  "out": "200 /index.html 12\nNOT FOUND /missing 3\n500 /api/err 7\nNOT FOUND /old 5\n200 /about 9\n2oo /index.html 12\n4o4 /missing 3\n5oo /api/err 7\n4o4 /old 5\n2oo /about 9\n404 /missing 3\n404 /old 5\n200 /index.html 12\n500 /api/err 7\n404 /old 5\n200 /about 9\n200 /index.html 12\n200 /about 9\n404 /missing 3\n500 /api/err 7\n200 /index.html 12\n404 /missing 3\n500 /api/err 7\n404 /old 5\n404 /missing 3\n500 /api/err 7\n404 /old 5\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "200 /index.html 12\n404 /missing 3\n500 /api/err 7\n404 /old 5\n200 /about 9\n"
+   }
+  }
+ },
+ "sed-more": {
+  "out": "200|/index.html|12\n404|/missing|3\n500|/api/err|7\n404|/old|5\n200|/about|9\n/index.html 12 200\n/missing 3 404\n/api/err 7 500\n/old 5 404\n/about 9 200\n[200] /index.html 12\n[404] /missing 3\n[500] /api/err 7\n[404] /old 5\n[200] /about 9\n-a-b-c-\n200 _index.html 12\n404 _missing 3\n500 _api_err 7\n404 _old 5\n200 _about 9\nheader\n200 /index.html 12\n404 /missing 3\n500 /api/err 7\n404 /old 5\n200 /about 9\n200 /index.html 12\n404 /missing 3\n500 /api/err 7\n404 /old 5\n200 /about 9\nfooter\nxxyyzz\n1\n200 /index.html 12\n2\n404 /missing 3\nUP\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "200 /index.html 12\n404 /missing 3\n500 /api/err 7\n404 /old 5\n200 /about 9\n"
+   }
+  }
+ },
+ "sed-inplace": {
+  "out": "OK /index.html 12\n404 /missing 3\n500 /api/err 7\n404 /old 5\nOK /about 9\n404 /missing 3\n500 /api/err 7\n404 /old 5\nOK /about 9\nOK /index.html 12\n404 /missing 3\n500 /api/err 7\n404 /old 5\nOK /about 9\n1\n4\n404 /missing 3\n404 /missing 3\n500 /api/err 7\n",
+  "err": "sed: -e expression #1, char 3: unterminated `s' command\n",
+  "code": 0,
+  "tree": {
+   "a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "404 /missing 3\n500 /api/err 7\n404 /old 5\nOK /about 9\n"
+   },
+   "a.log.bak": {
+    "type": "file",
+    "mode": 420,
+    "content": "OK /index.html 12\n404 /missing 3\n500 /api/err 7\n404 /old 5\nOK /about 9\n"
+   }
+  }
+ },
+ "awk-fields": {
+  "out": "200\n404\n500\n404\n200\n/index.html 200\n/missing 404\n/api/err 500\n/old 404\n/about 200\n404 /missing 3\n404 /old 5\n36\ny\n1: 200 /index.html 12\n2: 404 /missing 3\n3: 500 /api/err 7\n4: 404 /old 5\n5: 200 /about 9\n3 12\n3 3\n3 7\n3 5\n3 9\n404 /old 5\n200 /about 9\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "200 /index.html 12\n404 /missing 3\n500 /api/err 7\n404 /old 5\n200 /about 9\n"
+   }
+  }
+ },
+ "awk-program": {
+  "out": "start\n2 missing\n200 2\n404 2\n500 1\n/index.html\nsmall\n/api/err\nsmall\n/about\n/index.html | 12\n/missing    |  3\n/api/err    |  7\n/old        |  5\n/about      |  9\n11 /INDEX.HTML ind\n8 /MISSING mis\n8 /API/ERR api\n4 /OLD old\n6 /ABOUT abo\n10 3.5 1024\n200 #index.html 12\n404 #missing 3\n500 #api#err 7\n404 #old 5\n200 #about 9\nb\n3\n200-/index.html-12\n404-/missing-3\n500-/api/err-7\n404-/old-5\n200-/about-9\n200\n404\n500\n404\n200\n243\n2\n1\n",
+  "err": "awk: fatal: cannot open file `nope' for reading: No such file or directory\nawk: cmd. line:1: {print $1\nawk: cmd. line:1:          ^ unexpected newline or end of string\n",
+  "code": 0,
+  "tree": {
+   "a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "200 /index.html 12\n404 /missing 3\n500 /api/err 7\n404 /old 5\n200 /about 9\n"
+   },
+   "out.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "200\n404\n500\n404\n200\n"
+   }
+  }
+ },
+ "diff": {
+  "out": "2c2\n< b\n---\n> B\n4a5\n> e\n1\n0\n@@ -1,4 +1,5 @@\n a\n-b\n+B\n c\n d\n+e\nFiles x and y differ\n1\n2\n1,4c1\n< a\n< b\n< c\n< d\n---\n> q\n0\n",
+  "err": "diff: nope: No such file or directory\n",
+  "code": 0,
+  "tree": {
+   "u1": {
+    "type": "file",
+    "mode": 420,
+    "content": "A\n"
+   },
+   "u2": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "x": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\nb\nc\nd\n"
+   },
+   "y": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\nB\nc\nd\ne\n"
+   },
+   "z": {
+    "type": "file",
+    "mode": 420,
+    "content": "q\n"
+   }
+  }
+ },
+ "diff-dirs": {
+  "out": "diff d1/f d2/f\n1c1\n< 1\n---\n> 2\nOnly in d1: only\n1\ndiff -r d1/f d2/f\n1c1\n< 1\n1c1\n< a\n---\n> a\n\\ No newline at end of file\n",
+  "err": "",
+  "code": 1,
+  "tree": {
+   "d1": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d2": {
+    "type": "dir",
+    "mode": 493
+   },
+   "n1": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "n2": {
+    "type": "file",
+    "mode": 420,
+    "content": "a"
+   },
+   "d1/f": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\n"
+   },
+   "d1/only": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "d2/f": {
+    "type": "file",
+    "mode": 420,
+    "content": "2\n"
+   }
+  }
+ },
+ "tee": {
+  "out": "hi\nhi\nhi\nhi\nmore\nx\n1\n",
+  "err": "tee: /nope/f: No such file or directory\n",
+  "code": 0,
+  "tree": {
+   "t1": {
+    "type": "file",
+    "mode": 420,
+    "content": "hi\nmore\n"
+   },
+   "t2": {
+    "type": "file",
+    "mode": 420,
+    "content": "hi\n"
+   }
+  }
+ },
+ "seq": {
+  "out": "1\n2\n3\n2\n3\n4\n5\n10\n7\n4\n1\n1,2,3,4,5\n08\n09\n10\n11\n1.5\n2.0\n2.5\n3.0\n1\n1\n",
+  "err": "seq: missing operand\nTry 'seq --help' for more information.\nseq: invalid floating point argument: ‘a’\nTry 'seq --help' for more information.\n",
+  "code": 0,
+  "tree": {}
+ },
+ "nl-rev": {
+  "out": "     1\ta\n       \n     2\tb\n     1\ta\n     2\t\n     3\tb\n 1: a\n    \n 2: b\ndlrow olleh\na\n\nb\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n\nb\n"
+   }
+  }
+ },
+ "ls-color": {
+  "out": "\u001b[0m\u001b[01;36mbroken\u001b[0m\n\u001b[01;34md\u001b[0m\nf\n\u001b[01;36ml\u001b[0m\n\u001b[01;32ms.sh\u001b[0m\n\u001b[0m\u001b[30;42m/tmp\u001b[0m\n\u001b[01;36mbroken\u001b[0m\n\u001b[01;34md\u001b[0m\n\u001b[01;36ml\u001b[0m\n\u001b[01;32ms.sh\u001b[0m\nbroken\nd\nf\nl\ns.sh\nbroken\nd\nf\nl\ns.sh\nbroken\nd\nf\nl\ns.sh\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "broken": {
+    "type": "link",
+    "mode": 511,
+    "target": "nope"
+   },
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "l": {
+    "type": "link",
+    "mode": 511,
+    "target": "f"
+   },
+   "s.sh": {
+    "type": "file",
+    "mode": 493,
+    "content": "x\n"
+   }
+  }
+ },
+ "grep-color": {
+  "out": "\u001b[01;31m\u001b[K404\u001b[m\u001b[K /missing 3\n\u001b[01;31m\u001b[K404\u001b[m\u001b[K /old 5\n\u001b[32m\u001b[K3\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K500 \u001b[01;31m\u001b[K/a\u001b[m\u001b[Kpi/err 7\n\u001b[32m\u001b[K5\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K200 \u001b[01;31m\u001b[K/a\u001b[m\u001b[Kbout 9\n\u001b[01;31m\u001b[K12\u001b[m\u001b[K\n\u001b[01;31m\u001b[K3\u001b[m\u001b[K\n\u001b[35m\u001b[Ka.log\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K200 /inde\u001b[01;31m\u001b[Kx\u001b[m\u001b[K.html 12\n\u001b[35m\u001b[Ka.log\u001b[m\u001b[K\u001b[36m\u001b[K:\u001b[m\u001b[K200 /inde\u001b[01;31m\u001b[Kx\u001b[m\u001b[K.html 12\n0\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "200 /index.html 12\n404 /missing 3\n500 /api/err 7\n404 /old 5\n200 /about 9\n"
+   }
+  }
+ },
+ "tar-create": {
+  "out": "0\np/\np/a/\np/a/f\np/g\np/g\np/a/f\none\ntwo\ndrwxr-x---\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "p": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p/a": {
+    "type": "dir",
+    "mode": 488
+   },
+   "p/g": {
+    "type": "file",
+    "mode": 420,
+    "content": "two\n"
+   },
+   "p/a/f": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\n"
+   }
+  }
+ },
+ "tar-gzip": {
+  "out": "p/\np/a/\np/a/f\np/g\ntwo\np/\np/a/\np/a/f\np/g\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "out": {
+    "type": "dir",
+    "mode": 493
+   },
+   "p": {
+    "type": "dir",
+    "mode": 493
+   },
+   "out/p": {
+    "type": "dir",
+    "mode": 493
+   },
+   "out/p/a": {
+    "type": "dir",
+    "mode": 488
+   },
+   "out/p/g": {
+    "type": "file",
+    "mode": 420,
+    "content": "two\n"
+   },
+   "out/p/a/f": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\n"
+   },
+   "p/a": {
+    "type": "dir",
+    "mode": 488
+   },
+   "p/g": {
+    "type": "file",
+    "mode": 420,
+    "content": "two\n"
+   },
+   "p/a/f": {
+    "type": "file",
+    "mode": 420,
+    "content": "one\n"
+   }
+  }
+ },
+ "tar-errors": {
+  "out": "2\n2\n2\n2\n",
+  "err": "tar: nope: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\ntar: nope.tar: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\ntar: You must specify one of the '-Acdtrux', '--delete' or '--test-label' options\nTry 'tar --help' or 'tar --usage' for more information.\ntar: This does not look like a tar archive\ntar: Exiting with failure status due to previous errors\n",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "hi\n"
+   }
+  }
+ }
+}

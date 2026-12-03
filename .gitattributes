@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.min.js -diff
+*.map -diff
+
+# Not in the release package (git archive): development files, docs, tests, and
+# translations which reach Moodle sites through AMOS.
+.claude export-ignore
+.gitattributes export-ignore
+.github export-ignore
+.moodle-plugin-ci.yml export-ignore
+CONTRIBUTING.md export-ignore
+tests export-ignore
+lang/sr_lt export-ignore
+lang/sr_cr export-ignore
+docs export-ignore

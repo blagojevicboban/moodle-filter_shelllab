@@ -1,0 +1,290 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Checks (assertions) of a scenario evaluated on a snapshot. qtype_shelllab\local\verifier is the PHP twin of this
+ * module; both are tested on the same fixtures.
+ *
+ * @module     filter_shelllab/grader
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/* eslint-disable complexity */
+
+import {gitObjectId, utf8} from './engine/sha1';
+
+export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 'file_content_equals', 'file_content_regex',
+    'file_mode', 'file_owner', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used', 'max_commands',
+    'last_exit_code', 'git_branch_exists', 'git_head_branch', 'git_commit_count', 'git_file_tracked',
+    'git_clean_working_tree', 'git_merged_into', 'git_tag_exists'];
+
+/**
+ * Normalise a path (no "." or "..", no trailing slash).
+ *
+ * @param {string} path
+ * @returns {string}
+ */
+const norm = (path) => {
+    const parts = [];
+    for (const p of String(path).split('/')) {
+        if (p === '' || p === '.') {
+            continue;
+        }
+        if (p === '..') {
+            parts.pop();
+        } else {
+            parts.push(p);
+        }
+    }
+    return '/' + parts.join('/');
+};
+
+/**
+ * Names of the commands of a command line (first word of every pipeline part).
+ *
+ * @param {string} line
+ * @returns {string[]}
+ */
+export const commandNames = (line) => String(line).split(/\|\||&&|[|;&\n]/)
+    .map((part) => part.trim().replace(/^(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*/, '').split(/\s+/)[0])
+    .filter((name) => name);
+
+/**
+ * The repository an assertion refers to.
+ *
+ * @param {Object} snap
+ * @param {Object} a
+ * @returns {Object|null}
+ */
+const repoOf = (snap, a) => {
+    const repos = Array.isArray(snap.repos) ? snap.repos : [];
+    if (typeof a.repo === 'string') {
+        return repos.find((r) => r.root === norm(a.repo)) || null;
+    }
+    return repos[0] || null;
+};
+
+/**
+ * Commit id a branch or HEAD points to.
+ *
+ * @param {Object} repo
+ * @param {string} [name] branch, or HEAD when empty
+ * @returns {string|null}
+ */
+const tipOf = (repo, name) => {
+    if (!name || name === 'HEAD') {
+        if (repo.head && repo.head.detached) {
+            return repo.head.detached;
+        }
+        return repo.head && repo.refs[repo.head.ref] ? repo.refs[repo.head.ref] : null;
+    }
+    return repo.refs[`refs/heads/${name}`] || null;
+};
+
+/**
+ * All ancestors of a commit, itself included.
+ *
+ * @param {Object} repo
+ * @param {string|null} id
+ * @returns {Set<string>}
+ */
+const ancestors = (repo, id) => {
+    const seen = new Set();
+    const stack = id ? [id] : [];
+    while (stack.length) {
+        const c = stack.pop();
+        const obj = repo.objects[c];
+        if (seen.has(c) || !obj || obj.type !== 'commit') {
+            continue;
+        }
+        seen.add(c);
+        stack.push(...obj.parents);
+    }
+    return seen;
+};
+
+/**
+ * Files of a tree: path => blob id.
+ *
+ * @param {Object} repo
+ * @param {string} treeId
+ * @param {string} [prefix]
+ * @returns {Object}
+ */
+const treeFiles = (repo, treeId, prefix = '') => {
+    const out = {};
+    const tree = repo.objects[treeId];
+    if (!tree || tree.type !== 'tree') {
+        return out;
+    }
+    for (const e of tree.entries) {
+        if (e.mode === '40000') {
+            Object.assign(out, treeFiles(repo, e.hash, `${prefix}${e.name}/`));
+        } else {
+            out[prefix + e.name] = e.hash;
+        }
+    }
+    return out;
+};
+
+/**
+ * Is the work tree of a repository identical to HEAD (no staged, unstaged or untracked changes)?
+ *
+ * @param {Object} snap
+ * @param {Object} repo
+ * @returns {boolean}
+ */
+const cleanTree = (snap, repo) => {
+    if (repo.merge) {
+        return false;
+    }
+    const head = tipOf(repo, 'HEAD');
+    const committed = head ? treeFiles(repo, repo.objects[head].tree) : {};
+    const index = repo.index || {};
+    const prefix = repo.root === '/' ? '/' : `${repo.root}/`;
+    const work = {};
+    for (const [path, f] of Object.entries(snap.files)) {
+        if (!path.startsWith(prefix) || f.type === 'dir') {
+            continue;
+        }
+        const rel = path.slice(prefix.length);
+        if (rel === '.git' || rel.startsWith('.git/')) {
+            continue;
+        }
+        work[rel] = gitObjectId('blob', utf8(f.type === 'link' ? f.target : f.content));
+    }
+    const keys = new Set([...Object.keys(committed), ...Object.keys(index), ...Object.keys(work)]);
+    for (const k of keys) {
+        const i = index[k];
+        if (!i || i.conflict || i.hash !== committed[k] || work[k] !== committed[k]) {
+            return false;
+        }
+    }
+    return true;
+};
+
+/**
+ * Evaluate one assertion.
+ *
+ * @param {Object} snap
+ * @param {Object} a
+ * @returns {boolean}
+ */
+export const check = (snap, a) => {
+    const files = snap.files || {};
+    const f = typeof a.path === 'string' ? files[norm(a.path)] : undefined;
+    const history = Array.isArray(snap.history) ? snap.history : [];
+    switch (a.type) {
+        case 'file_exists':
+            return !!f && f.type === 'file';
+        case 'dir_exists':
+            return !!f && f.type === 'dir';
+        case 'file_not_exists':
+            return !f;
+        case 'file_content_equals': {
+            if (!f || f.type !== 'file') {
+                return false;
+            }
+            const trim = (s) => (a.trim === false ? s : s.replace(/\s+$/, ''));
+            return trim(f.content) === trim(String(a.expected ?? ''));
+        }
+        case 'file_content_regex':
+            try {
+                const flags = a.flags === 'i' ? 'mi' : 'm';
+                return !!f && f.type === 'file' && new RegExp(String(a.pattern ?? ''), flags).test(f.content);
+            } catch (e) {
+                return false;
+            }
+        case 'file_mode':
+            return !!f && parseInt(f.mode, 8) === parseInt(String(a.expected ?? ''), 8);
+        case 'file_owner':
+            return !!f && f.owner === a.expected;
+        case 'symlink_target':
+            return !!f && f.type === 'link' && f.target === a.expected;
+        case 'cwd_equals':
+            return norm(snap.cwd || '/') === norm(a.expected || '/');
+        case 'command_used':
+        case 'command_not_used': {
+            let used;
+            if (typeof a.pattern === 'string') {
+                try {
+                    const re = new RegExp(a.pattern);
+                    used = history.some((line) => re.test(line));
+                } catch (e) {
+                    used = false;
+                }
+            } else {
+                used = history.some((line) => commandNames(line).includes(a.command));
+            }
+            return a.type === 'command_used' ? used : !used;
+        }
+        case 'max_commands':
+            return history.length <= Number(a.max ?? a.expected ?? 0);
+        case 'last_exit_code':
+            return Number(snap.status) === Number(a.expected ?? 0);
+        default:
+            break;
+    }
+    const repo = repoOf(snap, a);
+    if (!repo) {
+        return false;
+    }
+    switch (a.type) {
+        case 'git_branch_exists':
+            return !!repo.refs[`refs/heads/${a.branch}`];
+        case 'git_tag_exists':
+            return !!repo.refs[`refs/tags/${a.tag}`];
+        case 'git_head_branch':
+            return !!repo.head && repo.head.ref === `refs/heads/${a.branch}`;
+        case 'git_commit_count': {
+            const n = ancestors(repo, tipOf(repo, a.branch)).size;
+            if (a.min !== undefined || a.max !== undefined) {
+                return n >= Number(a.min ?? 0) && n <= Number(a.max ?? Infinity);
+            }
+            return n === Number(a.expected);
+        }
+        case 'git_file_tracked': {
+            const tip = tipOf(repo, a.branch);
+            return !!tip && treeFiles(repo, repo.objects[tip].tree)[String(a.file ?? '')] !== undefined;
+        }
+        case 'git_clean_working_tree':
+            return cleanTree(snap, repo);
+        case 'git_merged_into': {
+            const from = tipOf(repo, a.branch);
+            const into = tipOf(repo, a.into || 'HEAD');
+            return !!from && !!into && ancestors(repo, into).has(from);
+        }
+        default:
+            return false;
+    }
+};
+
+/**
+ * Grade a snapshot.
+ *
+ * @param {Object} snap
+ * @param {Array<Object>} assertions
+ * @returns {{fraction: number, results: Array<{index: number, type: string, passed: boolean, weight: number}>}}
+ */
+export const grade = (snap, assertions) => {
+    const results = (assertions || []).map((a, index) => {
+        const weight = Number(a.weight ?? 1);
+        return {index, type: a.type, passed: ASSERTION_TYPES.includes(a.type) && check(snap, a), weight: weight > 0 ? weight : 0};
+    });
+    const total = results.reduce((s, r) => s + r.weight, 0);
+    const got = results.reduce((s, r) => s + (r.passed ? r.weight : 0), 0);
+    return {fraction: total > 0 ? got / total : 0, results};
+};

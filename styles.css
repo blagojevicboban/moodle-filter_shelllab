@@ -1,0 +1,400 @@
+.shelllab {
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    margin: 0.5rem 0 1rem;
+    background: #fff;
+}
+
+.shelllab-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-bottom: 1px solid #dee2e6;
+    background: #f8f9fa;
+}
+
+.shelllab-title {
+    font-weight: bold;
+    margin-right: auto;
+}
+
+.shelllab-terminal {
+    background: #1e1e1e;
+    color: #e6e6e6;
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 0.875rem;
+    padding: 0.5rem;
+    position: relative;
+    flex: 1 1 32rem;
+    min-width: 0;
+}
+
+.shelllab-output {
+    color: inherit;
+    background: transparent;
+    margin: 0;
+    max-height: 24rem;
+    min-height: 6rem;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font: inherit;
+}
+
+.shelllab-echo {
+    color: #9cdcfe;
+}
+
+.shelllab-err {
+    color: #f48771;
+}
+
+.shelllab-line {
+    display: flex;
+    align-items: baseline;
+}
+
+.shelllab-prompt {
+    color: #6a9955;
+    white-space: pre;
+}
+
+.shelllab-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    caret-color: #e6e6e6;
+}
+
+.shelllab-input:focus-visible {
+    box-shadow: 0 1px 0 #6a9955;
+}
+
+.qtype-shelllab-checklist li {
+    margin-bottom: 0.25rem;
+}
+
+.shelllab-bold {
+    font-weight: bold;
+}
+
+.shelllab-fg0 {
+    color: #767676;
+}
+
+.shelllab-fg1 {
+    color: #f25757;
+}
+
+.shelllab-fg2 {
+    color: #4e9a06;
+}
+
+.shelllab-fg3 {
+    color: #c4a000;
+}
+
+.shelllab-fg4 {
+    color: #6d9de0;
+}
+
+.shelllab-fg5 {
+    color: #c38fc4;
+}
+
+.shelllab-fg6 {
+    color: #06989a;
+}
+
+.shelllab-fg7 {
+    color: #d3d7cf;
+}
+
+.shelllab-fg8 {
+    color: #555753;
+}
+
+.shelllab-fg9 {
+    color: #ef2929;
+}
+
+.shelllab-fg10 {
+    color: #8ae234;
+}
+
+.shelllab-fg11 {
+    color: #fce94f;
+}
+
+.shelllab-fg12 {
+    color: #729fcf;
+}
+
+.shelllab-fg13 {
+    color: #ad7fa8;
+}
+
+.shelllab-fg14 {
+    color: #34e2e2;
+}
+
+.shelllab-fg15 {
+    color: #eeeeec;
+}
+
+.shelllab-bg0 {
+    background-color: #767676;
+}
+
+.shelllab-bg1 {
+    background-color: #f25757;
+}
+
+.shelllab-bg2 {
+    background-color: #4e9a06;
+}
+
+.shelllab-bg3 {
+    background-color: #c4a000;
+}
+
+.shelllab-bg4 {
+    background-color: #6d9de0;
+}
+
+.shelllab-bg5 {
+    background-color: #c38fc4;
+}
+
+.shelllab-bg6 {
+    background-color: #06989a;
+}
+
+.shelllab-bg7 {
+    background-color: #d3d7cf;
+}
+
+.shelllab-bg8 {
+    background-color: #555753;
+}
+
+.shelllab-bg9 {
+    background-color: #ef2929;
+}
+
+.shelllab-bg10 {
+    background-color: #8ae234;
+}
+
+.shelllab-bg11 {
+    background-color: #fce94f;
+}
+
+.shelllab-bg12 {
+    background-color: #729fcf;
+}
+
+.shelllab-bg13 {
+    background-color: #ad7fa8;
+}
+
+.shelllab-bg14 {
+    background-color: #34e2e2;
+}
+
+.shelllab-bg15 {
+    background-color: #eeeeec;
+}
+
+.shelllab-task {
+    margin: 0;
+    padding: 0.5rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.shelllab-checklist-host {
+    padding: 0.5rem;
+    border-bottom: 1px solid #dee2e6;
+    background: #f8f9fa;
+}
+
+.shelllab-checklist-done {
+    font-weight: bold;
+    color: #146c43;
+}
+
+.shelllab-body {
+    display: flex;
+    flex-wrap: wrap;
+    border-radius: 0 0 0.375rem 0.375rem;
+    overflow: hidden;
+}
+
+.shelllab-files {
+    flex: 0 1 16rem;
+    min-width: 12rem;
+    max-height: 30rem;
+    overflow: auto;
+    padding: 0.5rem;
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 0.8125rem;
+    border-left: 1px solid #dee2e6;
+}
+
+.shelllab-files[hidden] {
+    display: none;
+}
+
+.shelllab-tree-list {
+    list-style: none;
+    margin: 0;
+    padding-left: 1rem;
+}
+
+.shelllab-tree-root {
+    padding-left: 0;
+}
+
+.shelllab-tree-list li {
+    white-space: nowrap;
+}
+
+.shelllab-tree-list summary {
+    cursor: pointer;
+}
+
+.shelllab-tree-dir {
+    color: #1a5fb4;
+    font-weight: bold;
+}
+
+.shelllab-tree-link {
+    color: #0b7285;
+}
+
+.shelllab-tree-cwd {
+    text-decoration: underline;
+}
+
+.shelllab-tree-mode {
+    color: #6c757d;
+    white-space: nowrap;
+}
+
+.shelllab-tree-denied {
+    color: #b02a37;
+    font-style: italic;
+}
+
+.shelllab-tree-file-open {
+    cursor: pointer;
+}
+
+.shelllab-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+}
+
+.shelllab-keys button {
+    min-width: 2.25rem;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid #555;
+    border-radius: 0.25rem;
+    background: #2d2d2d;
+    color: #e6e6e6;
+    font: inherit;
+}
+
+.shelllab-keys button:focus-visible {
+    outline: 2px solid #9cdcfe;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .shelllab-keys {
+        display: none;
+    }
+}
+
+.shelllab-editor-host {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    background: #1e1e1e;
+}
+
+.shelllab-editor-host[hidden] {
+    display: none;
+}
+
+.shelllab-editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.shelllab-editor-head {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    background: #d3d7cf;
+    color: #1e1e1e;
+}
+
+.shelllab-editor-title {
+    flex: 1;
+    text-align: center;
+}
+
+.shelllab-editor-ro {
+    font-weight: bold;
+}
+
+.shelllab-editor-text {
+    flex: 1;
+    min-height: 10rem;
+    margin: 0;
+    padding: 0.5rem;
+    border: 0;
+    resize: none;
+    background: #1e1e1e;
+    color: #e6e6e6;
+    font: inherit;
+    tab-size: 8;
+    white-space: pre;
+}
+
+.shelllab-editor-text:focus-visible {
+    outline: 2px solid #9cdcfe;
+    outline-offset: -2px;
+}
+
+.shelllab-editor-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border-top: 1px solid #444;
+}
+
+.shelllab-editor-keys {
+    color: #aaa;
+}
+
+.shelllab-editor-status {
+    margin-left: auto;
+}
+
+.shelllab-editor-error {
+    color: #f48771;
+}

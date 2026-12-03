@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template filter_shelllab/checklist
+
+    The result of the Check button: which checks of the exercise pass.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * items - checks with passed, status and label
+    * passed - number of passed checks
+    * total - number of checks
+    * done - every check passed
+
+    Example context (json):
+    {
+        "items": [
+            {"passed": true, "status": "Passed", "label": "Directory exists: /home/student/projects"},
+            {"passed": false, "status": "Not yet", "label": "File exists: /home/student/projects/notes.txt"}
+        ],
+        "passed": 1,
+        "total": 2,
+        "done": false
+    }
+}}
+<div class="shelllab-checklist" role="status">
+    {{#done}}<p class="shelllab-checklist-done mb-1">{{#str}}checkdone, filter_shelllab{{/str}}</p>{{/done}}
+    {{^done}}<p class="mb-1">{{#str}}checkscore, filter_shelllab, { "passed": {{passed}}, "total": {{total}} }{{/str}}</p>{{/done}}
+    <ul class="list-unstyled mb-0">
+        {{#items}}
+        <li>
+            <span class="{{#passed}}text-success{{/passed}}{{^passed}}text-danger{{/passed}}">{{status}}</span>
+            {{label}}
+        </li>
+        {{/items}}
+    </ul>
+</div>

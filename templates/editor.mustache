@@ -1,0 +1,51 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template filter_shelllab/editor
+
+    The editor of nano and edit over the terminal.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * name - file name as typed
+    * path - absolute path of the file
+    * readonly - the file cannot be written
+
+    Example context (json):
+    {
+        "name": "notes.txt",
+        "path": "/home/student/notes.txt",
+        "readonly": false
+    }
+}}
+<div class="shelllab-editor" data-region="editor" role="dialog" aria-modal="true" aria-labelledby="shelllab-editor-title">
+    <div class="shelllab-editor-head">
+        <span class="shelllab-editor-title" id="shelllab-editor-title">{{#str}}editor_title, filter_shelllab, {{path}}{{/str}}</span>
+        {{#readonly}}<span class="shelllab-editor-ro">{{#str}}editor_readonly, filter_shelllab{{/str}}</span>{{/readonly}}
+    </div>
+    <label class="sr-only visually-hidden" for="shelllab-editor-text">{{#str}}editor_text, filter_shelllab, {{name}}{{/str}}</label>
+    <textarea class="shelllab-editor-text" id="shelllab-editor-text" data-region="editor-text" spellcheck="false"
+        autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+    <div class="shelllab-editor-foot">
+        <button type="button" class="btn btn-primary btn-sm" data-action="editor-save">{{#str}}editor_save, filter_shelllab{{/str}}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="editor-close">{{#str}}editor_close, filter_shelllab{{/str}}</button>
+        <span class="shelllab-editor-keys">{{#str}}editor_keys, filter_shelllab{{/str}}</span>
+        <span class="shelllab-editor-status" data-region="editor-status" role="status" aria-live="polite"></span>
+    </div>
+</div>

@@ -1,0 +1,75 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Tests of the scenario loader, the snapshot and the grader.
+ *
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildShell, normalise, parseConfig} from '../../amd/src/config.js';
+import {buildSnapshot, serialiseSnapshot} from '../../amd/src/snapshot.js';
+import {grade, commandNames} from '../../amd/src/grader.js';
+import {FIXTURES} from '../fixtures/grading-scenarios.mjs';
+
+const EXPECTED = {
+    'logs-correct': 1, 'logs-wrong-mode': 0.7, 'logs-wrong-content': 0.5, 'logs-nothing': 0,
+    'git-merged': 1, 'git-not-merged': 0.4, 'git-merged-dirty': 0.8, 'git-merged-on-feature': 0.5,
+    'conflict-resolved': 1, 'conflict-unresolved': 0, 'conflict-markers-committed': 0.75,
+};
+
+for (const f of FIXTURES) {
+    test(`grading: ${f.name}`, () => {
+        const cfg = normalise(f.scenario);
+        const sh = buildShell(cfg);
+        f.commands.forEach((line) => sh.run(line));
+        const snap = buildSnapshot(sh);
+        assert.equal(snap.clock, snap.startClock + 60 * snap.history.length);
+        assert.ok(serialiseSnapshot(snap) !== null);
+        assert.equal(Math.round(grade(snap, cfg.assertions).fraction * 1000) / 1000, EXPECTED[f.name]);
+    });
+}
+
+test('a scenario builds the same Git history every time', () => {
+    const cfg = normalise(FIXTURES.find((f) => f.name === 'git-merged').scenario);
+    const a = buildSnapshot(buildShell(cfg));
+    const b = buildSnapshot(buildShell(cfg));
+    assert.deepEqual(a.repos[0].refs, b.repos[0].refs);
+    assert.equal(a.history.length, 0);
+    assert.equal(a.cwd, '/home/student/projekat');
+});
+
+test('files of a scenario get owner and mode', () => {
+    const sh = buildShell(normalise({files: {'/srv/data/x.txt': {content: 'x', mode: '0600', owner: 'admin'}}}));
+    const snap = buildSnapshot(sh);
+    assert.equal(snap.files['/srv/data/x.txt'].mode, '0600');
+    assert.equal(snap.files['/srv/data/x.txt'].owner, 'admin');
+    assert.equal(sh.run('cat /srv/data/x.txt').code, 1);
+});
+
+test('scenario parsing', () => {
+    assert.equal(parseConfig('{"schema":"weblab-v1"}'), null);
+    assert.equal(parseConfig('nope'), null);
+    const cfg = parseConfig('{"schema":"shelllab-v1","mode":"git","user":"Bad User","limits":{"steps":-1}}');
+    assert.equal(cfg.user, 'student');
+    assert.equal(cfg.ui.showGitGraph, true);
+    assert.equal(cfg.limits.steps, 100000);
+});
+
+test('command names of a line', () => {
+    assert.deepEqual(commandNames('grep 404 log | sort | uniq -c > x && LC_ALL=C ls; cd ..'), ['grep', 'sort', 'uniq', 'ls', 'cd']);
+});

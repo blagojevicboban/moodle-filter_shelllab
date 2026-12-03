@@ -1,0 +1,265 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * ShellLab widget: the terminal on top of the engine, with the file tree, the editor of nano and the Check button.
+ *
+ * @module     filter_shelllab/viewer
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+import Templates from 'core/templates';
+import Notification from 'core/notification';
+import {getStrings} from 'core/str';
+import {buildShell, normalise, parseConfig} from './config';
+import {buildSnapshot} from './snapshot';
+import {CHECK_KEYS, checklist} from './checklist';
+import {SYNOPSIS} from './engine/builtins_users';
+import {Terminal} from './ui/terminal';
+import {FileTree} from './ui/fs_explorer';
+import {openEditor} from './ui/editor';
+import {complete} from './ui/complete';
+
+const COMPONENT = 'filter_shelllab';
+const MESSAGE_KEYS = ['invalidconfig', 'msg_steps', 'msg_output', 'msg_depth', 'msg_quota', 'msg_git_editor', 'msg_sudo_shell',
+    'msg_history_clear', 'msg_nested_shell', 'msg_editor_usage', 'msg_editor_terminal', 'man_name', 'man_synopsis',
+    'help_intro', 'editor_readonly', 'editor_saved', 'editor_unsaved', 'term_search', 'term_search_failed', 'tree_denied',
+    'tree_more', 'files', 'checkpassed', 'checkfailed', ...CHECK_KEYS, ...Object.keys(SYNOPSIS).map((n) => `man_${n}`)];
+let idCounter = 0;
+
+/**
+ * Load the strings used at run time.
+ *
+ * @param {string[]} [extra] more keys (the texts of a preset)
+ * @returns {Promise<Object>}
+ */
+const loadStrings = async(extra = []) => {
+    const keys = [...MESSAGE_KEYS, ...extra];
+    const values = await getStrings(keys.map((key) => ({key, component: COMPONENT})));
+    const result = {};
+    keys.forEach((key, i) => {
+        result[key] = values[i];
+    });
+    return result;
+};
+
+/**
+ * Put a value into a Moodle string ({$a}).
+ *
+ * @param {string} text
+ * @param {*} a
+ * @returns {string}
+ */
+const fill = (text, a) => String(text).replace(/\{\$a\}/g, () => String(a));
+
+/**
+ * The prompt of the shell, like the default prompt of Ubuntu.
+ *
+ * @param {Object} sh
+ * @returns {string}
+ */
+const promptOf = (sh) => {
+    const home = sh.env.HOME;
+    let dir = sh.cwd;
+    if (sh.cwd === home) {
+        dir = '~';
+    } else if (sh.cwd.startsWith(`${home}/`)) {
+        dir = `~${sh.cwd.slice(home.length)}`;
+    }
+    return `${sh.user}@${sh.hostname}:${dir}${sh.user === 'root' ? '#' : '$'} `;
+};
+
+/**
+ * Mount a widget into an element.
+ *
+ * @param {HTMLElement} element the host element; its content is replaced
+ * @param {Object} config shelllab-v1 scenario
+ * @param {Object} [options]
+ * @param {boolean} [options.readOnly=false] no typing (review of a quiz attempt)
+ * @param {Function} [options.onChange] called with the snapshot after every command line and every saved edit
+ * @param {string[]} [options.replay] command lines to run first (a saved attempt)
+ * @param {Array<Object>} [options.edits] saved edits of nano to apply during the replay ({line, path, content, uid})
+ * @returns {Promise<Object>} {run(line), snapshot(), reset(), shell()}
+ */
+export const mount = async(element, config, options = {}) => {
+    const cfg = normalise(config);
+    const presetKeys = cfg.preset ? [`preset_${cfg.preset}_title`, `preset_${cfg.preset}_task`] : [];
+    const strings = await loadStrings(presetKeys);
+    const t = (key, a) => fill(strings[key] ?? key, a);
+    const uid = `shelllab-${++idCounter}`;
+    const readOnly = !!options.readOnly;
+    const {html, js} = await Templates.renderForPromise('filter_shelllab/viewer', {
+        uid,
+        readonly: readOnly,
+        title: cfg.preset ? t(presetKeys[0]) : '',
+        task: cfg.preset ? t(presetKeys[1]) : '',
+        checkable: cfg.assertions.length > 0,
+        filetree: cfg.ui.showFileTree,
+    });
+    Templates.replaceNodeContents(element, html, js);
+    const root = element.querySelector('[data-region="shelllab"]');
+    const editorHost = root.querySelector('[data-region="editor-host"]');
+    const checklistHost = root.querySelector('[data-region="checklist"]');
+    const filesEl = root.querySelector('[data-region="files"]');
+    let sh;
+    let pending = '';
+    let editing = false;
+    const changed = () => {
+        if (options.onChange) {
+            options.onChange(buildSnapshot(sh));
+        }
+    };
+    const tree = filesEl ? new FileTree(filesEl, {t}) : null;
+    const term = new Terminal(root, {
+        t,
+        onLine: (line) => run(line),
+        complete: (line, cursor) => complete(sh, line, cursor),
+        onInterrupt: () => {
+            pending = '';
+            term.setPrompt(promptOf(sh));
+        },
+    });
+    const refresh = () => {
+        term.setPrompt(pending ? '> ' : promptOf(sh));
+        if (tree) {
+            tree.refresh(sh);
+        }
+    };
+    const edit = (request) => {
+        editing = true;
+        openEditor(editorHost, request, {
+            t,
+            save: (path, content, editUid) => {
+                const error = sh.saveEdit(path, content, editUid);
+                if (!error) {
+                    refresh();
+                    changed();
+                }
+                return error;
+            },
+            onClose: () => {
+                editing = false;
+                term.focus();
+            },
+        }).catch(Notification.exception);
+    };
+    /**
+     * Run one entered line (or the next line of an unfinished command).
+     *
+     * @param {string} line
+     * @param {boolean} [replaying=false] a saved line: do not open the editor
+     * @returns {Object} the result of the shell
+     */
+    const run = (line, replaying = false) => {
+        const source = pending ? `${pending}\n${line}` : line;
+        term.echo(pending ? '> ' : promptOf(sh), line);
+        if (!replaying) {
+            term.remember(line);
+        }
+        const r = sh.run(source);
+        if (r.incomplete) {
+            pending = source;
+            refresh();
+            return r;
+        }
+        pending = '';
+        if (r.clear) {
+            term.clear();
+        }
+        for (const chunk of r.chunks) {
+            term.write(chunk.text, chunk.fd);
+        }
+        refresh();
+        if (r.edit && !replaying && !readOnly) {
+            edit(r.edit);
+        }
+        if (!replaying && source.trim() !== '') {
+            changed();
+        }
+        return r;
+    };
+    const reset = () => {
+        sh = buildShell(cfg, {t, tty: true, interactive: true});
+        pending = '';
+        term.clear();
+        checklistHost.hidden = true;
+        checklistHost.replaceChildren();
+        refresh();
+    };
+    const showChecklist = async() => {
+        const context = checklist(buildSnapshot(sh), cfg.assertions, t);
+        const out = await Templates.renderForPromise('filter_shelllab/checklist', context);
+        Templates.replaceNodeContents(checklistHost, out.html, out.js);
+        checklistHost.hidden = false;
+    };
+    reset();
+    // A saved attempt: the lines again, with the saved edits of nano after the line that opened the editor.
+    const edits = Array.isArray(options.edits) ? options.edits : [];
+    const applied = new Set();
+    const applyEdits = () => {
+        edits.forEach((e, i) => {
+            if (!applied.has(i) && e && e.line === sh.history.length && typeof e.path === 'string' &&
+                    typeof e.content === 'string') {
+                applied.add(i);
+                sh.saveEdit(e.path, e.content, e.uid === 0 ? 0 : null);
+            }
+        });
+    };
+    for (const line of options.replay || []) {
+        run(line, true);
+        applyEdits();
+    }
+    refresh();
+    root.addEventListener('click', (e) => {
+        const button = e.target.closest('[data-action]');
+        const action = button ? button.dataset.action : null;
+        if (action === 'reset') {
+            reset();
+            changed();
+            term.focus();
+        } else if (action === 'check') {
+            showChecklist().catch(Notification.exception);
+        } else if (action === 'files' && filesEl) {
+            filesEl.hidden = !filesEl.hidden;
+            button.setAttribute('aria-pressed', filesEl.hidden ? 'false' : 'true');
+        } else if (!button && !editing && !e.target.closest('[data-region="files"], [data-key]') &&
+                window.getSelection().toString() === '') {
+            term.focus();
+        }
+    });
+    return {run: (line) => run(line), reset, snapshot: () => buildSnapshot(sh), shell: () => sh};
+};
+
+/**
+ * Mount every embedded exercise on the page (elements with data-shelllab and the scenario in data-config).
+ */
+export const init = () => {
+    document.querySelectorAll('[data-shelllab]:not([data-shelllab-ready])').forEach((element) => {
+        element.dataset.shelllabReady = '1';
+        const config = parseConfig(element.getAttribute('data-config'));
+        if (!config) {
+            loadStrings().then((strings) => {
+                const notice = document.createElement('div');
+                notice.className = 'alert alert-warning';
+                notice.textContent = strings.invalidconfig;
+                element.replaceChildren(notice);
+                return notice;
+            }).catch(Notification.exception);
+            return;
+        }
+        mount(element, config).catch(Notification.exception);
+    });
+};

@@ -1,0 +1,239 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Ready Linux exercises: a scenario with "preset": "<id>" loads the files and checks; the title and the task are the
+ * lang strings preset_<id>_title and preset_<id>_task.
+ *
+ * @module     filter_shelllab/presets
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+const H = '/home/student';
+
+const LOG = '2026-01-10 08:00:01 INFO  service started\n2026-01-10 08:05:12 ERROR disk /dev/sdb not found\n' +
+    '2026-01-10 08:07:40 INFO  user ana logged in\n2026-01-10 09:12:03 ERROR timeout while reading config\n' +
+    '2026-01-10 09:30:55 WARN  memory usage 85%\n2026-01-10 10:01:17 ERROR connection refused by db\n' +
+    '2026-01-10 10:02:00 INFO  retry ok\n';
+
+const ACCESS = ['10.0.0.5 GET /index.html 200', '10.0.0.7 GET /about.html 200', '10.0.0.5 GET /missing 404',
+    '192.168.1.20 POST /login 302', '10.0.0.5 GET /index.html 200', '10.0.0.7 GET /index.html 200',
+    '10.0.0.9 GET /api/items 500', '10.0.0.5 GET /contact.html 200'].join('\n') + '\n';
+
+/** The exercises, in the order of a course. */
+export const PRESETS = {
+    'first-steps': {
+        files: {},
+        assertions: [
+            {type: 'dir_exists', path: `${H}/projects`},
+            {type: 'file_exists', path: `${H}/projects/notes.txt`},
+        ],
+    },
+    'navigate': {
+        files: {'/var/log/syslog': 'boot ok\n', '/var/log/auth.log': 'login ok\n'},
+        assertions: [
+            {type: 'cwd_equals', expected: '/var/log'},
+            {type: 'command_used', command: 'cd'},
+        ],
+    },
+    'organize': {
+        files: {
+            [`${H}/inbox/beach.jpg`]: 'JPG', [`${H}/inbox/logo.png`]: 'PNG', [`${H}/inbox/todo.txt`]: 'milk\n',
+            [`${H}/inbox/readme.txt`]: 'hello\n',
+        },
+        assertions: [
+            {type: 'file_exists', path: `${H}/images/beach.jpg`},
+            {type: 'file_exists', path: `${H}/images/logo.png`},
+            {type: 'file_exists', path: `${H}/texts/todo.txt`},
+            {type: 'file_exists', path: `${H}/texts/readme.txt`},
+            {type: 'file_not_exists', path: `${H}/inbox/todo.txt`},
+        ],
+    },
+    'backup-copy': {
+        files: {
+            [`${H}/site/index.html`]: '<h1>Home</h1>\n', [`${H}/site/css/style.css`]: 'body { color: #333; }\n',
+            [`${H}/site/img/logo.svg`]: '<svg></svg>\n',
+        },
+        assertions: [
+            {type: 'file_exists', path: `${H}/site.bak/index.html`},
+            {type: 'file_exists', path: `${H}/site.bak/css/style.css`},
+            {type: 'file_exists', path: `${H}/site.bak/img/logo.svg`},
+            {type: 'file_exists', path: `${H}/site/index.html`},
+        ],
+    },
+    'cleanup': {
+        files: {
+            [`${H}/work/report.txt`]: 'final\n', [`${H}/work/cache.tmp`]: 'x', [`${H}/work/a/old.tmp`]: 'x',
+            [`${H}/work/a/data.csv`]: '1,2\n', [`${H}/work/a/b/deep.tmp`]: 'x',
+        },
+        assertions: [
+            {type: 'file_not_exists', path: `${H}/work/cache.tmp`},
+            {type: 'file_not_exists', path: `${H}/work/a/old.tmp`},
+            {type: 'file_not_exists', path: `${H}/work/a/b/deep.tmp`},
+            {type: 'file_exists', path: `${H}/work/report.txt`},
+            {type: 'file_exists', path: `${H}/work/a/data.csv`},
+        ],
+    },
+    'make-executable': {
+        files: {[`${H}/deploy.sh`]: '#!/bin/bash\necho "Deploying..."\n'},
+        assertions: [
+            {type: 'file_mode', path: `${H}/deploy.sh`, expected: '0700'},
+        ],
+    },
+    'shared-folder': {
+        files: {[`${H}/shared/report.txt`]: 'Q1 numbers\n', [`${H}/shared/plan.txt`]: 'next steps\n'},
+        assertions: [
+            {type: 'file_mode', path: `${H}/shared`, expected: '0750'},
+            {type: 'file_mode', path: `${H}/shared/report.txt`, expected: '0640'},
+            {type: 'file_mode', path: `${H}/shared/plan.txt`, expected: '0640'},
+        ],
+    },
+    'symlink': {
+        files: {[`${H}/releases/v1/app.txt`]: 'version 1\n', [`${H}/releases/v2/app.txt`]: 'version 2\n'},
+        assertions: [
+            {type: 'symlink_target', path: `${H}/current`, expected: 'releases/v2'},
+        ],
+    },
+    'write-file': {
+        files: {},
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/hello.txt`, expected: 'Hello, Linux!\n'},
+        ],
+    },
+    'append-log': {
+        files: {[`${H}/log.txt`]: 'backup started\ncopying files\n'},
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/log.txt`, expected: 'backup started\ncopying files\nbackup done\n'},
+        ],
+    },
+    'grep-errors': {
+        files: {[`${H}/app.log`]: LOG},
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/errors.txt`, expected: LOG.split('\n').filter((l) => l.includes('ERROR'))
+                .join('\n') + '\n'},
+        ],
+    },
+    'count-lines': {
+        files: {[`${H}/names.txt`]: 'ana\nbojan\nceca\ndejan\nema\nfilip\ngoran\n'},
+        assertions: [
+            {type: 'file_content_regex', path: `${H}/count.txt`, pattern: '^\\s*7\\s*$'},
+        ],
+    },
+    'sort-unique': {
+        files: {[`${H}/visitors.txt`]: 'mila\nana\nzoran\nana\nbojan\nmila\nana\n'},
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/unique.txt`, expected: 'ana\nbojan\nmila\nzoran\n'},
+        ],
+    },
+    'top-visitor': {
+        files: {[`${H}/access.log`]: ACCESS},
+        assertions: [
+            {type: 'file_content_regex', path: `${H}/top.txt`, pattern: '^\\s*(4\\s+)?10\\.0\\.0\\.5\\s*$'},
+        ],
+    },
+    'cut-column': {
+        files: {[`${H}/people.csv`]: 'name,city,email\nana,Beograd,ana@example.com\nbojan,Nis,bojan@example.com\n' +
+            'ceca,Novi Sad,ceca@example.com\n'},
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/emails.txt`, expected: 'ana@example.com\nbojan@example.com\n' +
+                'ceca@example.com\n'},
+        ],
+    },
+    'sed-config': {
+        files: {[`${H}/app.ini`]: '[server]\nport=8080\ndebug=true\n[db]\nhost=localhost\ndebug=true\n'},
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/app.ini`, expected: '[server]\nport=8080\ndebug=false\n[db]\n' +
+                'host=localhost\ndebug=false\n'},
+            {type: 'command_used', command: 'sed'},
+        ],
+    },
+    'awk-total': {
+        files: {[`${H}/sales.txt`]: 'pencil 12 0.5\nnotebook 5 2.5\neraser 8 0.3\nruler 3 1.2\n'},
+        assertions: [
+            {type: 'file_content_regex', path: `${H}/total.txt`, pattern: '^\\s*28\\s*$'},
+        ],
+    },
+    'find-logs': {
+        files: {
+            [`${H}/srv/web/access.log`]: 'a\n', [`${H}/srv/web/index.html`]: 'b\n', [`${H}/srv/db/db.log`]: 'c\n',
+            [`${H}/srv/db/data.bin`]: 'd', [`${H}/srv/mail/old/mail.log`]: 'e\n',
+        },
+        assertions: [
+            {type: 'file_content_regex', path: `${H}/logs.txt`, pattern: 'access\\.log'},
+            {type: 'file_content_regex', path: `${H}/logs.txt`, pattern: 'db\\.log'},
+            {type: 'file_content_regex', path: `${H}/logs.txt`, pattern: 'mail\\.log'},
+            {type: 'command_used', command: 'find'},
+        ],
+    },
+    'script-greet': {
+        files: {},
+        assertions: [
+            {type: 'file_content_regex', path: `${H}/greet.sh`, pattern: '\\$1'},
+            {type: 'file_mode', path: `${H}/greet.sh`, expected: '0755'},
+            {type: 'command_used', pattern: '(^|[;&|]\\s*)(\\./greet\\.sh|bash greet\\.sh)'},
+        ],
+    },
+    'script-backup': {
+        files: {[`${H}/docs/a.txt`]: 'A\n', [`${H}/docs/b.txt`]: 'B\n', [`${H}/docs/c.md`]: 'C\n'},
+        assertions: [
+            {type: 'file_exists', path: `${H}/backup.sh`},
+            {type: 'file_content_regex', path: `${H}/backup.sh`, pattern: '\\bfor\\b'},
+            {type: 'file_exists', path: `${H}/backup/a.txt`},
+            {type: 'file_exists', path: `${H}/backup/b.txt`},
+            {type: 'file_not_exists', path: `${H}/backup/c.md`},
+        ],
+    },
+    'users-groups': {
+        files: {},
+        assertions: [
+            {type: 'file_content_regex', path: '/etc/group', pattern: '^devs:x:\\d+:'},
+            {type: 'file_content_regex', path: '/etc/passwd', pattern: '^ana:x:\\d+:\\d+:[^:]*:/home/ana:'},
+            {type: 'dir_exists', path: '/home/ana'},
+            {type: 'file_content_regex', path: '/etc/group', pattern: '^devs:x:\\d+:(.*,)?ana(,|$)'},
+        ],
+    },
+    'archive': {
+        files: {
+            [`${H}/project/src/main.c`]: 'int main(void) { return 0; }\n', [`${H}/project/README.md`]: '# Project\n',
+            [`${H}/project/Makefile`]: 'all:\n\tcc src/main.c\n',
+        },
+        assertions: [
+            {type: 'file_exists', path: `${H}/project.tar.gz`},
+            {type: 'command_used', command: 'tar'},
+            {type: 'file_content_regex', path: `${H}/project.tar.gz`, pattern: 'project/src/main\\.c'},
+        ],
+    },
+};
+
+/** Ids in course order. */
+export const PRESET_IDS = Object.keys(PRESETS);
+
+/**
+ * Merge a preset into a raw scenario: the scenario's own files and checks come after those of the preset.
+ *
+ * @param {Object} raw scenario
+ * @returns {Object} the scenario with the preset applied (unknown ids are ignored)
+ */
+export const applyPreset = (raw) => {
+    if (!raw || typeof raw.preset !== 'string' || !PRESETS[raw.preset]) {
+        return raw;
+    }
+    const p = PRESETS[raw.preset];
+    return Object.assign({}, raw, {
+        files: Object.assign({}, p.files, raw.files || {}),
+        assertions: [...p.assertions, ...(Array.isArray(raw.assertions) ? raw.assertions : [])],
+    });
+};

@@ -1,0 +1,141 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Phase 1 interface logic without a browser: presets, the checklist, ANSI colours and Tab completion.
+ *
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {buildShell, normalise} from '../../amd/src/config.js';
+import {buildSnapshot} from '../../amd/src/snapshot.js';
+import {grade} from '../../amd/src/grader.js';
+import {PRESETS, PRESET_IDS} from '../../amd/src/presets.js';
+import {checklist, describe} from '../../amd/src/checklist.js';
+import {parseAnsi, stripAnsi} from '../../amd/src/ui/ansi.js';
+import {complete} from '../../amd/src/ui/complete.js';
+
+const T = (key) => key;
+
+/** A model solution of every preset; the second list are lines typed into nano (path, content). */
+const SOLUTIONS = {
+    'first-steps': ['mkdir projects', 'touch projects/notes.txt'],
+    'navigate': ['cd /var/log', 'ls'],
+    'organize': ['mkdir images texts', 'mv inbox/*.jpg inbox/*.png images/', 'mv inbox/*.txt texts/'],
+    'backup-copy': ['cp -r site site.bak'],
+    'cleanup': ['find work -name "*.tmp" -delete'],
+    'make-executable': ['chmod 700 deploy.sh'],
+    'shared-folder': ['chmod 750 shared', 'chmod 640 shared/*.txt'],
+    'symlink': ['ln -s releases/v2 current'],
+    'write-file': ['echo "Hello, Linux!" > hello.txt'],
+    'append-log': ['echo "backup done" >> log.txt'],
+    'grep-errors': ['grep ERROR app.log > errors.txt'],
+    'count-lines': ['wc -l < names.txt > count.txt'],
+    'sort-unique': ['sort -u visitors.txt > unique.txt'],
+    'top-visitor': ["cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head -n 1 > top.txt"],
+    'cut-column': ['tail -n +2 people.csv | cut -d, -f3 > emails.txt'],
+    'sed-config': ["sed -i 's/debug=true/debug=false/' app.ini"],
+    'awk-total': ["awk '{ s += $2 } END { print s }' sales.txt > total.txt"],
+    'find-logs': ['find srv -name "*.log" > logs.txt'],
+    'script-greet': ["printf '#!/bin/bash\\necho \"Hello, $1\"\\n' > greet.sh", 'chmod 755 greet.sh', './greet.sh Ana'],
+    'script-backup': ['mkdir backup', "echo 'for f in docs/*.txt; do cp \"$f\" backup/; done' > backup.sh", 'bash backup.sh'],
+    'users-groups': ['sudo groupadd devs', 'sudo useradd -m ana', 'sudo usermod -aG devs ana'],
+    'archive': ['tar czf project.tar.gz project'],
+};
+
+test('presets: every preset has a solution, strings in all languages, and is not solved at the start', () => {
+    assert.deepEqual(Object.keys(SOLUTIONS).sort(), PRESET_IDS.slice().sort());
+    for (const lang of ['en', 'sr_lt', 'sr_cr']) {
+        const text = fs.readFileSync(`lang/${lang}/filter_shelllab.php`, 'utf8');
+        for (const id of PRESET_IDS) {
+            assert.ok(text.includes(`$string['preset_${id}_title']`), `${lang} preset_${id}_title`);
+            assert.ok(text.includes(`$string['preset_${id}_task']`), `${lang} preset_${id}_task`);
+        }
+    }
+    for (const id of PRESET_IDS) {
+        const cfg = normalise({preset: id});
+        assert.equal(cfg.preset, id);
+        assert.ok(grade(buildSnapshot(buildShell(cfg)), cfg.assertions).fraction < 1, id);
+    }
+});
+
+for (const id of PRESET_IDS) {
+    test(`preset ${id}: the model solution passes every check`, () => {
+        const cfg = normalise({schema: 'shelllab-v1', preset: id});
+        const sh = buildShell(cfg, {tty: true, interactive: true});
+        for (const line of SOLUTIONS[id]) {
+            const r = sh.run(line);
+            assert.equal(r.code, 0, `${line}: ${r.err}`);
+        }
+        const result = grade(buildSnapshot(sh), cfg.assertions);
+        const failed = result.results.filter((r) => !r.passed).map((r) => JSON.stringify(cfg.assertions[r.index]));
+        assert.deepEqual(failed, []);
+    });
+}
+
+test('presets: normalise applies a preset once and keeps own files and checks', () => {
+    const cfg = normalise({preset: 'write-file', files: {'/home/student/x': 'y'}, assertions: [{type: 'file_exists', path: '/x'}]});
+    assert.equal(cfg.assertions.length, PRESETS['write-file'].assertions.length + 1);
+    assert.equal(normalise(cfg).assertions.length, cfg.assertions.length);
+    assert.equal(normalise({preset: 'nope'}).preset, null);
+    assert.equal(normalise({preset: 'nope'}).assertions.length, 0);
+});
+
+test('checklist: labels, status and the summary', () => {
+    const cfg = normalise({preset: 'first-steps'});
+    const sh = buildShell(cfg);
+    sh.run('mkdir projects');
+    const c = checklist(buildSnapshot(sh), cfg.assertions, T);
+    assert.deepEqual(c.items.map((i) => [i.passed, i.status, i.label]), [
+        [true, 'checkpassed', 'check_dir_exists: /home/student/projects'],
+        [false, 'checkfailed', 'check_file_exists: /home/student/projects/notes.txt'],
+    ]);
+    assert.equal(c.passed, 1);
+    assert.equal(c.done, false);
+    assert.equal(describe({type: 'max_commands', max: 3}, T), 'check_max_commands: 3');
+    assert.equal(describe({type: 'unknown'}, T), 'unknown');
+    const own = checklist(buildSnapshot(sh), [{type: 'dir_exists', path: '/home/student/projects', label: 'Folder made'}], T);
+    assert.equal(own.items[0].label, 'Folder made');
+    assert.equal(own.done, true);
+});
+
+test('ansi: colours, bold, reset and the erase sequence of grep', () => {
+    const state = {bold: false, fg: null, bg: null};
+    const segs = parseAnsi('a\x1b[01;31m\x1b[Kred\x1b[m\x1b[K b\x1b[1;34mdir\x1b[0m', state);
+    assert.deepEqual(segs.map((s) => [s.text, s.cls]), [
+        ['a', ''], ['red', 'shelllab-bold shelllab-fg1'], [' b', ''], ['dir', 'shelllab-bold shelllab-fg4'],
+    ]);
+    assert.equal(stripAnsi('\x1b[01;34mx\x1b[0m'), 'x');
+    // The state carries over between writes.
+    const s2 = {bold: false, fg: null, bg: null};
+    parseAnsi('\x1b[32m', s2);
+    assert.equal(parseAnsi('ok', s2)[0].cls, 'shelllab-fg2');
+});
+
+test('complete: commands, paths, home and variables', () => {
+    const sh = buildShell(normalise({files: {'/home/student/notes.txt': 'x', '/home/student/notebook/a': 'y'}}));
+    const c1 = complete(sh, 'mkd', 3);
+    assert.equal(c1.text, 'mkdir ');
+    const c2 = complete(sh, 'cat note', 8);
+    assert.equal(c2.text, 'note');
+    assert.deepEqual(c2.candidates.slice().sort(), ['notebook/', 'notes.txt']);
+    assert.equal(complete(sh, 'cat notes', 9).text, 'notes.txt ');
+    assert.equal(complete(sh, 'ls ~/noteb', 10).text, '~/notebook/');
+    assert.equal(complete(sh, 'echo $HOM', 9).text, '$HOME ');
+    assert.deepEqual(complete(sh, 'echo $HO', 8).candidates, ['HOME', 'HOSTNAME']);
+});
