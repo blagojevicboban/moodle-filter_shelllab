@@ -93,7 +93,7 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
 | Arhitektura i organizacija računara (10) | ~10 % | `printf` za konverziju | **`bc`** (`obase`, `ibase`), vežbe brojnih sistema; Fon Nojmanov model i prekidi (vizuelizacija, vidi S6) |
 | Komponente i sklapanje računara (24) | 0 % | – | fizički hardver; od softvera: **`lscpu`, `lsblk`, `lspci`, `lsusb`, `free`, `dmidecode`** nad simuliranom mašinom, dijagnostika kvara iz `dmesg` |
 | Struktura i funkcije OS-a (10) | ~40 % | fajl sistem, dozvole, metapodaci (`stat`), `ps`, `kill` | **stanja procesa i raspoređivanje** (FCFS, RR, SJF, prioriteti), **upravljanje memorijom** (straničenje, zamena stranica), `top`, `jobs`, `&`, `nice`, drajveri (`lsmod`, `modprobe`, `dmesg`) |
-| Instaliranje i konfigurisanje OS-a (26) | ~35 % | korisnici i grupe (`useradd`, `usermod`, `groupadd`, `passwd`), dozvole, `tar`, kvote (interno) | **diskovi i particije** (`lsblk`, `fdisk`, `mkfs`, `mount`, `df`, `/etc/fstab`), **kvote kao komande** (`quota`, `setquota`), **ACL** (`getfacl`, `setfacl`), **servisi** (`systemctl`), dnevnici (`journalctl`), **paketi** (`apt`, `dpkg`), **rezervne kopije** (`rsync`, `tar` inkrementalno, `cron`), mreža na računaru (`ip`, `ping`); **Windows** (NTFS dozvole, Task Manager, `cmd`) |
+| Instaliranje i konfigurisanje OS-a (26) | ~35 % | korisnici i grupe (`useradd`, `usermod`, `groupadd`, `passwd`), dozvole, `tar`, kvote (interno) | **diskovi i particije** (`lsblk`, `fdisk`, `mkfs`, `mount`, `df`, `/etc/fstab`), **kvote kao komande** (`quota`, `setquota`), **ACL** (`getfacl`, `setfacl`), **paketi** (`apt`, `dpkg`), **rezervne kopije** (`rsync`, `tar` inkrementalno, `cron`), mreža na računaru (`ip`, `ping`); **Windows** (NTFS dozvole, Task Manager, `cmd`) |
 
 ### S4: Sistemska administracija na Linux-u (`0.4.0`–`0.5.0`, M)
 
@@ -105,8 +105,6 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
 - **ACL**: `getfacl`, `setfacl -m u:ana:rw`, maska, podrazumevani ACL direktorijuma; provera pristupa ih poštuje.
   Paralela sa NTFS dozvolama.
 - **Deljeni direktorijum**: grupa + `chmod g+s` + sticky bit (postoji `shared-folder`; dopuniti ACL varijantom).
-- **Servisi i dnevnici**: `systemctl status/start/stop/enable/disable` nad simuliranim jedinicama (`ssh`, `nginx`,
-  `cron`), `journalctl -u`, `/var/log/syslog`.
 - **Paketi**: `apt update/install/remove/list --installed`, `dpkg -l` nad lokalnim katalogom (instalacija dodaje
   komandu i fajlove, npr. `apt install tree` aktivira `tree`).
 - **Rezervne kopije i oporavak** (`rsync` i preset `backup-restore` su urađeni):

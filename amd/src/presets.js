@@ -299,6 +299,20 @@ export const PRESETS = {
             {type: 'command_used', command: 'rsync'},
         ],
     },
+    'service-manage': {
+        files: {
+            '/etc/nginx': {type: 'dir', owner: 'root'},
+            '/etc/nginx/nginx.conf': {owner: 'root', content: 'events {\n}\n\nhttp {\n    server {\n' +
+                '        listen 80\n        server_name lab01;\n        root /var/www/html;\n    }\n}\n'},
+        },
+        services: {nginx: {active: true, enabled: false}},
+        assertions: [
+            {type: 'command_used', pattern: '\\bjournalctl\\b|\\bnginx\\s+-t\\b|\\bsystemctl\\s+status\\b'},
+            {type: 'file_content_regex', path: '/etc/nginx/nginx.conf', pattern: 'listen\\s+80\\s*;'},
+            {type: 'service_state', service: 'nginx', expected: 'active enabled'},
+            {type: 'service_state', service: 'ssh', expected: 'active enabled'},
+        ],
+    },
     'git-first-repo': {
         mode: 'git',
         cwd: `${H}/project`,
@@ -538,6 +552,7 @@ export const applyPreset = (raw) => {
         p.mode ? {mode: p.mode} : {},
         p.cwd ? {cwd: p.cwd} : {},
         p.git ? {git: p.git} : {},
+        p.services ? {services: p.services} : {},
         raw,
         {
             files: Object.assign({}, p.files, raw.files || {}),

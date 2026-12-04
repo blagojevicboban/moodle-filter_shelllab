@@ -21,7 +21,9 @@ file tree, a live SVG Git commit graph, the nano editor and 39 ready exercises (
   and encodings (`md5sum`, `sha1sum`, `sha256sum` with `-c`, `base64`, `xxd`, `od`; file contents are text, so decoded
   binary data that is not UTF-8 is not preserved), local
   copies with `rsync` (`-a`, `-r`, `-u`, `-n`, `-v`, `-i`, `--delete`, `--exclude`; the byte counts of the `-v` summary
-  are estimates), system
+  are estimates), services
+  (`systemctl`, `journalctl`, `nginx -t` over simulated `ssh`, `nginx` and `cron` units with a journal and
+  `/var/log/syslog`; modelled on systemd 255, not compared with a real one), system
   (`sudo`, `useradd`, `usermod`, `groupadd`, `passwd`, `id`, `groups`, `ps`, `env`, `which`, `type`, `uname`, `date`),
   `tar`, `man`, `help` and Git (`init` including `--bare`, `clone`, `remote`, `fetch`, `pull`, `push`, `add`, `rm`,
   `mv`, `commit` including `--amend`, `status`, `diff`, `show`, `log` with `--graph`/`--stat`/`-p`/`--format`, `branch
@@ -43,11 +45,12 @@ file tree, a live SVG Git commit graph, the nano editor and 39 ready exercises (
 
 ## Ready exercises
 
-A scenario with `"preset": "<id>"` loads one of 39 exercises (28 Linux and 11 Git) with its files, task text and checks;
+A scenario with `"preset": "<id>"` loads one of 40 exercises (29 Linux and 11 Git) with its files, task text and checks;
 the Check button shows which checks pass. Linux ids: `first-steps`, `navigate`, `organize`, `backup-copy`, `cleanup`,
 `make-executable`, `shared-folder`, `symlink`, `write-file`, `append-log`, `grep-errors`, `count-lines`, `sort-unique`,
 `top-visitor`, `cut-column`, `sed-config`, `awk-total`, `find-logs`, `script-greet`, `script-backup`, `users-groups`,
-`archive`, `acl-project`, `number-systems`, `user-quota`, `hash-verify`, `base64-codec`, `backup-restore`. Git ids: `git-first-repo`, `git-branch`, `git-merge-ff`,
+`archive`, `acl-project`, `number-systems`, `user-quota`, `hash-verify`, `base64-codec`, `backup-restore`,
+`service-manage`. Git ids: `git-first-repo`, `git-branch`, `git-merge-ff`,
 `git-merge-conflict`, `git-rebase`, `git-undo`, `git-stash`, `git-team`, `git-ignore`, `git-untrack`, `git-semver`.
 Own files and checks of the scenario are added to those of the preset.
 

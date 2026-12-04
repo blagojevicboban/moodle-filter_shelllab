@@ -152,6 +152,19 @@ const QUOTA = {
     ],
 };
 
+const SERVICES = {
+    schema: 'shelllab-v1',
+    mode: 'linux',
+    preset: 'service-manage',
+    assertions: [
+        {type: 'service_state', service: 'cron', expected: 'active enabled'},
+        {type: 'service_state', service: 'nginx.service', expected: 'failed'},
+        {type: 'service_state', service: 'ssh', expected: 'inactive disabled'},
+        {type: 'service_state', service: 'nosuch', expected: 'inactive'},
+        {type: 'service_state', service: 'ssh', expected: ''},
+    ],
+};
+
 const ACL = {
     schema: 'shelllab-v1',
     mode: 'linux',
@@ -221,6 +234,13 @@ export const FIXTURES = [
     {name: 'quota-group-and-removed', scenario: QUOTA,
         commands: ['sudo setquota -g ana 1 2 3 4 -a', 'sudo setquota -u ana 10M 12M 100 120 -a',
             'sudo setquota -u ana 0 0 0 0 -a']},
+    {name: 'services-correct', scenario: SERVICES,
+        commands: ['sudo journalctl -u nginx', "sudo sed -i 's/listen 80$/listen 80;/' /etc/nginx/nginx.conf",
+            'sudo systemctl enable --now nginx', 'sudo systemctl enable --now ssh']},
+    {name: 'services-untouched', scenario: SERVICES, commands: ['systemctl status nginx']},
+    {name: 'services-started-not-enabled', scenario: SERVICES,
+        commands: ["sudo sed -i 's/listen 80$/listen 80;/' /etc/nginx/nginx.conf", 'sudo systemctl start nginx',
+            'sudo systemctl stop cron']},
     {name: 'acl-correct', scenario: ACL,
         commands: ['setfacl -m u:ana:rwx,u:bob:rx /srv/project', 'setfacl -m u:ana:rw,u:bob:r /srv/project/spec.txt',
             'setfacl -d -m u:ana:rwx /srv/project', 'touch /srv/project/plan.txt']},

@@ -100,6 +100,7 @@ export const buildSnapshot = (sh) => {
         edits: sh.edits.map((e) => Object.assign({}, e)),
         files,
         repos,
+        services: sh.services.list(),
     };
 };
 
