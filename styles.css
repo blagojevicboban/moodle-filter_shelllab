@@ -465,3 +465,31 @@
 .shelllab-editor-error {
     color: #f48771;
 }
+
+/* Full screen of the workspace (filter_shelllab/fullscreen), when the browser cannot do it itself. */
+html.shelllab-noscroll,
+html.shelllab-noscroll body {
+    overflow: hidden;
+}
+
+.shelllab-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    margin: 0;
+    overflow: auto;
+    background-color: var(--bs-body-bg, #fff);
+}
+
+.shelllab.shelllab-fullscreen {
+    border-radius: 0;
+}
+
+.shelllab.shelllab-fullscreen .shelllab-output {
+    min-height: 60vh;
+    max-height: none;
+}
+
+.shelllab.shelllab-fullscreen .shelllab-files {
+    max-height: 75vh;
+}
