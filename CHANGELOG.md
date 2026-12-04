@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0 (2026120400), 2026-12-04
+
+- Ignore rules in Git: `.gitignore` in every directory, `.git/info/exclude` and `core.excludesFile`; `status
+  --ignored`, `add -f`, `check-ignore`, `clean`, `ls-files`, `describe` and `tag -n`.
+- `bc` in the GNU bc 1.07 language: arbitrary precision, `ibase` and `obase`, variables, arrays, functions, control
+  statements and the `-l` math library.
+- POSIX ACLs: `getfacl` and `setfacl` with masks and default ACLs; permission checks respect them.
+- Disk quotas per user and group: `quota`, `setquota` and `repquota` with soft and hard limits and grace periods;
+  `sleep` lets grace periods run out. Not supported: `setquota -T` and `-b`.
+- New checks: `git_file_not_tracked`, `file_acl` and `quota_limits`; the clean working tree check respects ignore rules.
+- 6 new ready exercises: `git-ignore`, `git-untrack`, `git-semver`, `number-systems`, `acl-project` and `user-quota`;
+  36 in all (25 Linux and 11 Git).
+- Full screen button in the workspace.
+- Fixed Serbian Cyrillic strings: file extensions and Git terms stay in Latin script.
+- Differential tests: 317 command sequences, all identical to bash 5.2, coreutils 9.4, acl 2.3.2, bc 1.07.1,
+  quota-tools 4.06 and git 2.43.
+
 ## 0.3.0 (2026120302), 2026-12-03
 
 - Phase 2, the Git set.
