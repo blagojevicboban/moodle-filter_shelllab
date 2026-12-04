@@ -63,6 +63,8 @@ const SOLUTIONS = {
         'setfacl -d -m u:ana:rwx /srv/project', 'touch /srv/project/plan.txt'],
     'user-quota': ['sudo setquota -u ana 10M 12M 100 120 -a', 'sudo setquota -t 259200 259200 -a',
         'sudo repquota -a > report.txt'],
+    'hash-verify': ['cd downloads', 'sha256sum -c SHA256SUMS > ~/check.txt || true', 'rm data.csv'],
+    'base64-codec': ['base64 -d message.b64 > message.txt', 'base64 note.txt > note.b64'],
     'git-first-repo': ['git init', 'echo "# Project" > README.md', 'git add README.md', 'git commit -m "Initial"',
         'git tag -a v1.0 -m "First release"'],
     'git-branch': ['git switch -c feature', 'echo hi > feature.txt', 'git add feature.txt', 'git commit -m "Feature"',

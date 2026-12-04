@@ -30,7 +30,10 @@ import {FsError, ERRORS, normalizePath} from './vfs';
 export const SYNOPSIS = {
     alias: 'alias [name[=value] ...]', awk: "awk [-F fs] [-v var=value] 'program' [file ...]",
     basename: 'basename NAME [SUFFIX]', bash: 'bash [-c command] [-x] [-e] [script [args ...]]', cat: 'cat [-nbEA] [FILE]...',
-    bc: 'bc [-l] [-q] [FILE]...',
+    bc: 'bc [-l] [-q] [FILE]...', base64: 'base64 [-d] [-i] [-w COLS] [FILE]',
+    md5sum: 'md5sum [-b] [-c] [--tag] [FILE]...', sha1sum: 'sha1sum [-b] [-c] [--tag] [FILE]...',
+    sha256sum: 'sha256sum [-b] [-c] [--tag] [FILE]...', xxd: 'xxd [-p] [-r] [-b] [-c N] [-g N] [-l N] [-s N] [IN [OUT]]',
+    od: 'od [-cxbdov] [-A RADIX] [-t TYPE] [-j N] [-N N] [FILE]...',
     cd: 'cd [dir]', chgrp: 'chgrp [-R] GROUP FILE...', chmod: 'chmod [-R] MODE FILE...', chown: 'chown [-R] OWNER[:GROUP] FILE...',
     clear: 'clear', cp: 'cp [-r] [-a] [-p] [-v] [-n] [-i] [-u] SOURCE... DEST', cut: 'cut -d DELIM -f LIST | -c LIST [FILE]...',
     date: 'date [+FORMAT] [-d @SECONDS]', diff: 'diff [-u] [-q] [-i] [-r] FILE1 FILE2', dirname: 'dirname NAME...',
