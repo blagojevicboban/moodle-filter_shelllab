@@ -29,6 +29,17 @@ export const MAX_SNAPSHOT_BYTES = 262144;
 const SYSTEM_DIRS = new Set(['bin', 'etc', 'home', 'root', 'tmp', 'usr', 'usr/bin', 'var', 'var/log']);
 
 /**
+ * The quota limits of a shell, when there are any.
+ *
+ * @param {Object} sh the Shell
+ * @returns {Object}
+ */
+const quotaField = (sh) => {
+    const quotas = sh.vfs.quotas.list((type, id) => (type === 'user' ? sh.userName(id) : sh.groupName(id)));
+    return quotas.length ? {quotas} : {};
+};
+
+/**
  * The snapshot of a shell.
  *
  * @param {Object} sh the Shell
@@ -77,9 +88,8 @@ export const buildSnapshot = (sh) => {
         }
         repos.push(json);
     }
-    const quotas = sh.vfs.quotas.list((type, id) => (type === 'user' ? sh.userName(id) : sh.groupName(id)));
     return {
-        ...(quotas.length ? {quotas} : {}),
+        ...quotaField(sh),
         schema: SNAPSHOT_SCHEMA,
         user: sh.user,
         cwd: sh.cwd,

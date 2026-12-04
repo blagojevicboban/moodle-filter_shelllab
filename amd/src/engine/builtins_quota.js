@@ -251,7 +251,7 @@ const refuse = (ctx, kind, id) => {
 };
 
 /**
- * quota of one user or group.
+ * The quota of one user or group.
  *
  * @param {Object} ctx
  * @param {string} kind
@@ -314,7 +314,7 @@ const showQuota = (ctx, kind, id, opts) => {
 
 const quota = (ctx) => {
     const sh = ctx.shell;
-    const parsed = getopt(ctx.args, {flags: 'ugvsqwh', long: {'--user': 'u', '--group': 'g', '--verbose': 'v',
+    const parsed = getopt(ctx.args, {flags: 'ugvsqwh', 'long': {'--user': 'u', '--group': 'g', '--verbose': 'v',
         '--human-readable': 's', '--quiet': 'q', '--no-wrap': 'w', '--help': 'h'}});
     const o = parsed.opts;
     if (parsed.bad || o.h || (o.u && o.g && parsed.operands.length)) {
@@ -371,7 +371,7 @@ const setquota = (ctx) => {
         ctx.err((message ? `setquota: ${message}\n` : '') + SETQUOTA_USAGE);
         return 1;
     };
-    const parsed = getopt(ctx.args, {flags: 'ugathTb', withValue: 'p', long: {'--user': 'u', '--group': 'g', '--all': 'a',
+    const parsed = getopt(ctx.args, {flags: 'ugathTb', withValue: 'p', 'long': {'--user': 'u', '--group': 'g', '--all': 'a',
         '--edit-period': 't', '--help': 'h', '--prototype': 'p', '--edit-times': 'T', '--batch': 'b'}});
     const o = parsed.opts;
     const args = parsed.operands.slice();
@@ -502,7 +502,7 @@ const report = (ctx, kind, opts) => {
 };
 
 const repquota = (ctx) => {
-    const parsed = getopt(ctx.args, {flags: 'ugvsah', long: {'--user': 'u', '--group': 'g', '--verbose': 'v',
+    const parsed = getopt(ctx.args, {flags: 'ugvsah', 'long': {'--user': 'u', '--group': 'g', '--verbose': 'v',
         '--human-readable': 's', '--all': 'a', '--help': 'h'}});
     const o = parsed.opts;
     if (parsed.bad || o.h) {
