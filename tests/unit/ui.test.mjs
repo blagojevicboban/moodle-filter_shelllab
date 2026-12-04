@@ -68,6 +68,11 @@ const SOLUTIONS = {
     'git-undo': ['git revert --no-edit HEAD'],
     'git-stash': ['git stash', 'echo fix > hotfix.txt', 'git add hotfix.txt', 'git commit -m "Hotfix"', 'git stash pop'],
     'git-team': ['git pull', 'echo mine > mine.txt', 'git add mine.txt', 'git commit -m "My work"', 'git push'],
+    'git-ignore': ["printf 'build/\\n*.log\\n.env\\n' > .gitignore", 'git add .', 'git commit -m "Add .gitignore"'],
+    'git-untrack': ['git rm --cached .env', 'echo .env > .gitignore', 'git add .gitignore',
+        'git commit -m "Stop tracking .env"'],
+    'git-semver': ['git tag -a v1.0.0-rc.1 -m "Release candidate 1"', 'echo stable > app.txt', 'git commit -am "Fix"',
+        'git tag -a v1.0.0 -m "First stable release"', 'git describe'],
 };
 
 test('presets: every preset has a solution, strings in all languages, and is not solved at the start', () => {

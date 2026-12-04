@@ -15,7 +15,7 @@
 
 /**
  * Scenarios, student commands and checks for the grading fixtures shared by the JS grader and the PHP verifier
- * (devtools/shelllab-fixtures.mjs writes moodle-qtype_shelllab/tests/fixtures/grading.json from them).
+ * (tests/fixtures/write-grading-json.mjs writes moodle-qtype_shelllab/tests/fixtures/grading.json from them).
  *
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -103,6 +103,40 @@ const TEAM = {
     ],
 };
 
+const IGNORE = {
+    schema: 'shelllab-v1',
+    mode: 'git',
+    cwd: '/home/student/app',
+    git: {
+        path: '/home/student/app',
+        history: [
+            {commit: 'Initial commit', files: {'app.js': 'run();\n'}},
+            {worktree: {'.env': 'KEY=1\n', 'debug.log': 'x\n', 'build/out.js': 'run()\n', 'src/logs/today.log': 'y\n'}},
+        ],
+    },
+    assertions: [
+        {type: 'git_file_not_tracked', file: '.env', weight: 1},
+        {type: 'git_file_tracked', file: '.gitignore', weight: 1},
+        {type: 'git_clean_working_tree', weight: 2},
+    ],
+};
+
+const UNTRACK = {
+    schema: 'shelllab-v1',
+    mode: 'git',
+    cwd: '/home/student/app',
+    git: {
+        path: '/home/student/app',
+        history: [{commit: 'Initial commit', files: {'app.js': 'run();\n', '.env': 'KEY=1\n'}}],
+    },
+    assertions: [
+        {type: 'git_file_not_tracked', branch: 'main', file: '.env', weight: 1},
+        {type: 'file_exists', path: '/home/student/app/.env', weight: 1},
+        {type: 'git_clean_working_tree', weight: 1},
+        {type: 'git_file_not_tracked', branch: 'nope', file: '.env', weight: 1},
+    ],
+};
+
 export const FIXTURES = [
     {name: 'logs-correct', scenario: LOGS,
         commands: ['grep 404 logs/access.log > errors.txt', 'chmod 600 errors.txt']},
@@ -124,4 +158,28 @@ export const FIXTURES = [
             'git tag -a v1.0 -m "Release 1"', 'git push']},
     {name: 'remote-not-pushed', scenario: TEAM,
         commands: ['git pull', 'echo mine > mine.txt', 'git add mine.txt', 'git commit -m "My work"']},
+    {name: 'ignore-correct', scenario: IGNORE,
+        commands: ["printf 'build/\\n*.log\\n.env\\n' > .gitignore", 'git add .', 'git commit -m "Ignore"']},
+    {name: 'ignore-missing-rule', scenario: IGNORE,
+        commands: ["printf 'build/\\n.env\\n' > .gitignore", 'git add .gitignore', 'git commit -m "Ignore"']},
+    {name: 'ignore-negated', scenario: IGNORE,
+        commands: ["printf '*.log\\n!keep.log\\nbuild/\\n.env\\n' > .gitignore", 'echo k > keep.log',
+            'git add .gitignore', 'git commit -m "Ignore"']},
+    {name: 'ignore-nested-and-anchored', scenario: IGNORE,
+        commands: ["echo '*' > build/.gitignore", "printf '/*.log\\nsrc/**/*.log\\n/.env\\n' > .gitignore",
+            'git add .gitignore', 'git commit -m "Ignore"']},
+    {name: 'ignore-exclude-and-global', scenario: IGNORE,
+        commands: ['echo .env >> .git/info/exclude', "printf 'build/\\n*.log\\n' > ~/.ignore-global",
+            'git config core.excludesFile ~/.ignore-global', 'touch .gitignore', 'git add .gitignore',
+            'git commit -m "Ignore"']},
+    {name: 'ignore-env-forced', scenario: IGNORE,
+        commands: ["printf 'build/\\n*.log\\n.env\\n' > .gitignore", 'git add -f .env', 'git add .gitignore',
+            'git commit -m "Ignore"']},
+    {name: 'ignore-tracked-changed', scenario: IGNORE,
+        commands: ["printf 'build/\\n*.log\\n.env\\napp.js\\n' > .gitignore", 'git add .gitignore',
+            'git commit -m "Ignore"', 'echo changed > app.js']},
+    {name: 'untrack-correct', scenario: UNTRACK,
+        commands: ['git rm --cached .env', 'echo .env > .gitignore', 'git add .gitignore', 'git commit -m "Untrack"']},
+    {name: 'untrack-not-ignored', scenario: UNTRACK, commands: ['git rm --cached .env', 'git commit -m "Untrack"']},
+    {name: 'untrack-deleted', scenario: UNTRACK, commands: ['git rm .env', 'git commit -m "Remove"']},
 ];

@@ -366,6 +366,74 @@ export const PRESETS = {
             {type: 'git_clean_working_tree'},
         ],
     },
+    'git-ignore': {
+        mode: 'git',
+        cwd: `${H}/app`,
+        files: {},
+        git: {
+            path: `${H}/app`,
+            history: [
+                {commit: 'Initial commit', files: {'app.js': 'console.log("hi");\n'}},
+                {worktree: {
+                    '.env': 'DB_PASSWORD=secret\n',
+                    'debug.log': 'started\n',
+                    'build/app.min.js': 'console.log("hi")\n',
+                    'build/app.min.js.map': '{}\n',
+                }},
+            ],
+        },
+        assertions: [
+            {type: 'git_file_tracked', branch: 'main', file: '.gitignore'},
+            {type: 'git_file_not_tracked', branch: 'main', file: '.env'},
+            {type: 'git_file_not_tracked', branch: 'main', file: 'debug.log'},
+            {type: 'git_file_not_tracked', branch: 'main', file: 'build/app.min.js'},
+            {type: 'file_exists', path: `${H}/app/.env`},
+            {type: 'file_exists', path: `${H}/app/build/app.min.js`},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
+    'git-untrack': {
+        mode: 'git',
+        cwd: `${H}/app`,
+        files: {},
+        git: {
+            path: `${H}/app`,
+            history: [
+                {commit: 'Initial commit', files: {'app.js': 'console.log("hi");\n', '.env': 'DB_PASSWORD=secret\n'}},
+            ],
+        },
+        assertions: [
+            {type: 'git_file_not_tracked', branch: 'main', file: '.env'},
+            {type: 'file_exists', path: `${H}/app/.env`},
+            {type: 'git_file_tracked', branch: 'main', file: '.gitignore'},
+            {type: 'git_file_tracked', branch: 'main', file: 'app.js'},
+            {type: 'command_used', pattern: 'git\\s+rm\\s+(.*\\s)?--cached\\b'},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
+    'git-semver': {
+        mode: 'git',
+        cwd: `${H}/app`,
+        files: {},
+        git: {
+            path: `${H}/app`,
+            history: [
+                {commit: 'Alpha build', files: {'app.txt': 'alpha\n'}},
+                {tag: 'v1.0.0-alpha', message: 'Alpha'},
+                {commit: 'Beta build', files: {'app.txt': 'beta\n'}},
+                {tag: 'v1.0.0-beta', message: 'Beta'},
+                {commit: 'Release candidate', files: {'app.txt': 'candidate\n'}},
+            ],
+        },
+        assertions: [
+            {type: 'git_tag_exists', tag: 'v1.0.0-rc.1'},
+            {type: 'file_content_equals', path: `${H}/app/app.txt`, expected: 'stable'},
+            {type: 'git_commit_count', branch: 'main', expected: 4},
+            {type: 'git_tag_exists', tag: 'v1.0.0'},
+            {type: 'command_used', pattern: 'git\\s+tag\\s+(.*\\s)?(-a|--annotate)\\b'},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
 };
 
 /** Ids in course order. */

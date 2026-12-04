@@ -31,6 +31,9 @@ const EXPECTED = {
     'git-merged': 1, 'git-not-merged': 0.4, 'git-merged-dirty': 0.8, 'git-merged-on-feature': 0.5,
     'conflict-resolved': 1, 'conflict-unresolved': 0, 'conflict-markers-committed': 0.75,
     'remote-synced-and-tagged': 1, 'remote-not-pushed': 0.5,
+    'ignore-correct': 1, 'ignore-missing-rule': 0.5, 'ignore-negated': 0.5, 'ignore-nested-and-anchored': 1,
+    'ignore-exclude-and-global': 1, 'ignore-env-forced': 0.75, 'ignore-tracked-changed': 0.5,
+    'untrack-correct': 0.75, 'untrack-not-ignored': 0.5, 'untrack-deleted': 0.5,
 };
 
 for (const f of FIXTURES) {

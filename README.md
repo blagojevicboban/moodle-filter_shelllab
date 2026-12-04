@@ -8,7 +8,7 @@ server.
 Linux commands, the full Git workflow (`diff`, `show`, `log --graph`, `reset`, `restore`, `revert`, `tag`, `mv`, `rm`,
 `commit --amend`, `reflog`, bare remotes with `clone`/`remote`/`fetch`/`pull`/`push`, `cherry-pick`, `rebase`, `stash`,
 `.gitignore` with `check-ignore` and `clean`, `describe`), a terminal with colours, Tab completion and history search, a
-file tree, a live SVG Git commit graph, the nano editor and 30 ready exercises (22 Linux + 8 Git) with a Check button.
+file tree, a live SVG Git commit graph, the nano editor and 33 ready exercises (22 Linux + 11 Git) with a Check button.
 
 ## What it has
 
@@ -38,12 +38,13 @@ file tree, a live SVG Git commit graph, the nano editor and 30 ready exercises (
 
 ## Ready exercises
 
-A scenario with `"preset": "<id>"` loads one of 30 exercises (22 Linux and 8 Git) with its files, task text and checks;
+A scenario with `"preset": "<id>"` loads one of 33 exercises (22 Linux and 11 Git) with its files, task text and checks;
 the Check button shows which checks pass. Linux ids: `first-steps`, `navigate`, `organize`, `backup-copy`, `cleanup`,
 `make-executable`, `shared-folder`, `symlink`, `write-file`, `append-log`, `grep-errors`, `count-lines`, `sort-unique`,
 `top-visitor`, `cut-column`, `sed-config`, `awk-total`, `find-logs`, `script-greet`, `script-backup`, `users-groups`,
 `archive`. Git ids: `git-first-repo`, `git-branch`, `git-merge-ff`, `git-merge-conflict`, `git-rebase`, `git-undo`,
-`git-stash`, `git-team`. Own files and checks of the scenario are added to those of the preset.
+`git-stash`, `git-team`, `git-ignore`, `git-untrack`, `git-semver`. Own files and checks of the scenario are added to
+those of the preset.
 
 ## Tested against real bash and git
 

@@ -57,7 +57,19 @@ export const buildSnapshot = (sh) => {
         if (!sh.vfs.exists(marker, '/', false)) {
             continue;
         }
-        repos.push(repo.toJSON());
+        const json = repo.toJSON();
+        if (!repo.bare) {
+            // The .git folder is not in the files; the grader needs the exclude rules for git_clean_working_tree.
+            try {
+                const node = sh.vfs.lookup(`${marker}/info/exclude`, '/', true).node;
+                if (node && node.type === 'file') {
+                    json.exclude = node.content;
+                }
+            } catch (e) {
+                // No exclude file.
+            }
+        }
+        repos.push(json);
     }
     return {
         schema: SNAPSHOT_SCHEMA,

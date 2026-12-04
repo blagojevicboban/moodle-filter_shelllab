@@ -432,6 +432,7 @@ export class Repo {
             bare: this.bare,
             remotes: Object.assign({}, this.remotes),
             upstream: Object.assign({}, this.upstream),
+            config: Object.assign({}, this.config),
         };
     }
 }
