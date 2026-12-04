@@ -6,9 +6,9 @@ server.
 
 **Status: 0.3.0 alpha (phase 2).** Both the Linux set and the Git set are done: the shell language for scripts, about 85
 Linux commands, the full Git workflow (`diff`, `show`, `log --graph`, `reset`, `restore`, `revert`, `tag`, `mv`, `rm`,
-`commit --amend`, `reflog`, bare remotes with `clone`/`remote`/`fetch`/`pull`/`push`, `cherry-pick`, `rebase`, `stash`),
-a terminal with colours, Tab completion and history search, a file tree, a live SVG Git commit graph, the nano editor and
-30 ready exercises (22 Linux + 8 Git) with a Check button.
+`commit --amend`, `reflog`, bare remotes with `clone`/`remote`/`fetch`/`pull`/`push`, `cherry-pick`, `rebase`, `stash`,
+`.gitignore` with `check-ignore` and `clean`, `describe`), a terminal with colours, Tab completion and history search, a
+file tree, a live SVG Git commit graph, the nano editor and 30 ready exercises (22 Linux + 8 Git) with a Check button.
 
 ## What it has
 
@@ -21,7 +21,9 @@ a terminal with colours, Tab completion and history search, a file tree, a live 
   `ps`, `env`, `which`, `type`, `uname`, `date`), `tar`, `man`, `help` and Git (`init` including `--bare`, `clone`,
   `remote`, `fetch`, `pull`, `push`, `add`, `rm`, `mv`, `commit` including `--amend`, `status`, `diff`, `show`, `log`
   with `--graph`/`--stat`/`-p`/`--format`, `branch -a/-r/-vv`, `switch`, `checkout`, `merge`, `reset`, `restore`,
-  `revert`, `cherry-pick`, `rebase`, `stash`, `tag`, `reflog`, `rev-parse`, `cat-file`, `config`).
+  `revert`, `cherry-pick`, `rebase`, `stash`, `tag` including `-n`, `describe`, `reflog`, `rev-parse`, `cat-file`,
+  `config`, `ls-files`, `check-ignore`, `clean`; `status --ignored`). Ignore rules come from `.gitignore` in every
+  directory, `.git/info/exclude` and `core.excludesFile`.
 - **Live Git graph** beside the terminal (`ui.showGitGraph`, on by default in `git` mode) showing commit lanes, `HEAD`,
   branches, tags and remote-tracking refs, refreshed after every command.
 - **Terminal:** ANSI colours (`ls --color`, `grep --color`), Tab completion (commands, paths, `~`, variables), history
@@ -45,8 +47,8 @@ the Check button shows which checks pass. Linux ids: `first-steps`, `navigate`, 
 
 ## Tested against real bash and git
 
-`tests/differential/` holds 271 command sequences. `devtools/shelllab-diff.mjs` runs them in bash 5.2, coreutils 9.4
-and git 2.43 (WSL, `LC_ALL=C.UTF-8`) and in the engine and compares output, exit codes and the final files: all 271 are
+`tests/differential/` holds 289 command sequences. `devtools/shelllab-diff.mjs` runs them in bash 5.2, coreutils 9.4
+and git 2.43 (WSL, `LC_ALL=C.UTF-8`) and in the engine and compares output, exit codes and the final files: all 289 are
 identical. The expected results are stored in `tests/differential/expected.json`, so CI runs the comparison without
 bash. The unit tests also run the model solution of every ready exercise.
 
