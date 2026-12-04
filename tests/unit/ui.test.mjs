@@ -57,6 +57,8 @@ const SOLUTIONS = {
     'script-backup': ['mkdir backup', "echo 'for f in docs/*.txt; do cp \"$f\" backup/; done' > backup.sh", 'bash backup.sh'],
     'users-groups': ['sudo groupadd devs', 'sudo useradd -m ana', 'sudo usermod -aG devs ana'],
     'archive': ['tar czf project.tar.gz project'],
+    'number-systems': ['echo "obase=2; 202" | bc > bin.txt', 'echo "obase=16; 202" | bc > hex.txt',
+        'echo "ibase=16; BEEF" | bc > dec.txt'],
     'git-first-repo': ['git init', 'echo "# Project" > README.md', 'git add README.md', 'git commit -m "Initial"',
         'git tag -a v1.0 -m "First release"'],
     'git-branch': ['git switch -c feature', 'echo hi > feature.txt', 'git add feature.txt', 'git commit -m "Feature"',
