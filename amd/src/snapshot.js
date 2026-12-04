@@ -77,7 +77,9 @@ export const buildSnapshot = (sh) => {
         }
         repos.push(json);
     }
+    const quotas = sh.vfs.quotas.list((type, id) => (type === 'user' ? sh.userName(id) : sh.groupName(id)));
     return {
+        ...(quotas.length ? {quotas} : {}),
         schema: SNAPSHOT_SCHEMA,
         user: sh.user,
         cwd: sh.cwd,

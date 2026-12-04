@@ -254,12 +254,16 @@ export const sysCommands = {
             ctx.err("sleep: missing operand\nTry 'sleep --help' for more information.\n");
             return 1;
         }
+        let seconds = 0;
         for (const a of ctx.args) {
             if (!/^[0-9]*\.?[0-9]+[smhd]?$/.test(a)) {
                 ctx.err(`sleep: invalid time interval '${a}'\nTry 'sleep --help' for more information.\n`);
                 return 1;
             }
+            seconds += parseFloat(a) * ({m: 60, h: 3600, d: 86400}[a.slice(-1)] || 1);
         }
+        // Nothing waits and the clock of the command lines stays: only the grace periods of quotas run on.
+        ctx.vfs.quotas.slept += Math.floor(seconds);
         return 0;
     },
     clear: (ctx) => {

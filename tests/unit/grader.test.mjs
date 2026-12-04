@@ -34,6 +34,7 @@ const EXPECTED = {
     'ignore-correct': 1, 'ignore-missing-rule': 0.5, 'ignore-negated': 0.5, 'ignore-nested-and-anchored': 1,
     'ignore-exclude-and-global': 1, 'ignore-env-forced': 0.75, 'ignore-tracked-changed': 0.5,
     'untrack-correct': 0.75, 'untrack-not-ignored': 0.5, 'untrack-deleted': 0.5,
+    'quota-correct': 0.667, 'quota-wrong-limit': 0.167, 'quota-group-and-removed': 0,
     'acl-correct': 1, 'acl-no-default': 0.6, 'acl-wrong-mask': 0.8, 'acl-removed': 0.4,
 };
 

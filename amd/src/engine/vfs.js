@@ -26,6 +26,7 @@
 /* eslint-disable no-bitwise */
 
 import {aclAllows, inheritAcl} from './acl';
+import {Quotas, fileKb} from './quota';
 
 /** Text of the system errors, as printed by the real tools (strerror in the C locale). */
 export const ERRORS = {
@@ -54,6 +55,14 @@ export class FsError extends Error {
         this.path = path;
     }
 }
+
+/**
+ * The error of a write refused by a user or group quota (not by the limits of the sandbox).
+ *
+ * @param {string} path
+ * @returns {FsError}
+ */
+const quotaError = (path) => Object.assign(new FsError('EDQUOT', path), {userQuota: true});
 
 /**
  * Is any of the bits of mask set in mode?
@@ -139,6 +148,7 @@ export class Vfs {
         this.nextIno = 1;
         this.count = 0;
         this.bytes = 0;
+        this.quotas = new Quotas(this, byteLength);
         this.root = this.makeNode('dir', 0o755, null);
         this.root.parent = this.root;
     }
@@ -154,6 +164,9 @@ export class Vfs {
     makeNode(type, mode, parent) {
         if (this.count >= this.limits.files) {
             throw new FsError('EDQUOT', '');
+        }
+        if (this.quotas && parent && this.quotas.charge(this.uid, this.gid, {kb: type === 'dir' ? 4 : 0, inodes: 1}) !== null) {
+            throw quotaError('');
         }
         this.count++;
         const node = {type, mode, uid: this.uid, gid: this.gid, mtime: this.now(), ino: this.nextIno++, parent, nlink: 1};
@@ -407,8 +420,34 @@ export class Vfs {
         if (after > this.limits.fileBytes || this.bytes - before + after > this.limits.bytes) {
             throw new FsError('EDQUOT', path);
         }
+        const used = fileKb(byteLength(node.content));
+        const room = this.quotas.charge(node.uid, node.gid, {kb: fileKb(after) - used, inodes: 0});
+        if (room !== null) {
+            this.fill(node, content, (used + room - (used + room) % 4) * 1024);
+            throw quotaError(path);
+        }
         this.bytes += after - before;
         node.content = content;
+        node.mtime = this.now();
+    }
+
+    /**
+     * A write that goes over a quota stores what still fits when it only extends the file.
+     *
+     * @param {Object} node
+     * @param {string} content the whole new content
+     * @param {number} size bytes the file may have
+     */
+    fill(node, content, size) {
+        if (node.system || !content.startsWith(node.content) || size <= byteLength(node.content)) {
+            return;
+        }
+        let n = Math.min(content.length, size);
+        while (byteLength(content.slice(0, n)) > size) {
+            n--;
+        }
+        this.bytes += byteLength(content.slice(0, n)) - byteLength(node.content);
+        node.content = content.slice(0, n);
         node.mtime = this.now();
     }
 

@@ -367,7 +367,7 @@ const sort = (ctx) => {
         try {
             ctx.vfs.writeFile(name, ctx.shell.cwd, text);
         } catch (e) {
-            if (!(e instanceof FsError) || e.code === 'EDQUOT') {
+            if (!(e instanceof FsError) || e.code === 'EDQUOT' && !e.userQuota) {
                 throw e;
             }
             ctx.err(`sort: open failed: ${name}: ${ERRORS[e.code]}\n`);
@@ -682,7 +682,7 @@ const tee = (ctx) => {
         try {
             ctx.vfs.writeFile(name, ctx.shell.cwd, text, !!opts.a);
         } catch (e) {
-            if (!(e instanceof FsError) || e.code === 'EDQUOT') {
+            if (!(e instanceof FsError) || e.code === 'EDQUOT' && !e.userQuota) {
                 throw e;
             }
             ctx.err(`tee: ${name}: ${ERRORS[e.code]}\n`);

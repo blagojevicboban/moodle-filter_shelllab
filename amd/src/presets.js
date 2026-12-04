@@ -245,6 +245,16 @@ export const PRESETS = {
             {type: 'file_acl', path: '/srv/project/plan.txt', expected: 'user:ana:rwx'},
         ],
     },
+    'user-quota': {
+        files: {
+            '/home/ana': {type: 'dir', owner: 'ana', mode: '0750'},
+        },
+        assertions: [
+            {type: 'quota_limits', user: 'ana', expected: '10M 12M 100 120'},
+            {type: 'file_content_regex', path: `${H}/report.txt`, pattern: 'Block grace time: 3days; Inode grace time: 3days'},
+            {type: 'file_content_regex', path: `${H}/report.txt`, pattern: '^ana +-- +[0-9]+ +10240 +12288'},
+        ],
+    },
     'git-first-repo': {
         mode: 'git',
         cwd: `${H}/project`,

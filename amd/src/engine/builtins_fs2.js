@@ -289,7 +289,17 @@ const cp = (ctx) => {
                 vfs.unlink(dst, cwd);
                 fresh = true;
             }
-            const created = vfs.writeFile(dst, cwd, node.content);
+            let created;
+            try {
+                created = vfs.writeFile(dst, cwd, node.content);
+            } catch (e) {
+                if (!e.userQuota) {
+                    throw e;
+                }
+                fail(nodeOrNull(vfs, dst, cwd) ? `error copying ${qa(src)} to ${qa(dst)}: ${ERRORS.EDQUOT}`
+                    : `cannot create regular file ${qa(dst)}: ${ERRORS.EDQUOT}`);
+                return;
+            }
             if (fresh && !inheritAcl(created, created.parent, node.mode & 0o777)) {
                 created.mode = node.mode & 0o777 & ~vfs.umask;
             }

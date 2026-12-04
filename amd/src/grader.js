@@ -28,7 +28,8 @@ import {gitObjectId, utf8} from './engine/sha1';
 import {Ignore} from './engine/git_ignore';
 
 export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 'file_content_equals', 'file_content_regex',
-    'file_mode', 'file_owner', 'file_acl', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used', 'max_commands',
+    'file_mode', 'file_owner', 'file_acl', 'quota_limits', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used',
+    'max_commands',
     'last_exit_code', 'git_branch_exists', 'git_head_branch', 'git_commit_count', 'git_file_tracked',
     'git_file_not_tracked', 'git_clean_working_tree', 'git_merged_into', 'git_tag_exists', 'git_remote_synced'];
 
@@ -112,6 +113,34 @@ const checkAcl = (f, expected) => {
         }
     }
     return true;
+};
+
+const QUOTA_UNITS = [
+    {'': 1, K: 1, M: 1024, G: 1048576, T: 1073741824},
+    {'': 1, k: 1e3, m: 1e6, g: 1e9, t: 1e12},
+];
+
+/**
+ * Check the limits of a user or group: expected is "bsoft bhard isoft ihard" as setquota takes them.
+ *
+ * @param {Object} snap
+ * @param {Object} a assertion with user or group
+ * @returns {boolean}
+ */
+const checkQuota = (snap, a) => {
+    const type = typeof a.group === 'string' ? 'group' : 'user';
+    const name = a[type];
+    const fields = typeof a.expected === 'string' ? a.expected.trim().split(/\s+/) : [];
+    if (typeof name !== 'string' || name === '' || fields.length !== 4) {
+        return false;
+    }
+    const list = Array.isArray(snap.quotas) ? snap.quotas : [];
+    const record = list.find((q) => q && q.type === type && q.name === name) || {bsoft: 0, bhard: 0, isoft: 0, ihard: 0};
+    return ['bsoft', 'bhard', 'isoft', 'ihard'].every((key, i) => {
+        const m = /^([0-9]{1,12})([A-Za-z]?)$/.exec(fields[i]);
+        const units = QUOTA_UNITS[i < 2 ? 0 : 1];
+        return !!m && Object.prototype.hasOwnProperty.call(units, m[2]) && Number(m[1]) * units[m[2]] === record[key];
+    });
 };
 
 /**
@@ -330,6 +359,8 @@ export const check = (snap, a) => {
             return !!f && f.owner === a.expected;
         case 'file_acl':
             return checkAcl(f, a.expected);
+        case 'quota_limits':
+            return checkQuota(snap, a);
         case 'symlink_target':
             return !!f && f.type === 'link' && f.target === a.expected;
         case 'cwd_equals':

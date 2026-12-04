@@ -4926,5 +4926,64 @@
   "err": "Runtime error (func=(main), adr=3): Divide by zero\nRuntime error (func=(main), adr=3): Divide by zero\nRuntime warning (func=(main), adr=4): negative scale, set to 0\nRuntime warning (func=(main), adr=3): ibase too small, set to 2\nRuntime warning (func=(main), adr=7): obase too small, set to 2\nRuntime warning (func=(main), adr=6): ibase too large, set to 36\nRuntime error (func=(main), adr=3): Function foo not defined.\nRuntime error (func=(main), adr=6): Square root of a negative number\nRuntime warning (func=(main), adr=9): non-zero scale in exponent\n(standard_in) 2: syntax error\n(standard_in) 1: syntax error\n(standard_in) 1: Break outside a for/while\n(standard_in) 1: Continue outside a for\n(standard_in) 2: Return outside of a function.\n(standard_in) 1: syntax error\n(standard_in) 1: illegal character: ~\n(standard_in) 1: syntax error\nRuntime error (func=f, adr=4): Divide by zero\nRuntime error (func=(main), adr=7): Array a subscript out of bounds.\nRuntime error (func=(main), adr=10): Divide by zero\nRuntime error (func=(main), adr=10): Modulo by zero\nRuntime error (func=(main), adr=9): Divide by zero\nRuntime error (func=(main), adr=36): Divide by zero\nRuntime error (func=(main), adr=18): Divide by zero\nRuntime error (func=(main), adr=6): Divide by zero\nRuntime error (func=(main), adr=8): Divide by zero\nRuntime error (func=(main), adr=3): Parameter number mismatch\nRuntime error (func=(main), adr=8): Parameter number mismatch\n(standard_in) 1: syntax error\n(standard_in) 2: syntax error\n",
   "code": 0,
   "tree": {}
+ },
+ "quota-none": {
+  "out": "Disk quotas for user student (uid 1000): none\n0\nDisk quotas for user student (uid 1000): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1       4       0       0               1       0       0        \nDisk quotas for user nobody (uid 65534): none\n1\nDisk quotas for user root (uid 0): none\n1\n*** Report for user quotas on device /dev/sda1\nBlock grace time: 7days; Inode grace time: 7days\n                        Block limits                File limits\nUser            used    soft    hard  grace    used  soft  hard  grace\n----------------------------------------------------------------------\nstudent   --       4       0       0              1     0     0       \n\n\n*** Report for user quotas on device /dev/sda1\nBlock grace time: 7days; Inode grace time: 7days\n                        Block limits                File limits\nUser            used    soft    hard  grace    used  soft  hard  grace\n----------------------------------------------------------------------\n0\n",
+  "err": "quota: nobody (uid 65534): Permission denied\nquota: user nosuch does not exist.\n",
+  "code": 0,
+  "tree": {}
+ },
+ "quota-set": {
+  "out": "0\nDisk quotas for user nobody (uid 65534): no limited resources used\nDisk quotas for user nobody (uid 65534): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1       0     100     200               0       5       8        \nDisk quotas for user student (uid 1000): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1       4   10240 1048576               1    1000    2000        \nDisk quotas for user student (uid 1000): \n     Filesystem   space   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1      4K  10240K   1024M               1    1000    2000        \nDisk quotas for user student (uid 1000): none\nDisk quotas for user student (uid 1000): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1       4       0       0               1       0       0        \n*** Report for user quotas on device /dev/sda1\nBlock grace time: 7days; Inode grace time: 7days\n                        Block limits                File limits\nUser            used    soft    hard  grace    used  soft  hard  grace\n----------------------------------------------------------------------\nstudent   --       4       0       0              1     0     0       \n\n\nDisk quotas for user nobody (uid 65534): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1       0       0       0               0       0       0        \n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "quota-inodes": {
+  "out": "0\n1\nDisk quotas for user student (uid 1000): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1      16       0       0               4*      2       4   7days\n1\nDisk quotas for user student (uid 1000): \n\tFile limit reached on /dev/sda1\n*** Report for user quotas on device /dev/sda1\nBlock grace time: 7days; Inode grace time: 7days\n                        Block limits                File limits\nUser            used    soft    hard  grace    used  soft  hard  grace\n----------------------------------------------------------------------\nstudent   -+      16       0       0              4     2     4  7days\n\n\n1\nDisk quotas for user student (uid 1000): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1       8       0       0               2       2       4        \n0\n",
+  "err": "bash: line 7: d/c: Disk quota exceeded\ntouch: cannot touch 'd/e': Disk quota exceeded\nmkdir: cannot create directory ‘d/f’: Disk quota exceeded\n",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "quota-blocks": {
+  "out": "0\nDisk quotas for user student (uid 1000): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1      16*     12      24   7days       2       0       0        \n*** Report for user quotas on device /dev/sda1\nBlock grace time: 7days; Inode grace time: 7days\n                        Block limits                File limits\nUser            used    soft    hard  grace    used  soft  hard  grace\n----------------------------------------------------------------------\nstudent   +-      16      12      24  7days       2     0     0       \n\n\n1\n 8893 a\n 8192 b\n17085 total\nDisk quotas for user student (uid 1000): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1      24*     12      24   7days       3       0       0        \n1\nDisk quotas for user student (uid 1000): \n\tBlock limit reached on /dev/sda1\n1\n0 c\n1\nDisk quotas for user student (uid 1000): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1       4      12      24               1       0       0        \n",
+  "err": "seq: write error: Disk quota exceeded\ncp: error copying 'a' to 'c': Disk quota exceeded\nbash: line 11: echo: write error: Disk quota exceeded\n",
+  "code": 0,
+  "tree": {}
+ },
+ "quota-grace": {
+  "out": "Disk quotas for user student (uid 1000): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1       8*      4     100   25:00       2*      1      50   01:00\n*** Report for user quotas on device /dev/sda1\nBlock grace time: 25:00; Inode grace time: 01:00\n                        Block limits                File limits\nUser            used    soft    hard  grace    used  soft  hard  grace\n----------------------------------------------------------------------\nstudent   ++       8       4     100  25:00       2     1    50  01:00\n\n\n1\nDisk quotas for user student (uid 1000): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1       8*      4     100    none       2*      1      50    none\n*** Report for user quotas on device /dev/sda1\nBlock grace time: 00:00; Inode grace time: 00:00\n                        Block limits                File limits\nUser            used    soft    hard  grace    used  soft  hard  grace\n----------------------------------------------------------------------\nstudent   ++       8       4     100   none       2     1    50   none\n\n\n*** Report for user quotas on device /dev/sda1\nBlock grace time: 00:00; Inode grace time: 00:00\n                        Block limits                File limits\nUser            used    soft    hard  grace    used  soft  hard  grace\n----------------------------------------------------------------------\n",
+  "err": "bash: line 11: b: Disk quota exceeded\n",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": "x\n"
+   }
+  }
+ },
+ "quota-group": {
+  "out": "Disk quotas for group nogroup (gid 65534): no limited resources used\nDisk quotas for group nogroup (gid 65534): \n     Filesystem  blocks   quota   limit   grace   files   quota   limit   grace\n      /dev/sda1       0       5       6               1       7       8        \n*** Report for group quotas on device /dev/sda1\nBlock grace time: 7days; Inode grace time: 7days\n                        Block limits                File limits\nGroup           used    soft    hard  grace    used  soft  hard  grace\n----------------------------------------------------------------------\nnogroup   --       0       5       6              1     7     8       \nstudent   --       4       0       0              1     0     0       \n\n\n1\n*** Report for group quotas on device /dev/sda1\nBlock grace time: 7days; Inode grace time: 7days\n                        Space limits                File limits\nGroup           used    soft    hard  grace    used  soft  hard  grace\n----------------------------------------------------------------------\nnogroup   --      0K      5K      6K              1     7     8       \nstudent   --      4K      0K      0K              1     0     0       \n\n\n",
+  "err": "quota: nogroup (gid 65534): Permission denied\n",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "quota-errors": {
+  "out": "1\n1\n2\n1\nsetquota: Bad block softlimit: abc: Unknown space binary unit. Valid units are K, M, G, T.\nsetquota: Bad inode softlimit: 5x: Unknown decimal unit. Valid units are k, m, g, t.\nsetquota: Bad number of arguments.\nsetquota: Group/user/project quotas cannot be used together.\nsetquota: Mountpoint not specified.\n1\nBad number of arguments.\n",
+  "err": "setquota: nobody (uid 65534): Permission denied\nsetquota: Error getting quota information to update.\nsetquota: user nosuch does not exist.\nsetquota: Cannot stat() given mountpoint /nonexist: No such file or directory\nSkipping...\nsetquota: No correct mountpoint specified.\nsetquota: Cannot initialize mountpoint scan.\nsetquota: Bad number of arguments.\nsetquota: Usage:\n  setquota [-u|-g|-P] [-rm] [-F quotaformat] <user|group|project>\n\t<block-softlimit> <block-hardlimit> <inode-softlimit> <inode-hardlimit> -a|<filesystem>...\n  setquota [-u|-g|-P] [-rm] [-F quotaformat] <-p protouser|protogroup|protoproject> <user|group|project> -a|<filesystem>...\n  setquota [-u|-g|-P] [-rm] [-F quotaformat] -b [-c] -a|<filesystem>...\n  setquota [-u|-g|-P] [-F quotaformat] -t <blockgrace> <inodegrace> -a|<filesystem>...\n  setquota [-u|-g|-P] [-F quotaformat] <user|group|project> -T <blockgrace> <inodegrace> -a|<filesystem>...\n\n-u, --user                 set limits for user\n-g, --group                set limits for group\n-P, --project              set limits for project\n-a, --all                  set limits for all filesystems\n    --always-resolve       always try to resolve name, even if is\n                           composed only of digits\n-F, --format=formatname    operate on specific quota format\n-p, --prototype=protoname  copy limits from user/group/project\n-b, --batch                read limits from standard input\n-c, --continue-batch       continue in input processing in case of an error\n-r, --remote               set remote quota (via RPC)\n-m, --no-mixed-pathnames      trim leading slashes from NFSv4 mountpoints\n-t, --edit-period          edit grace period\n-T, --edit-times           edit grace times for user/group/project\n-h, --help                 display this help text and exit\n-V, --version              display version information and exit\n\nBugs to: jack@suse.cz\nsetquota: Cannot set info for user quota file from kernel on /dev/sda1: Operation not permitted\nsetquota: Error while releasing file on /dev/sda1\n",
+  "code": 0,
+  "tree": {}
  }
 }
