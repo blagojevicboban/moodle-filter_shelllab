@@ -31,7 +31,8 @@ file tree, a live SVG Git commit graph, the nano editor and 46 ready exercises (
   values), disks (`lsblk`, `blkid`, `fdisk` including its interactive commands, `mkfs.ext4`, `mkfs.vfat`, `mount`, `umount`, `df` and
   `/etc/fstab` over a simulated system disk and an empty second disk `/dev/sdb` with MBR primary partitions; messages
   follow util-linux 2.39 and e2fsprogs 1.47, sizes of free space are estimates, no differential cases), system
-  (`sudo`, `useradd`, `usermod`, `groupadd`, `passwd`, `id`, `groups`, `ps`, `env`, `which`, `type`, `uname`, `date`),
+  (`sudo` with the rules of `/etc/sudoers` and `/etc/sudoers.d`, `sudo -l`, `visudo`; no password
+  is asked, `useradd`, `usermod`, `groupadd`, `passwd`, `id`, `groups`, `ps`, `env`, `which`, `type`, `uname`, `date`),
   `tar` (with `--listed-incremental`), `man`, `help` and Git (`init` including `--bare`, `clone`, `remote`, `fetch`, `pull`, `push`, `add`, `rm`,
   `mv`, `commit` including `--amend`, `status`, `diff`, `show`, `log` with `--graph`/`--stat`/`-p`/`--format`, `branch
   -a/-r/-vv`, `switch`, `checkout`, `merge`, `reset`, `restore`, `revert`, `cherry-pick`, `rebase`, `stash`, `tag`
@@ -52,13 +53,14 @@ file tree, a live SVG Git commit graph, the nano editor and 46 ready exercises (
 
 ## Ready exercises
 
-A scenario with `"preset": "<id>"` loads one of 46 exercises (35 Linux and 11 Git) with its files, task text and checks;
+A scenario with `"preset": "<id>"` loads one of 48 exercises (37 Linux and 11 Git) with its files, task text and checks;
 the Check button shows which checks pass. Linux ids: `first-steps`, `navigate`, `organize`, `backup-copy`, `cleanup`,
 `make-executable`, `shared-folder`, `symlink`, `write-file`, `append-log`, `grep-errors`, `count-lines`, `sort-unique`,
 `top-visitor`, `cut-column`, `sed-config`, `awk-total`, `find-logs`, `script-greet`, `script-backup`, `users-groups`,
 `archive`, `acl-project`, `number-systems`, `user-quota`, `hash-verify`, `base64-codec`, `backup-restore`,
 `service-manage`, `disk-partition`, `mount-fstab`,
-`package-install`, `cron-backup`, `tar-incremental`, `least-privilege`. Git ids: `git-first-repo`, `git-branch`, `git-merge-ff`,
+`package-install`, `cron-backup`, `tar-incremental`, `least-privilege`,
+`sudo-least-privilege`, `privesc-find-fix`. Git ids: `git-first-repo`, `git-branch`, `git-merge-ff`,
 `git-merge-conflict`, `git-rebase`, `git-undo`, `git-stash`, `git-team`, `git-ignore`, `git-untrack`, `git-semver`.
 Own files and checks of the scenario are added to those of the preset.
 

@@ -93,6 +93,7 @@ export const buildSnapshot = (sh) => {
         ...quotaField(sh),
         schema: SNAPSHOT_SCHEMA,
         user: sh.user,
+        hostname: sh.hostname,
         cwd: sh.cwd,
         status: sh.status,
         startClock: sh.startClock ?? null,

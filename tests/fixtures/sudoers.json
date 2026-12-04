@@ -1,0 +1,168 @@
+{
+ "requests": [
+  [
+   "root",
+   "/usr/bin/id"
+  ],
+  [
+   "root",
+   "/usr/bin/ls"
+  ],
+  [
+   "root",
+   "/usr/bin/ls",
+   "/tmp"
+  ],
+  [
+   "root",
+   "/usr/bin/ls",
+   "/tmp/x"
+  ],
+  [
+   "root",
+   "/usr/bin/ls",
+   "/tmp/x/y"
+  ],
+  [
+   "root",
+   "/usr/bin/ls",
+   "-l",
+   "/etc",
+   "/tmp"
+  ],
+  [
+   "root",
+   "/usr/bin/ls",
+   "/a,b"
+  ],
+  [
+   "root",
+   "/usr/bin/cat"
+  ],
+  [
+   "ana",
+   "/usr/bin/id"
+  ],
+  [
+   "ana",
+   "/usr/bin/cat"
+  ]
+ ],
+ "cases": [
+  {
+   "rules": "bob ALL=(root) NOPASSWD: ALL, !/usr/bin/id\n",
+   "allowed": "0111111100",
+   "list": "    (root) NOPASSWD: ALL, !/usr/bin/id\n"
+  },
+  {
+   "rules": "bob ALL=(root) !/usr/bin/id, ALL\n",
+   "allowed": "1111111100",
+   "list": "    (root) !/usr/bin/id, ALL\n"
+  },
+  {
+   "rules": "bob ALL = /usr/bin/ls /tmp\n",
+   "allowed": "0010000000",
+   "list": "    (root) /usr/bin/ls /tmp\n"
+  },
+  {
+   "rules": "bob ALL = /usr/bin/ls \"\"\n",
+   "allowed": "0100000000",
+   "list": "    (root) /usr/bin/ls \"\"\n"
+  },
+  {
+   "rules": "bob ALL = /usr/bin/ls /tmp/*\n",
+   "allowed": "0001100000",
+   "list": "    (root) /usr/bin/ls /tmp/*\n"
+  },
+  {
+   "rules": "bob ALL = /usr/bin/ls -l *, /usr/bin/id\n",
+   "allowed": "1000010000",
+   "list": "    (root) /usr/bin/ls -l *, /usr/bin/id\n"
+  },
+  {
+   "rules": "bob ALL = /usr/bin/\n",
+   "allowed": "1111111100",
+   "list": "    (root) /usr/bin/\n"
+  },
+  {
+   "rules": "bob ALL = /usr/*/id\n",
+   "allowed": "1000000000",
+   "list": "    (root) /usr/*/id\n"
+  },
+  {
+   "rules": "bob ALL = /usr/*\n",
+   "allowed": "0000000000",
+   "list": "    (root) /usr/*\n"
+  },
+  {
+   "rules": "Cmnd_Alias SAFE = /usr/bin/id, /usr/bin/ls\nCmnd_Alias NOLS = SAFE, !/usr/bin/ls\nbob ALL = NOLS\n",
+   "allowed": "1000000000",
+   "list": "    (root) /usr/bin/id, /usr/bin/ls, !/usr/bin/ls\n"
+  },
+  {
+   "rules": "Cmnd_Alias L = /usr/bin/ls\nbob ALL = ALL, !L\n",
+   "allowed": "1000000100",
+   "list": "    (root) ALL, !/usr/bin/ls\n"
+  },
+  {
+   "rules": "User_Alias U = ana, !bob\nU ALL = ALL\n",
+   "allowed": "0000000000",
+   "list": ""
+  },
+  {
+   "rules": "ALL, !ana ALL = /usr/bin/id\n",
+   "allowed": "1000000000",
+   "list": "    (root) /usr/bin/id\n"
+  },
+  {
+   "rules": "%bob ALL = /usr/bin/id\n",
+   "allowed": "1000000000",
+   "list": "    (root) /usr/bin/id\n"
+  },
+  {
+   "rules": "bob ALL = (ana) /usr/bin/id\n",
+   "allowed": "0000000010",
+   "list": "    (ana) /usr/bin/id\n"
+  },
+  {
+   "rules": "bob ALL = (ALL, !root) ALL\n",
+   "allowed": "0000000011",
+   "list": "    (ALL, !root) ALL\n"
+  },
+  {
+   "rules": "bob ALL = (ana) /usr/bin/id, /usr/bin/ls, (root) /usr/bin/cat\n",
+   "allowed": "0000000110",
+   "list": "    (ana) /usr/bin/id, /usr/bin/ls\n    (root) /usr/bin/cat\n"
+  },
+  {
+   "rules": "bob ALL = ALL\nbob ALL = !/usr/bin/id\n",
+   "allowed": "0111111100",
+   "list": "    (root) ALL\n    (root) !/usr/bin/id\n"
+  },
+  {
+   "rules": "bob ALL = !/usr/bin/id\nbob ALL = ALL\n",
+   "allowed": "1111111100",
+   "list": "    (root) !/usr/bin/id\n    (root) ALL\n"
+  },
+  {
+   "rules": "bob otherhost = ALL\n",
+   "allowed": "0000000000",
+   "list": ""
+  },
+  {
+   "rules": "bob ALL = /usr/bin/ls /a\\,b\n",
+   "allowed": "0000001000",
+   "list": "    (root) /usr/bin/ls /a\\,b\n"
+  },
+  {
+   "rules": "bob ALL = /usr/bin/ls /tmp, \\\n   /usr/bin/id\n",
+   "allowed": "1010000000",
+   "list": "    (root) /usr/bin/ls /tmp, /usr/bin/id\n"
+  },
+  {
+   "rules": "bob ALL = /usr/bin/id : ALL = /usr/bin/ls\n",
+   "allowed": "1111111000",
+   "list": "    (root) /usr/bin/id\n    (root) /usr/bin/ls\n"
+  }
+ ]
+}

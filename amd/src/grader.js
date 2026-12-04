@@ -22,14 +22,15 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/* eslint-disable complexity */
+/* eslint-disable complexity, no-bitwise */
 
 import {gitObjectId, utf8} from './engine/sha1';
 import {Ignore} from './engine/git_ignore';
+import {loadPolicy, decide} from './engine/sudoers';
 
 export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 'file_content_equals', 'file_content_regex',
     'file_mode', 'file_owner', 'file_acl', 'quota_limits',
-    'service_state', 'disk_partition', 'mounted', 'package_state', 'symlink_target', 'cwd_equals',
+    'sudo_allowed', 'service_state', 'disk_partition', 'mounted', 'package_state', 'symlink_target', 'cwd_equals',
     'command_used', 'command_not_used',
     'max_commands',
     'last_exit_code', 'git_branch_exists', 'git_head_branch', 'git_commit_count', 'git_file_tracked',
@@ -166,6 +167,51 @@ const checkService = (snap, a) => {
         }
         return ['active', 'inactive', 'failed'].includes(w) && record.active === w;
     });
+};
+
+/**
+ * May a user run a command with sudo under the rules in the files of the snapshot? The command is written with its
+ * full path; expected false asks that the user may not run it.
+ *
+ * @param {Object} snap
+ * @param {Object} a assertion with user, command, [runas], [expected]
+ * @returns {boolean}
+ */
+const checkSudo = (snap, a) => {
+    const words = typeof a.command === 'string' ? a.command.trim().split(/ +/) : [''];
+    if (typeof a.user !== 'string' || a.user === '' || !words[0].startsWith('/')) {
+        return false;
+    }
+    const files = snap.files || {};
+    const entry = (path) => (Object.prototype.hasOwnProperty.call(files, path) ? files[path] : null);
+    const content = (path) => {
+        const f = entry(path);
+        return f && f.type === 'file' ? String(f.content ?? '') : '';
+    };
+    const records = (path) => content(path).split('\n').map((line) => line.split(':'));
+    const account = records('/etc/passwd').find((r) => r[0] === a.user);
+    let allowed = false;
+    if (account) {
+        const groups = records('/etc/group')
+            .filter((r) => r[2] === account[3] || String(r[3] ?? '').split(',').includes(a.user))
+            .map((r) => r[0]);
+        const policy = loadPolicy({
+            read: (path) => {
+                const f = entry(path);
+                return f && f.type === 'file' && !(parseInt(f.mode, 8) & 2) ? String(f.content ?? '') : null;
+            },
+            list: (dir) => Object.keys(files)
+                .filter((p) => p.startsWith(`${dir}/`) && !p.slice(dir.length + 1).includes('/'))
+                .map((p) => p.slice(dir.length + 1)),
+        });
+        allowed = decide(policy, {user: a.user, groups, host: String(snap.hostname ?? '')}, {
+            runas: typeof a.runas === 'string' && a.runas !== '' ? a.runas : 'root',
+            path: words[0],
+            args: words.slice(1),
+            builtin: /^\/(usr\/)?s?bin\/[^/]+$/.test(words[0]) && !entry(words[0]),
+        }).allowed;
+    }
+    return allowed === (a.expected !== false && a.expected !== 'false');
 };
 
 /**
@@ -445,6 +491,8 @@ export const check = (snap, a) => {
             return checkAcl(f, a.expected);
         case 'quota_limits':
             return checkQuota(snap, a);
+        case 'sudo_allowed':
+            return checkSudo(snap, a);
         case 'service_state':
             return checkService(snap, a);
         case 'disk_partition':

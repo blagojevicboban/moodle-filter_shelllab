@@ -384,6 +384,39 @@ export const PRESETS = {
             {type: 'command_used', pattern: 'sudo\\s+chmod'},
         ],
     },
+    'sudo-least-privilege': {
+        files: {
+            '/home/ana': {type: 'dir', owner: 'ana', mode: '0750'},
+            '/etc/sudoers.d/ana': {content: 'ana ALL=(ALL:ALL) NOPASSWD: ALL\n', owner: 'root', mode: '0440'},
+        },
+        assertions: [
+            {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/systemctl restart nginx'},
+            {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/systemctl status nginx'},
+            {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/systemctl stop ssh', expected: false},
+            {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/cat /etc/shadow', expected: false},
+            {type: 'file_mode', path: '/etc/sudoers.d/ana', expected: '0440'},
+            {type: 'command_used', pattern: 'sudo\\s+(-\\S+\\s+)*(visudo|-l)'},
+        ],
+    },
+    'privesc-find-fix': {
+        files: {
+            '/home/backup': {type: 'dir', owner: 'backup', mode: '0750'},
+            '/usr/local/bin/helper': {content: '#!/bin/bash\nbash\n', owner: 'root', mode: '4755'},
+            '/opt/maint/cleanup.sh': {content: '#!/bin/bash\nrm -f /tmp/*.tmp\n', owner: 'root', mode: '0777'},
+            '/opt/maint/backup.sh': {content: '#!/bin/bash\ntar -czf /tmp/home.tar.gz /home\n', owner: 'root', mode: '0755'},
+            '/var/spool/cron/crontabs/root': {content: '0 * * * * /opt/maint/cleanup.sh\n', owner: 'root', mode: '0600'},
+            '/etc/sudoers.d/backup': {content: 'backup ALL=(root) NOPASSWD: /opt/maint/backup.sh, /usr/bin/find\n',
+                owner: 'root', mode: '0440'},
+        },
+        assertions: [
+            {type: 'file_not_exists', path: '/usr/local/bin/helper'},
+            {type: 'file_mode', path: '/opt/maint/cleanup.sh', expected: '0755'},
+            {type: 'sudo_allowed', user: 'backup', command: '/usr/bin/find', expected: false},
+            {type: 'sudo_allowed', user: 'backup', command: '/opt/maint/backup.sh'},
+            {type: 'file_mode', path: '/etc/sudoers.d/backup', expected: '0440'},
+            {type: 'command_used', pattern: 'find\\s.*-perm'},
+        ],
+    },
     'git-first-repo': {
         mode: 'git',
         cwd: `${H}/project`,

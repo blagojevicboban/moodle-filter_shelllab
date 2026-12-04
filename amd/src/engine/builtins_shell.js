@@ -28,6 +28,7 @@ import {parse, ParseError} from './parser';
 import {evaluate, ArithError} from './arith';
 import {testArgs, TestError} from './cond';
 import {deparseFunction} from './deparse';
+import {authorize, resolveCommand, sudoList} from './builtins_sudo';
 
 /**
  * Quote a value the way declare -p and set print it.
@@ -201,20 +202,40 @@ export const shellBuiltins = (sh) => {
         return {text, eof: eof && text === '' ? true : eof, any: text !== '' || !eof};
     };
 
-    const sudo = (ctx) => {
+    // The options of sudo; null after a message about wrong ones.
+    const sudoOptions = (ctx) => {
         let args = ctx.args.slice();
-        let user = 'root';
+        const opts = {user: 'root', list: false, other: null};
         while (args.length && args[0].startsWith('-')) {
-            if (args[0] === '-u') {
-                user = args[1];
-                args = args.slice(2);
-            } else if (args[0] === '-i' || args[0] === '-s') {
+            const option = args.shift();
+            if (option === '--') {
+                break;
+            }
+            if (option === '-i' || option === '-s') {
                 ctx.err(`sudo: ${sh.t('msg_sudo_shell')}\n`);
-                return 1;
-            } else {
-                args = args.slice(1);
+                return null;
+            }
+            if (option === '-u') {
+                opts.user = args.shift();
+            } else if (option === '-U') {
+                opts.other = args.shift() ?? null;
+                opts.list = true;
+            } else if (/^-l+$/.test(option)) {
+                opts.list = true;
             }
         }
+        return Object.assign(opts, {args});
+    };
+
+    const sudo = (ctx) => {
+        const opts = sudoOptions(ctx);
+        if (!opts) {
+            return 1;
+        }
+        if (opts.list) {
+            return sudoList(ctx, opts.other, opts.args);
+        }
+        const {args, user} = opts;
         if (!args.length) {
             ctx.err('usage: sudo [-u user] command [arg ...]\n');
             return 1;
@@ -223,11 +244,21 @@ export const shellBuiltins = (sh) => {
             ctx.err(`sudo: unknown user ${user}\n`);
             return 1;
         }
+        const command = resolveCommand(sh, args);
+        if (command) {
+            if (!authorize(ctx, user, command)) {
+                return 1;
+            }
+            // A system path such as /usr/bin/id names a built-in command of the machine.
+            if (command.builtin) {
+                args[0] = command.name;
+            }
+        }
         const before = {uid: sh.vfs.uid, gid: sh.vfs.gid, groups: sh.vfs.groups, user: sh.sudoUser};
         sh.becomeUser(user);
         sh.sudoUser = user;
         try {
-            if (sh.builtinTable[args[0]] && !['echo', 'test', '[', 'printf', 'true', 'false', 'kill'].includes(args[0])) {
+            if (sh.builtinTable[args[0]] && !['echo', 'test', '[', 'printf', 'true', 'false', 'kill', 'sudo'].includes(args[0])) {
                 ctx.err(`sudo: ${args[0]}: command not found\n`);
                 return 1;
             }

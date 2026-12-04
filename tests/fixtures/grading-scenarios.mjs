@@ -215,6 +215,26 @@ const CRON = {
     ],
 };
 
+const SUDO = {
+    schema: 'shelllab-v1',
+    mode: 'linux',
+    files: {
+        '/home/ana': {type: 'dir', owner: 'ana'},
+        '/etc/sudoers.d/ana': {content: 'ana ALL=(ALL:ALL) NOPASSWD: ALL\n', owner: 'root', mode: '0440'},
+    },
+    assertions: [
+        {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/systemctl restart nginx', weight: 1},
+        {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/systemctl stop ssh', expected: false, weight: 1},
+        {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/cat /etc/shadow', expected: false, weight: 1},
+        {type: 'sudo_allowed', user: 'ana', command: '/bin/ls /srv/a,b', weight: 1},
+        {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/id', runas: 'student', weight: 1},
+        {type: 'sudo_allowed', user: 'student', command: '/usr/bin/id', weight: 1},
+        {type: 'sudo_allowed', user: 'nobody-here', command: '/usr/bin/id', weight: 1},
+    ],
+};
+
+const sudoRules = (text) => `echo '${text}' | sudo tee /etc/sudoers.d/ana`;
+
 export const FIXTURES = [
     {name: 'cron-running', scenario: CRON, commands: ['echo "* * * * * echo tick >> ticks" | crontab -', 'pwd', 'pwd']},
     {name: 'cron-stopped', scenario: CRON,
@@ -300,4 +320,16 @@ export const FIXTURES = [
     {name: 'acl-removed', scenario: ACL,
         commands: ['setfacl -m u:ana:rwx,u:bob:rx /srv/project', 'setfacl -d -m u:ana:rwx /srv/project',
             'setfacl -m u:ana:rw /srv/project/spec.txt', 'setfacl -b /srv/project', 'touch /srv/project/plan.txt']},
+    {name: 'sudo-untouched', scenario: SUDO, commands: ['sudo -l -U ana']},
+    {name: 'sudo-restart-only', scenario: SUDO,
+        commands: [sudoRules('ana ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx')]},
+    {name: 'sudo-aliases-and-negation', scenario: SUDO,
+        commands: [sudoRules('Cmnd_Alias WEB = /usr/bin/systemctl restart nginx, /bin/ls /srv/*\nUser_Alias OPS = ana\n' +
+            'OPS ALL = (root, student) ALL, !/usr/bin/cat /etc/shadow, !WEB\nOPS lab01 = WEB')]},
+    {name: 'sudo-group-runas-arguments', scenario: SUDO,
+        commands: [sudoRules('%ana ALL = (student) /usr/bin/, (root) /usr/bin/systemctl * nginx, /bin/ls /srv/a\\,b')]},
+    {name: 'sudo-continuation-and-error', scenario: SUDO,
+        commands: [sudoRules('ana ALL = /usr/bin/systemctl restart nginx, \\\n  /bin/ls\nana ALL = (root cat')]},
+    {name: 'sudo-world-writable-file', scenario: SUDO, commands: ['sudo chmod 666 /etc/sudoers.d/ana']},
+    {name: 'sudo-removed', scenario: SUDO, commands: ['sudo rm /etc/sudoers.d/ana']},
 ];
