@@ -109,12 +109,13 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
   `cron`), `journalctl -u`, `/var/log/syslog`.
 - **Paketi**: `apt update/install/remove/list --installed`, `dpkg -l` nad lokalnim katalogom (instalacija dodaje
   komandu i fajlove, npr. `apt install tree` aktivira `tree`).
-- **Rezervne kopije i oporavak**: `rsync -a`, `tar` sa `--listed-incremental`, `crontab -e` (simulirani sat pokreće
+- **Rezervne kopije i oporavak** (`rsync` i preset `backup-restore` su urađeni):
+  `tar` sa `--listed-incremental`, `crontab -e` (simulirani sat pokreće
   posao), vraćanje obrisanog fajla iz kopije.
 - **`bc`** za brojne sisteme, **`free`, `uptime`, `who`, `w`, `last`** (deo postoji), **`ip addr`, `ping`** (lokalni
   odgovori, bez mreže).
 - **Preseti „Računarski sistemi II“**: `number-systems` (`bc`, `printf`), `disk-partition`, `mount-fstab`,
-  `user-quota`, `acl-project`, `least-privilege`, `service-manage`, `backup-restore`, `package-install`.
+  `user-quota`, `acl-project`, `least-privilege`, `service-manage`, `package-install`.
 
 ### S5: Procesi, raspoređivanje i memorija (`0.6.0`, M) **[dizajn]**
 

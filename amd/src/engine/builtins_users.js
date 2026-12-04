@@ -52,6 +52,7 @@ export const SYNOPSIS = {
     setquota: 'setquota [-u|-g] NAME BSOFT BHARD ISOFT IHARD -a|FILESYSTEM', read: 'read [-r] [-p prompt] [name ...]',
     readlink: 'readlink [-f] FILE...', realpath: 'realpath FILE...', rev: 'rev [FILE]...', rm: 'rm [-r] [-f] [-v] [-i] FILE...',
     rmdir: 'rmdir [-p] [-v] DIRECTORY...', sed: "sed [-n] [-E] [-i[SUFFIX]] [-e] 'script' [FILE]...",
+    rsync: 'rsync [-arlptunviq] [--delete] [--exclude=PATTERN] SRC... DEST',
     seq: 'seq [-s SEP] [-w] [FIRST [INCREMENT]] LAST', set: 'set [-euxC] [-o option] [--] [arg ...]', sleep: 'sleep NUMBER',
     sort: 'sort [-rnufhV] [-k KEY] [-t SEP] [-o FILE] [FILE]...', source: 'source FILE [ARGS]',
     setfacl: 'setfacl [-bkndRLP] {-m|-M|-x|-X ACL ...} FILE...',
