@@ -8,7 +8,7 @@ server.
 Linux commands, the full Git workflow (`diff`, `show`, `log --graph`, `reset`, `restore`, `revert`, `tag`, `mv`, `rm`,
 `commit --amend`, `reflog`, bare remotes with `clone`/`remote`/`fetch`/`pull`/`push`, `cherry-pick`, `rebase`, `stash`,
 `.gitignore` with `check-ignore` and `clean`, `describe`), a terminal with colours, Tab completion and history search, a
-file tree, a live SVG Git commit graph, the nano editor and 43 ready exercises (32 Linux + 11 Git) with a Check button.
+file tree, a live SVG Git commit graph, the nano editor and 45 ready exercises (34 Linux + 11 Git) with a Check button.
 
 ## What it has
 
@@ -25,12 +25,13 @@ file tree, a live SVG Git commit graph, the nano editor and 43 ready exercises (
   (`systemctl`, `journalctl`, `nginx -t` over simulated `ssh`, `nginx` and `cron` units with a journal and
   `/var/log/syslog`; modelled on systemd 255, not compared with a real one), packages
   (`apt`, `apt-get`, `dpkg -l/-L/-s/-S` over a small local catalog; removing a package takes its commands away, nothing
-  is downloaded, sizes are estimates, no differential cases), disks
-  (`lsblk`, `blkid`, `fdisk` including its interactive commands, `mkfs.ext4`, `mkfs.vfat`, `mount`, `umount`, `df` and
+  is downloaded, sizes are estimates, no differential cases), `crontab` (the jobs run while the
+  `cron` service is active; every command line is one minute of the virtual clock and the output of jobs is dropped),
+  disks (`lsblk`, `blkid`, `fdisk` including its interactive commands, `mkfs.ext4`, `mkfs.vfat`, `mount`, `umount`, `df` and
   `/etc/fstab` over a simulated system disk and an empty second disk `/dev/sdb` with MBR primary partitions; messages
   follow util-linux 2.39 and e2fsprogs 1.47, sizes of free space are estimates, no differential cases), system
   (`sudo`, `useradd`, `usermod`, `groupadd`, `passwd`, `id`, `groups`, `ps`, `env`, `which`, `type`, `uname`, `date`),
-  `tar`, `man`, `help` and Git (`init` including `--bare`, `clone`, `remote`, `fetch`, `pull`, `push`, `add`, `rm`,
+  `tar` (with `--listed-incremental`), `man`, `help` and Git (`init` including `--bare`, `clone`, `remote`, `fetch`, `pull`, `push`, `add`, `rm`,
   `mv`, `commit` including `--amend`, `status`, `diff`, `show`, `log` with `--graph`/`--stat`/`-p`/`--format`, `branch
   -a/-r/-vv`, `switch`, `checkout`, `merge`, `reset`, `restore`, `revert`, `cherry-pick`, `rebase`, `stash`, `tag`
   including `-n`, `describe`, `reflog`, `rev-parse`, `cat-file`, `config`, `ls-files`, `check-ignore`, `clean`; `status
@@ -50,13 +51,13 @@ file tree, a live SVG Git commit graph, the nano editor and 43 ready exercises (
 
 ## Ready exercises
 
-A scenario with `"preset": "<id>"` loads one of 43 exercises (32 Linux and 11 Git) with its files, task text and checks;
+A scenario with `"preset": "<id>"` loads one of 45 exercises (34 Linux and 11 Git) with its files, task text and checks;
 the Check button shows which checks pass. Linux ids: `first-steps`, `navigate`, `organize`, `backup-copy`, `cleanup`,
 `make-executable`, `shared-folder`, `symlink`, `write-file`, `append-log`, `grep-errors`, `count-lines`, `sort-unique`,
 `top-visitor`, `cut-column`, `sed-config`, `awk-total`, `find-logs`, `script-greet`, `script-backup`, `users-groups`,
 `archive`, `acl-project`, `number-systems`, `user-quota`, `hash-verify`, `base64-codec`, `backup-restore`,
 `service-manage`, `disk-partition`, `mount-fstab`,
-`package-install`. Git ids: `git-first-repo`, `git-branch`, `git-merge-ff`,
+`package-install`, `cron-backup`, `tar-incremental`. Git ids: `git-first-repo`, `git-branch`, `git-merge-ff`,
 `git-merge-conflict`, `git-rebase`, `git-undo`, `git-stash`, `git-team`, `git-ignore`, `git-untrack`, `git-semver`.
 Own files and checks of the scenario are added to those of the preset.
 

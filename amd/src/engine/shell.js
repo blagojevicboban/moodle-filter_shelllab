@@ -44,6 +44,7 @@ import {rsync} from './rsync';
 import {Services, serviceCommands} from './services';
 import {Disks, diskCommands} from './disks';
 import {Packages, aptCommands} from './apt';
+import {crontabError, cronCommands, runDueJobs} from './cron';
 import {userCommands, syncAccounts} from './builtins_users';
 import {sysCommands} from './builtins_sys';
 import {shellBuiltins} from './builtins_shell';
@@ -251,7 +252,7 @@ export class Shell {
         this.builtinTable = Object.assign(shellBuiltins(this), {printf: printfBuiltin(this)});
         this.commands = Object.assign({}, fsCommands, fs2Commands, textCommands, text2Commands, sysCommands, userCommands,
             aclCommands, quotaCommands, hashCommands, dumpCommands,
-            serviceCommands, diskCommands, aptCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
+            serviceCommands, diskCommands, aptCommands, cronCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
         this.setupSystem();
         this.packages = new Packages(this);
         const home = this.users[this.user].home;
@@ -441,7 +442,7 @@ export class Shell {
         this.history.push(line);
         this.lines++;
         this.clock += CLOCK_STEP;
-        this.steps = 0;
+        this.minute();
         const term = {'1': {kind: 'term', fd: 1}, '2': {kind: 'term', fd: 2}};
         this.termWrite = write;
         let exited = false;
@@ -494,6 +495,27 @@ export class Shell {
     }
 
     /**
+     * A new minute of the virtual clock: the jobs of cron run before the line of the student.
+     */
+    minute() {
+        runDueJobs(this);
+        this.steps = 0;
+        this.outputSize = 0;
+        this.pendingEdit = null;
+        this.clearScreen = false;
+    }
+
+    /**
+     * Is the exception one that only ends the commands that are running (exit, a limit, break, return)?
+     *
+     * @param {Error} e
+     * @returns {boolean}
+     */
+    isControlFlow(e) {
+        return e instanceof StopError || e instanceof LoopSignal || e instanceof ReturnSignal;
+    }
+
+    /**
      * Give a line to the interactive program. Every line, an empty one too, goes into the history, so that a saved
      * attempt replays the same answers; Ctrl+C ends the program.
      *
@@ -506,6 +528,7 @@ export class Shell {
         this.history.push(line);
         this.lines++;
         this.clock += CLOCK_STEP;
+        this.minute();
         if (line === INTERRUPT) {
             this.session = null;
             this.status = 130;
@@ -2028,6 +2051,10 @@ export class Shell {
      * @returns {string|null} error message or null
      */
     saveEdit(path, content, uid = null) {
+        const wrong = crontabError(path, content);
+        if (wrong) {
+            return wrong;
+        }
         const asRoot = uid === 0 && this.vfs.uid !== 0;
         const saved = [this.vfs.uid, this.vfs.gid];
         if (asRoot) {

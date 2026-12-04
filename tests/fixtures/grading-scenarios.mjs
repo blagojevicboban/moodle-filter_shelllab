@@ -206,7 +206,19 @@ const PACKAGES = {
     ],
 };
 
+const CRON = {
+    schema: 'shelllab-v1',
+    assertions: [
+        {type: 'file_content_regex', path: '/var/spool/cron/crontabs/student', pattern: 'ticks'},
+        {type: 'file_content_regex', path: '/home/student/ticks', pattern: '^tick\\ntick'},
+        {type: 'service_state', service: 'cron', expected: 'active'},
+    ],
+};
+
 export const FIXTURES = [
+    {name: 'cron-running', scenario: CRON, commands: ['echo "* * * * * echo tick >> ticks" | crontab -', 'pwd', 'pwd']},
+    {name: 'cron-stopped', scenario: CRON,
+        commands: ['sudo systemctl stop cron', 'echo "* * * * * echo tick >> ticks" | crontab -', 'pwd', 'pwd']},
     {name: 'packages-correct', scenario: PACKAGES,
         commands: ['sudo apt update', 'sudo apt install -y tree cowsay', 'sudo apt remove rsync', 'y']},
     {name: 'packages-no-update', scenario: PACKAGES, commands: ['sudo apt install -y tree', 'sudo apt remove rsync', 'n']},

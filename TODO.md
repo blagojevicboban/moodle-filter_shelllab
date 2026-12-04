@@ -104,9 +104,8 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
   Paralela sa NTFS dozvolama.
 - **Deljeni direktorijum**: grupa + `chmod g+s` + sticky bit (postoji `shared-folder`; dopuniti ACL varijantom).
 - **Paketi** (urađeni, preset `package-install`): ostaju fajlovi paketa u VFS-u i paket `nginx` povezan sa servisima.
-- **Rezervne kopije i oporavak** (`rsync` i preset `backup-restore` su urađeni):
-  `tar` sa `--listed-incremental`, `crontab -e` (simulirani sat pokreće
-  posao), vraćanje obrisanog fajla iz kopije.
+- **Rezervne kopije i oporavak** (`rsync`, `tar --listed-incremental` i `crontab` su urađeni, preseti `backup-restore`,
+  `tar-incremental`, `cron-backup`): ostaje `/etc/crontab` i `/etc/cron.d`.
 - **`bc`** za brojne sisteme, **`free`, `uptime`, `who`, `w`, `last`** (deo postoji), **`ip addr`, `ping`** (lokalni
   odgovori, bez mreže).
 - **Preseti „Računarski sistemi II“**: `number-systems` (`bc`, `printf`),
