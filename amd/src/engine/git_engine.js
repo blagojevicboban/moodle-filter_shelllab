@@ -32,6 +32,7 @@ import {countChanges, merge3} from './textdiff';
 import {moreCommands} from './git_more';
 import {remoteCommands, aheadBehind, upstreamStatus} from './git_remote';
 import {rewriteCommands} from './git_rewrite';
+import {Ignore, scanWork, quotePath, ignoreCommands, DEFAULT_EXCLUDE} from './git_ignore';
 
 export const DEFAULT_AUTHOR = {name: 'Student', email: 'student@shelllab.local'};
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -586,7 +587,7 @@ const STATUS_LETTER = ['', 'D', 'A', 'M'];
  *
  * @param {Object} shell
  * @param {Repo} repo
- * @returns {{staged: Array, unstaged: Array, untracked: string[], unmerged: Array}}
+ * @returns {{staged: Array, unstaged: Array, untracked: string[], ignored: string[], unmerged: Array}}
  */
 const compare = (shell, repo) => {
     const headFiles = repo.filesOf(repo.headCommit());
@@ -628,23 +629,9 @@ const compare = (shell, repo) => {
             staged.splice(staged.indexOf(d), 1);
         }
     }
-    // Untracked files; a directory with only untracked files is shown once as "dir/".
-    const untrackedFiles = [...work.keys()].filter((p) => !repo.index.has(p)).sort(compareBytes);
-    const tracked = [...repo.index.keys()];
-    const untracked = new Set();
-    for (const p of untrackedFiles) {
-        const parts = p.split('/');
-        let shown = p;
-        for (let n = 1; n < parts.length; n++) {
-            const dir = `${parts.slice(0, n).join('/')}/`;
-            if (!tracked.some((t) => t.startsWith(dir))) {
-                shown = dir;
-                break;
-            }
-        }
-        untracked.add(shown);
-    }
-    return {staged, unstaged, untracked: [...untracked].sort(compareBytes), unmerged};
+    // Untracked and ignored paths; a directory without tracked files is shown once as "dir/".
+    const scan = scanWork(shell, repo, new Ignore(shell, repo));
+    return {staged, unstaged, untracked: scan.untracked, ignored: scan.ignored, unmerged};
 };
 
 /**
@@ -843,9 +830,10 @@ const diffstat = (list, withModes = true) => {
  * @param {Object} shell
  * @param {Repo} repo
  * @param {boolean} forCommit text for the commit message template
+ * @param {boolean} [showIgnored=false] git status --ignored
  * @returns {{text: string, clean: boolean}}
  */
-const longStatus = (shell, repo, forCommit = false) => {
+const longStatus = (shell, repo, forCommit = false, showIgnored = false) => {
     const st = compare(shell, repo);
     const rel = (p) => relPath(repo, shell.cwd, p);
     let out = repo.head.detached ? `HEAD detached at ${repo.short(repo.head.detached)}\n` : `On branch ${repo.branch()}\n`;
@@ -891,6 +879,13 @@ const longStatus = (shell, repo, forCommit = false) => {
     if (st.untracked.length) {
         out += 'Untracked files:\n  (use "git add <file>..." to include in what will be committed)\n';
         for (const p of st.untracked) {
+            out += `\t${rel(p)}\n`;
+        }
+        out += '\n';
+    }
+    if (showIgnored && st.ignored.length) {
+        out += 'Ignored files:\n  (use "git add -f <file>..." to include in what will be committed)\n';
+        for (const p of st.ignored) {
             out += `\t${rel(p)}\n`;
         }
         out += '\n';
@@ -1220,8 +1215,11 @@ const SUB = {
         const marker = bare ? root : `${root === '/' ? '' : root}/.git`;
         const exists = sh.repos.has(root) && sh.vfs.exists(marker, '/', false);
         if (!exists) {
-            if (!bare && !sh.vfs.exists(`${root}/.git`, '/', false)) {
-                sh.vfs.mkdir(`${root}/.git`, '/');
+            const gitDir = `${root === '/' ? '' : root}/.git`;
+            if (!bare && !sh.vfs.exists(gitDir, '/', false)) {
+                sh.vfs.mkdir(gitDir, '/');
+                sh.vfs.mkdir(`${gitDir}/info`, '/');
+                sh.vfs.writeFile(`${gitDir}/info/exclude`, '/', DEFAULT_EXCLUDE);
             }
             const repo = new Repo(root);
             repo.bare = bare;
@@ -1240,6 +1238,7 @@ const SUB = {
     add(ctx, args, repo) {
         const sh = ctx.shell;
         const all = args.includes('-A') || args.includes('--all');
+        const force = args.includes('-f') || args.includes('--force');
         const specs = args.filter((a) => !a.startsWith('-'));
         if (!specs.length && !all) {
             ctx.err('Nothing specified, nothing added.\nhint: Maybe you wanted to say \'git add .\'?\n' +
@@ -1247,7 +1246,9 @@ const SUB = {
             return 0;
         }
         const work = workFiles(sh, repo);
+        const ign = new Ignore(sh, repo);
         const roots = all && !specs.length ? [''] : [];
+        const refused = [];
         for (const s of specs) {
             const p = toRepoPath(sh, repo, s);
             if (p === null) {
@@ -1257,11 +1258,16 @@ const SUB = {
             if (!matches) {
                 throw fatal(`pathspec '${s}' did not match any files`);
             }
+            const isDir = sh.vfs.lookup(`${repo.root === '/' ? '' : repo.root}/${p}`, '/', false).node?.type === 'dir';
+            if (!force && p !== '' && ![...repo.index.keys()].some((k) => under(k, p)) && ign.ignored(p, isDir)) {
+                refused.push(s);
+                continue;
+            }
             roots.push(p);
         }
         for (const p of roots) {
             for (const [path, node] of work) {
-                if (under(path, p)) {
+                if (under(path, p) && (force || repo.index.has(path) || !ign.ignored(path, false))) {
                     const hash = repo.put({type: 'blob', content: blobContent(node)});
                     repo.index.set(path, {hash, mode: modeOf(node)});
                 }
@@ -1271,6 +1277,14 @@ const SUB = {
                     repo.index.delete(path);
                 }
             }
+        }
+        if (refused.length) {
+            const advice = Object.keys(repo.config).find((k) => k.toLowerCase() === 'advice.addignoredfile');
+            ctx.err('The following paths are ignored by one of your .gitignore files:\n' +
+                refused.map((s) => `${s}\n`).join('') + 'hint: Use -f if you really want to add them.\n' +
+                (advice && repo.config[advice] === 'false' ? ''
+                    : 'hint: Turn this message off by running\nhint: "git config advice.addIgnoredFile false"\n'));
+            return 1;
         }
         return 0;
     },
@@ -1398,12 +1412,13 @@ const SUB = {
         const sh = ctx.shell;
         const porcelain = args.includes('--porcelain');
         const short = porcelain || args.includes('-s') || args.includes('--short');
+        const showIgnored = args.includes('--ignored') || args.includes('--ignored=traditional');
         if (!short) {
-            ctx.out(longStatus(sh, repo).text);
+            ctx.out(longStatus(sh, repo, false, showIgnored).text);
             return 0;
         }
         const st = compare(sh, repo);
-        const rel = (p) => (porcelain ? p : relPath(repo, sh.cwd, p));
+        const rel = (p) => quotePath(porcelain ? p : relPath(repo, sh.cwd, p));
         const rows = new Map();
         for (const c of st.staged) {
             rows.set(c.path, [c.status, ' ']);
@@ -1423,6 +1438,11 @@ const SUB = {
         }
         for (const p of st.untracked) {
             out += `?? ${rel(p)}\n`;
+        }
+        if (showIgnored) {
+            for (const p of st.ignored) {
+                out += `!! ${rel(p)}\n`;
+            }
         }
         ctx.out(out);
         return 0;
@@ -1724,6 +1744,8 @@ Object.assign(SUB, moreCommands({
 Object.assign(SUB, remoteCommands({
     Repo, GitError, fatal, checkoutFile, setHead, SUB,
 }));
+
+Object.assign(SUB, ignoreCommands({fatal, toRepoPath, relPath, under, compare}));
 
 Object.assign(SUB, rewriteCommands({
     GitError, fatal, compare, workFiles, blobContent, hashOfNode, modeOf, checkoutFile, removeFile, person,

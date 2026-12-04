@@ -752,6 +752,7 @@ export const moreCommands = (H) => {
             let annotate = false;
             let force = false;
             let message = null;
+            let lines = 0;
             const names = [];
             for (let i = 0; i < args.length; i++) {
                 const a = args[i];
@@ -767,6 +768,9 @@ export const moreCommands = (H) => {
                     message = (message === null ? '' : `${message}\n\n`) + (args[++i] ?? '');
                 } else if (a.startsWith('-m') && a.length > 2) {
                     message = a.slice(2);
+                } else if (/^-n\d*$/.test(a)) {
+                    lines = Number(a.slice(2) || 1);
+                    list = true;
                 } else {
                     names.push(a);
                 }
@@ -788,7 +792,18 @@ export const moreCommands = (H) => {
             }
             if (list || !names.length) {
                 const re = names.length ? names.map((n) => globRegex([...n].map((c) => ({c, g: true})), false)) : null;
-                ctx.out(tags.filter((t) => !re || re.some((r) => r.test(t))).map((t) => `${t}\n`).join(''));
+                const shown = tags.filter((t) => !re || re.some((r) => r.test(t)));
+                if (!lines) {
+                    ctx.out(shown.map((t) => `${t}\n`).join(''));
+                    return 0;
+                }
+                // With -n<lines>: the first lines of the tag message, or of the commit message of a lightweight tag.
+                ctx.out(shown.map((t) => {
+                    const obj = repo.objects.get(repo.refs.get(`refs/tags/${t}`));
+                    const text = (obj.type === 'tag' || obj.type === 'commit' ? obj.message : '').split('\n')
+                        .filter((l, i, all) => i < all.length - 1 || l !== '').slice(0, lines);
+                    return `${t.padEnd(15)} ${text.join('\n    ')}`.replace(/\s+$/, '') + '\n';
+                }).join(''));
                 return 0;
             }
             const name = names[0];

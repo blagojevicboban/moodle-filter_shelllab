@@ -26,8 +26,9 @@
 import {compareBytes} from '../engine/vfs';
 import {RESERVED} from '../engine/parser';
 
-const GIT_COMMANDS = ['add', 'branch', 'checkout', 'cherry-pick', 'commit', 'config', 'diff', 'init', 'log', 'merge', 'mv',
-    'rebase', 'reset', 'restore', 'revert', 'rm', 'show', 'stash', 'status', 'switch', 'tag'];
+const GIT_COMMANDS = ['add', 'branch', 'check-ignore', 'checkout', 'cherry-pick', 'clean', 'commit', 'config', 'describe',
+    'diff', 'init', 'log', 'ls-files', 'merge', 'mv', 'rebase', 'reset', 'restore', 'revert', 'rm', 'show', 'stash',
+    'status', 'switch', 'tag'];
 
 /**
  * Escape characters that the shell would split or expand.

@@ -1153,16 +1153,16 @@
     "type": "dir",
     "mode": 493
    },
-   "f": {
-    "type": "file",
-    "mode": 420,
-    "content": ""
-   },
    "d/e": {
     "type": "dir",
     "mode": 493
    },
    "d/e/x": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "f": {
     "type": "file",
     "mode": 420,
     "content": ""
@@ -3585,6 +3585,979 @@
     "type": "file",
     "mode": 420,
     "content": "untr\n"
+   }
+  }
+ },
+ "git-ignore-status": {
+  "out": "On branch main\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\t.env\n\tbuild/\n\tdebug.log\n\tdocs/\n\tkeep.log\n\tlogs/\n\troot.txt\n\tsrc/\n\nnothing added to commit but untracked files present (use \"git add\" to track)\nOn branch main\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\t.gitignore\n\tdocs/\n\tkeep.log\n\tsrc/\n\nnothing added to commit but untracked files present (use \"git add\" to track)\n?? .gitignore\n?? docs/\n?? keep.log\n?? src/\n?? .gitignore\n?? docs/\n?? keep.log\n?? src/\n!! .env\n!! build/\n!! debug.log\n!! docs/guide.md\n!! logs/\n!! root.txt\n!! src/tmp/\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   ".env": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   ".gitignore": {
+    "type": "file",
+    "mode": 420,
+    "content": "# build output\n*.log\n!keep.log\nbuild/\n/root.txt\n.env\ndocs/*.md\n**/tmp\n"
+   },
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "build": {
+    "type": "dir",
+    "mode": 493
+   },
+   "build/app": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "build/out": {
+    "type": "dir",
+    "mode": 493
+   },
+   "build/out/x.o": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "debug.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "docs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "docs/api": {
+    "type": "dir",
+    "mode": 493
+   },
+   "docs/api/ref.md": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "docs/guide.md": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "keep.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "logs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "logs/a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "root.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/main.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/root.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/tmp": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/tmp/t.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/util.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-ignore-add": {
+  "out": "A  .gitignore\nA  docs/api/ref.md\nA  keep.log\nA  src/main.c\nA  src/root.txt\nA  src/util.c\n[1]\n[1]\nA  .gitignore\nA  debug.log\nA  docs/api/ref.md\nA  keep.log\nA  src/main.c\nA  src/root.txt\nA  src/util.c\n",
+  "err": "The following paths are ignored by one of your .gitignore files:\ndebug.log\nhint: Use -f if you really want to add them.\nhint: Turn this message off by running\nhint: \"git config advice.addIgnoredFile false\"\nThe following paths are ignored by one of your .gitignore files:\nbuild\nhint: Use -f if you really want to add them.\nhint: Turn this message off by running\nhint: \"git config advice.addIgnoredFile false\"\n",
+  "code": 0,
+  "tree": {
+   ".env": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   ".gitignore": {
+    "type": "file",
+    "mode": 420,
+    "content": "# build output\n*.log\n!keep.log\nbuild/\n/root.txt\n.env\ndocs/*.md\n**/tmp\n"
+   },
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "build": {
+    "type": "dir",
+    "mode": 493
+   },
+   "build/app": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "build/out": {
+    "type": "dir",
+    "mode": 493
+   },
+   "build/out/x.o": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "debug.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "docs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "docs/api": {
+    "type": "dir",
+    "mode": 493
+   },
+   "docs/api/ref.md": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "docs/guide.md": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "keep.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "logs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "logs/a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "root.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/main.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/root.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/tmp": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/tmp/t.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/util.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-ignore-add-all": {
+  "out": ".gitignore\na.txt\ndocs/api/ref.md\nkeep.log\nsrc/main.c\nsrc/root.txt\nsrc/util.c\n!! .env\n!! build/\n!! debug.log\n!! docs/guide.md\n!! logs/\n!! root.txt\n!! src/tmp/\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   ".env": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   ".gitignore": {
+    "type": "file",
+    "mode": 420,
+    "content": "# build output\n*.log\n!keep.log\nbuild/\n/root.txt\n.env\ndocs/*.md\n**/tmp\n"
+   },
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "build": {
+    "type": "dir",
+    "mode": 493
+   },
+   "build/app": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "build/out": {
+    "type": "dir",
+    "mode": 493
+   },
+   "build/out/x.o": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "debug.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "docs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "docs/api": {
+    "type": "dir",
+    "mode": 493
+   },
+   "docs/api/ref.md": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "docs/guide.md": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "keep.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "logs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "logs/a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "root.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/main.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/root.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/tmp": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/tmp/t.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/util.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-ignore-patterns": {
+  "out": "?? .gitignore\n?? a/\n?? x/\n!! #hash\n!! a/b/c/\n!! a/b/f.txt\n!! a/f.txt\n!! f.bak\n!! \"sp ace\"\n!! top.tmp\n.gitignore:1:a/**/f.txt\ta/f.txt\n.gitignore:1:a/**/f.txt\ta/b/c/f.txt\n.gitignore:2:*.tmp\ttop.tmp\n.gitignore:3:!a/b/*.tmp\ta/b/g.tmp\n.gitignore:4:sp\\ ace\tsp ace\n.gitignore:5:\\#hash\t#hash\n.gitignore:6:*.ba[kc]\tf.bak\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "#hash": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   ".gitignore": {
+    "type": "file",
+    "mode": 420,
+    "content": "a/**/f.txt\n*.tmp\n!a/b/*.tmp\nsp\\ ace\n\\#hash\n*.ba[kc]\n"
+   },
+   "a": {
+    "type": "dir",
+    "mode": 493
+   },
+   "a/b": {
+    "type": "dir",
+    "mode": 493
+   },
+   "a/b/c": {
+    "type": "dir",
+    "mode": 493
+   },
+   "a/b/c/f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "a/b/f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "a/b/g.tmp": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "a/f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "f.bak": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "sp ace": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "top.tmp": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "x": {
+    "type": "dir",
+    "mode": 493
+   },
+   "x/a": {
+    "type": "dir",
+    "mode": 493
+   },
+   "x/a/b": {
+    "type": "dir",
+    "mode": 493
+   },
+   "x/a/b/f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "x/a/f.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-ignore-dir-negation": {
+  "out": "?? .gitignore\n!! logs/\n?? .gitignore\n?? logs/\n!! logs/a.log\nOn branch main\n\nNo commits yet\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\t.gitignore\n\tlogs/\n\nIgnored files:\n  (use \"git add -f <file>...\" to include in what will be committed)\n\tlogs/a.log\n\nnothing added to commit but untracked files present (use \"git add\" to track)\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   ".gitignore": {
+    "type": "file",
+    "mode": 420,
+    "content": "logs/*\n!logs/keep/\n"
+   },
+   "logs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "logs/a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "logs/keep": {
+    "type": "dir",
+    "mode": 493
+   },
+   "logs/keep/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-ignore-nested": {
+  "out": "?? web/\n?? x.min.css\n!! web/a.min.css\n!! web/static/\n?? ./\n?? ../x.min.css\n?? web/\n!! web/a.min.css\n!! web/static/\n!! x.min.css\n.git/info/exclude:1:x.min.css\tx.min.css\nweb/.gitignore:1:*.min.css\tweb/a.min.css\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "web": {
+    "type": "dir",
+    "mode": 493
+   },
+   "web/.gitignore": {
+    "type": "file",
+    "mode": 420,
+    "content": "*.min.css\n"
+   },
+   "web/a.css": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "web/a.min.css": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "web/static": {
+    "type": "dir",
+    "mode": 493
+   },
+   "web/static/b.min.css": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "x.min.css": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-ignore-excludesfile": {
+  "out": "?? .DS_Store\n?? .gitignore_global\n?? notes.swp\n?? .gitignore_global\n!! .DS_Store\n!! notes.swp\n/home/student/.gitignore_global:1:.DS_Store\t.DS_Store\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   ".DS_Store": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   ".gitignore_global": {
+    "type": "file",
+    "mode": 420,
+    "content": ".DS_Store\n*.swp\n"
+   },
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "notes.swp": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-ignore-ls-files": {
+  "out": ".gitignore\na.txt\ndocs/api/ref.md\nkeep.log\nsrc/main.c\nsrc/root.txt\nsrc/util.c\n.env\nbuild/app\nbuild/out/x.o\ndebug.log\ndocs/guide.md\nlogs/a.log\nroot.txt\nsrc/tmp/t.c\n.env\nbuild/app\nbuild/out/x.o\ndebug.log\ndocs/guide.md\nlogs/a.log\nroot.txt\nsrc/tmp/t.c\nmain.c\nroot.txt\nutil.c\ntmp/t.c\ndocs/api/ref.md\nsrc/main.c\nsrc/root.txt\nsrc/util.c\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   ".env": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   ".gitignore": {
+    "type": "file",
+    "mode": 420,
+    "content": "# build output\n*.log\n!keep.log\nbuild/\n/root.txt\n.env\ndocs/*.md\n**/tmp\n"
+   },
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "build": {
+    "type": "dir",
+    "mode": 493
+   },
+   "build/app": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "build/out": {
+    "type": "dir",
+    "mode": 493
+   },
+   "build/out/x.o": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "debug.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "docs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "docs/api": {
+    "type": "dir",
+    "mode": 493
+   },
+   "docs/api/ref.md": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "docs/guide.md": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "keep.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "logs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "logs/a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "root.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/main.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/root.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/tmp": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/tmp/t.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/util.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-check-ignore": {
+  "out": "debug.log\nbuild/app\n[0]\n[1]\n.gitignore:2:*.log\tdebug.log\n.gitignore:3:!keep.log\tkeep.log\n.gitignore:4:build/\tbuild/out/x.o\n.gitignore:7:docs/*.md\tdocs/guide.md\n.gitignore:8:**/tmp\tsrc/tmp/t.c\n::\ta.txt\n.gitignore:3:!keep.log\tkeep.log\n.gitignore:2:*.log\tdebug.log\n[0]\n[128]\n.gitignore:8:**/tmp\ttmp/t.c\n",
+  "err": "fatal: no path specified\n",
+  "code": 0,
+  "tree": {
+   ".env": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   ".gitignore": {
+    "type": "file",
+    "mode": 420,
+    "content": "# build output\n*.log\n!keep.log\nbuild/\n/root.txt\n.env\ndocs/*.md\n**/tmp\n"
+   },
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "build": {
+    "type": "dir",
+    "mode": 493
+   },
+   "build/app": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "build/out": {
+    "type": "dir",
+    "mode": 493
+   },
+   "build/out/x.o": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "debug.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "docs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "docs/api": {
+    "type": "dir",
+    "mode": 493
+   },
+   "docs/api/ref.md": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "docs/guide.md": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "keep.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "logs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "logs/a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "root.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/main.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/root.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/tmp": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/tmp/t.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/util.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-check-ignore-tracked": {
+  "out": "[1]\n.gitignore:1:*.log\tb.log\n?? .gitignore\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   ".gitignore": {
+    "type": "file",
+    "mode": 420,
+    "content": "*.log\n"
+   },
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-untrack": {
+  "out": "?? .gitignore\nrm '.env'\nOn branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tdeleted:    .env\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\t.gitignore\n\n.gitignore\na.txt\nSECRET=1\n!! .env\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   ".env": {
+    "type": "file",
+    "mode": 420,
+    "content": "SECRET=1\n"
+   },
+   ".gitignore": {
+    "type": "file",
+    "mode": 420,
+    "content": ".env\n"
+   },
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-untrack-all": {
+  "out": "D  .env\nA  .gitignore\nD  build/app\nD  build/out/x.o\nD  debug.log\nD  docs/guide.md\nD  logs/a.log\nD  root.txt\nD  src/tmp/t.c\n.gitignore\na.txt\ndocs/api/ref.md\nkeep.log\nsrc/main.c\nsrc/root.txt\nsrc/util.c\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   ".env": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   ".gitignore": {
+    "type": "file",
+    "mode": 420,
+    "content": "# build output\n*.log\n!keep.log\nbuild/\n/root.txt\n.env\ndocs/*.md\n**/tmp\n"
+   },
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "build": {
+    "type": "dir",
+    "mode": 493
+   },
+   "build/app": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "build/out": {
+    "type": "dir",
+    "mode": 493
+   },
+   "build/out/x.o": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "debug.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "docs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "docs/api": {
+    "type": "dir",
+    "mode": 493
+   },
+   "docs/api/ref.md": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "docs/guide.md": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "keep.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "logs": {
+    "type": "dir",
+    "mode": 493
+   },
+   "logs/a.log": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "root.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/main.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/root.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/tmp": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/tmp/t.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "src/util.c": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-rm-cached-errors": {
+  "out": "[128]\n[128]\nrm 'd/x'\nD  d/x\n?? d/\n",
+  "err": "fatal: pathspec 'nope' did not match any files\nfatal: not removing 'd' recursively without -r\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/x": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "git-clean": {
+  "out": "[128]\nWould remove .gitignore\nWould remove keep.log\nWould remove .gitignore\nWould remove docs/api/\nWould remove keep.log\nWould remove src/main.c\nWould remove src/root.txt\nWould remove src/util.c\nWould remove .env\nWould remove debug.log\nWould remove docs/guide.md\nWould remove root.txt\nWould remove .env\nWould remove build/\nWould remove debug.log\nWould remove docs/guide.md\nWould remove logs/\nWould remove root.txt\nWould remove src/tmp/\nWould remove .env\nWould remove .gitignore\nWould remove debug.log\nWould remove keep.log\nWould remove root.txt\nRemoving .gitignore\nRemoving keep.log\n?? .env\n?? build/\n?? debug.log\n?? docs/\n?? logs/\n?? root.txt\n?? src/\nRemoving .env\nRemoving build/\nRemoving debug.log\nRemoving docs/\nRemoving logs/\nRemoving root.txt\nRemoving src/\n",
+  "err": "fatal: clean.requireForce defaults to true and neither -i, -n, nor -f given; refusing to clean\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-clean-paths": {
+  "out": "Would remove d/\nRemoving d/\na.txt\ne\nRemoving e/\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   }
+  }
+ },
+ "git-semver": {
+  "out": "v1.0.0\nv1.0.0-alpha\nv1.0.0-beta\nv1.0.0-rc.1\nv1.0.0-alpha\nv1.0.0-beta\nv1.0.0-rc.1\n85ae732 (HEAD -> main, tag: v1.0.0) final\n8d5136c (tag: v1.0.0-rc.1, tag: v1.0.0-beta) fix\n269fcb1 (tag: v1.0.0-alpha) first\ntag v1.0.0\nTagger: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:10:00 2026 +0000\n\nRelease 1.0.0\n\ncommit 85ae73259b0dcc78b3706e40c93a5912699c2182\nAuthor: Student <student@shelllab.local>\nDate:   Thu Jan 1 00:09:00 2026 +0000\n\n    final\n\n a.txt | 1 +\n 1 file changed, 1 insertion(+)\nv1.0.0          Release 1.0.0\nv1.0.0-alpha    first alpha\nv1.0.0-beta     beta\nv1.0.0-rc.1     fix\nv1.0.0          Release 1.0.0\nv1.0.0-alpha    first alpha\nv1.0.0-beta     beta\nv1.0.0-rc.1     fix\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\nb\nc\n"
+   }
+  }
+ },
+ "git-describe": {
+  "out": "[128]\n[128]\nlight\nv0.1.0\nv0.1.0-2-g5f53411\nv0.1.0-2-g5f53411\nv0.1.0\nv0.1.0-0-g269fcb1\nv0.1.0-2-g5f53411\nv0.2.0\nv0.1.0-1-gb543188\n[128]\nv0.1.0-2-g5f53411\nv0.2.0-dirty\n",
+  "err": "fatal: No names found, cannot describe anything.\nfatal: No annotated tags can describe '269fcb1c79b9d426c0552474e17138c12bc9948e'.\nHowever, there were unannotated tags: try --tags.\nfatal: no tag exactly matches 'b54318873b403abd471523b1249ace0f9da0599c'\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\nb\nc\nd\n"
+   }
+  }
+ },
+ "git-describe-always": {
+  "out": "269fcb1\n[128]\n",
+  "err": "fatal: No names found, cannot describe anything.\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
    }
   }
  }

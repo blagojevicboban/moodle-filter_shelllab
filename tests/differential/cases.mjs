@@ -29,6 +29,7 @@ import {FS_CASES} from './cases_fs.mjs';
 import {TEXT_CASES} from './cases_text.mjs';
 import {SYS_CASES} from './cases_sys.mjs';
 import {GIT_CASES} from './cases_git.mjs';
+import {IGNORE_CASES} from './cases_ignore.mjs';
 
 const LOG = 'echo -e "200 /index.html\\n404 /missing\\n500 /api/err\\n404 /old" > access.log';
 const REPO = ['git init -q', 'echo a > a.txt', 'git add a.txt', 'git commit -q -m first'];
@@ -221,4 +222,4 @@ const BASE_CASES = [
         'git log -1']},
 ];
 
-export const CASES = [...BASE_CASES, ...LANG_CASES, ...FS_CASES, ...TEXT_CASES, ...SYS_CASES, ...GIT_CASES];
+export const CASES = [...BASE_CASES, ...LANG_CASES, ...FS_CASES, ...TEXT_CASES, ...SYS_CASES, ...GIT_CASES, ...IGNORE_CASES];
