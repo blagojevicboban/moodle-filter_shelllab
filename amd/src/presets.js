@@ -313,6 +313,25 @@ export const PRESETS = {
             {type: 'service_state', service: 'ssh', expected: 'active enabled'},
         ],
     },
+    'disk-partition': {
+        files: {},
+        assertions: [
+            {type: 'disk_partition', device: '/dev/sdb1', expected: '500M ext4 label=data'},
+            {type: 'disk_partition', device: '/dev/sdb2', expected: '1G'},
+            {type: 'command_used', pattern: 'fdisk\\s+/dev/sdb'},
+        ],
+    },
+    'mount-fstab': {
+        files: {[`${H}/report.txt`]: 'Quarterly report\n'},
+        disks: {sdb: [{size: '1G', fstype: 'ext4', label: 'backup'}]},
+        assertions: [
+            {type: 'mounted', path: '/mnt/backup', device: '/dev/sdb1'},
+            {type: 'file_content_regex', path: '/etc/fstab',
+                pattern: '^(UUID=\\S+|LABEL=backup|/dev/sdb1)\\s+/mnt/backup\\s+(ext4|auto)\\s'},
+            {type: 'file_exists', path: '/mnt/backup/report.txt'},
+            {type: 'command_used', pattern: 'mount\\s+(-v\\s+)?(-a|--all|/mnt/backup)'},
+        ],
+    },
     'git-first-repo': {
         mode: 'git',
         cwd: `${H}/project`,
@@ -553,6 +572,7 @@ export const applyPreset = (raw) => {
         p.cwd ? {cwd: p.cwd} : {},
         p.git ? {git: p.git} : {},
         p.services ? {services: p.services} : {},
+        p.disks ? {disks: p.disks} : {},
         raw,
         {
             files: Object.assign({}, p.files, raw.files || {}),

@@ -42,6 +42,7 @@ import {hashCommands} from './builtins_hash';
 import {dumpCommands} from './builtins_dump';
 import {rsync} from './rsync';
 import {Services, serviceCommands} from './services';
+import {Disks, diskCommands} from './disks';
 import {userCommands, syncAccounts} from './builtins_users';
 import {sysCommands} from './builtins_sys';
 import {shellBuiltins} from './builtins_shell';
@@ -57,6 +58,8 @@ export const CLOCK_STEP = 60;
 /** 2026-01-01 00:00:00 UTC. */
 export const DEFAULT_CLOCK = 1767225600;
 export const DEFAULT_STEPS = 100000;
+/** The line that Ctrl+C sends to an interactive program. */
+export const INTERRUPT = '\x03';
 /** Largest output of one command line in characters. */
 export const MAX_OUTPUT = 1048576;
 /** Deepest function call or script nesting. */
@@ -242,10 +245,12 @@ export class Shell {
         this.scriptName = null;
         this.lineno = 1;
         this.edits = [];
+        /** An interactive program (fdisk) that receives the next lines, or null. */
+        this.session = null;
         this.builtinTable = Object.assign(shellBuiltins(this), {printf: printfBuiltin(this)});
         this.commands = Object.assign({}, fsCommands, fs2Commands, textCommands, text2Commands, sysCommands, userCommands,
             aclCommands, quotaCommands, hashCommands, dumpCommands,
-            serviceCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
+            serviceCommands, diskCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
         this.setupSystem();
         const home = this.users[this.user].home;
         this.cwd = options.cwd ? normalizePath(options.cwd) : home;
@@ -290,6 +295,8 @@ export class Shell {
         syncAccounts(this);
         this.becomeUser(this.user);
         this.services = new Services(this);
+        this.disks = new Disks(this);
+        this.disks.install();
     }
 
     /**
@@ -398,6 +405,9 @@ export class Shell {
         this.outputSize = 0;
         this.pendingEdit = null;
         this.clearScreen = false;
+        if (this.session) {
+            return this.runSession(line, chunks, write);
+        }
         let tree;
         try {
             tree = parse(line, {aliases: this.aliases});
@@ -479,6 +489,34 @@ export class Shell {
             r.edit = this.pendingEdit;
         }
         return r;
+    }
+
+    /**
+     * Give a line to the interactive program. Every line, an empty one too, goes into the history, so that a saved
+     * attempt replays the same answers; Ctrl+C ends the program.
+     *
+     * @param {string} line
+     * @param {Array} chunks
+     * @param {Function} write (fd, text)
+     * @returns {Object} the result of run()
+     */
+    runSession(line, chunks, write) {
+        this.history.push(line);
+        this.lines++;
+        this.clock += CLOCK_STEP;
+        if (line === INTERRUPT) {
+            this.session = null;
+            this.status = 130;
+            return this.result(chunks);
+        }
+        const user = [this.vfs.uid, this.vfs.gid];
+        const next = this.session.input(line, (text) => write(1, text));
+        [this.vfs.uid, this.vfs.gid] = user;
+        if (next.done) {
+            this.session = null;
+            this.status = next.code;
+        }
+        return this.result(chunks);
     }
 
     /**

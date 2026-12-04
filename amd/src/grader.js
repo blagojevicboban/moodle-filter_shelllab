@@ -29,7 +29,7 @@ import {Ignore} from './engine/git_ignore';
 
 export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 'file_content_equals', 'file_content_regex',
     'file_mode', 'file_owner', 'file_acl', 'quota_limits',
-    'service_state', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used',
+    'service_state', 'disk_partition', 'mounted', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used',
     'max_commands',
     'last_exit_code', 'git_branch_exists', 'git_head_branch', 'git_commit_count', 'git_file_tracked',
     'git_file_not_tracked', 'git_clean_working_tree', 'git_merged_into', 'git_tag_exists', 'git_remote_synced'];
@@ -165,6 +165,50 @@ const checkService = (snap, a) => {
         }
         return ['active', 'inactive', 'failed'].includes(w) && record.active === w;
     });
+};
+
+/**
+ * Check a partition: expected holds words like "500M" (exact size), "ext4", "vfat", "unformatted" or "label=data".
+ *
+ * @param {Object} snap
+ * @param {Object} a assertion with device
+ * @returns {boolean}
+ */
+const checkPartition = (snap, a) => {
+    const words = typeof a.expected === 'string' ? a.expected.trim().split(/\s+/) : [];
+    const list = Array.isArray(snap.disks) ? snap.disks : [];
+    const record = list.find((p) => p && p.device === a.device);
+    if (!record || words.length === 0) {
+        return false;
+    }
+    return words.every((w) => {
+        const size = /^([0-9]{1,9})([KMG])$/.exec(w);
+        if (size) {
+            return record.sectors === Number(size[1]) * {K: 2, M: 2048, G: 2097152}[size[2]];
+        }
+        if (w === 'ext4' || w === 'vfat') {
+            return record.fstype === w;
+        }
+        if (w === 'unformatted') {
+            return record.fstype === '';
+        }
+        return w.startsWith('label=') && record.label === w.slice(6);
+    });
+};
+
+/**
+ * Check that a partition (the one given, or any) is mounted on a directory.
+ *
+ * @param {Object} snap
+ * @param {Object} a assertion with path and optionally device
+ * @returns {boolean}
+ */
+const checkMounted = (snap, a) => {
+    if (typeof a.path !== 'string' || a.path === '') {
+        return false;
+    }
+    const list = Array.isArray(snap.disks) ? snap.disks : [];
+    return list.some((p) => p && p.mountpoint === norm(a.path) && (typeof a.device !== 'string' || p.device === a.device));
 };
 
 /**
@@ -387,6 +431,10 @@ export const check = (snap, a) => {
             return checkQuota(snap, a);
         case 'service_state':
             return checkService(snap, a);
+        case 'disk_partition':
+            return checkPartition(snap, a);
+        case 'mounted':
+            return checkMounted(snap, a);
         case 'symlink_target':
             return !!f && f.type === 'link' && f.target === a.expected;
         case 'cwd_equals':

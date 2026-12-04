@@ -26,6 +26,7 @@ import Notification from 'core/notification';
 import {getStrings} from 'core/str';
 import {buildShell, normalise, parseConfig} from './config';
 import {buildSnapshot} from './snapshot';
+import {INTERRUPT} from './engine/shell';
 import {CHECK_KEYS, checklist} from './checklist';
 import {SYNOPSIS} from './engine/builtins_users';
 import {Terminal} from './ui/terminal';
@@ -76,6 +77,9 @@ const fill = (text, a) => String(text).replace(/\{\$a\}/g, () => String(a));
  * @returns {string}
  */
 const promptOf = (sh) => {
+    if (sh.session) {
+        return sh.session.prompt;
+    }
     const home = sh.env.HOME;
     let dir = sh.cwd;
     if (sh.cwd === home) {
@@ -138,6 +142,10 @@ export const mount = async(element, config, options = {}) => {
         complete: (line, cursor) => complete(sh, line, cursor),
         onInterrupt: () => {
             pending = '';
+            if (sh.session) {
+                sh.run(INTERRUPT);
+                changed();
+            }
             term.setPrompt(promptOf(sh));
         },
     });
@@ -177,8 +185,9 @@ export const mount = async(element, config, options = {}) => {
      */
     const run = (line, replaying = false) => {
         const source = pending ? `${pending}\n${line}` : line;
+        const answer = !!sh.session;
         term.echo(pending ? '> ' : promptOf(sh), line);
-        if (!replaying) {
+        if (!replaying && !answer) {
             term.remember(line);
         }
         const r = sh.run(source);
@@ -198,7 +207,7 @@ export const mount = async(element, config, options = {}) => {
         if (r.edit && !replaying && !readOnly) {
             edit(r.edit);
         }
-        if (!replaying && source.trim() !== '') {
+        if (!replaying && (answer || source.trim() !== '')) {
             changed();
         }
         return r;

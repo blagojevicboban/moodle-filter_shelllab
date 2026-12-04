@@ -97,9 +97,7 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
 
 ### S4: Sistemska administracija na Linux-u (`0.4.0`–`0.5.0`, M)
 
-- **Diskovi**: simulirani blok uređaji (`/dev/sda` sa particijama, `/dev/sdb` prazan), `lsblk`, `fdisk -l` i
-  interaktivni `fdisk` (n, d, p, w), `mkfs.ext4`, `mkfs.vfat`, `mount`/`umount`, `df -h`, `/etc/fstab`, `blkid`.
-  Diferencijalni testovi samo za izlaz koji ne zavisi od pravog hardvera.
+- **Diskovi** (urađeni, preseti `disk-partition` i `mount-fstab`): ostaju proširene i logičke particije, GPT i swap.
 - **Kvote**: `quota`, `setquota`, `repquota` nad postojećim kvotama virtuelnog FS-a. Plan: „konfiguriše kvote diska
   za korisnički nalog“.
 - **ACL**: `getfacl`, `setfacl -m u:ana:rw`, maska, podrazumevani ACL direktorijuma; provera pristupa ih poštuje.
@@ -112,7 +110,7 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
   posao), vraćanje obrisanog fajla iz kopije.
 - **`bc`** za brojne sisteme, **`free`, `uptime`, `who`, `w`, `last`** (deo postoji), **`ip addr`, `ping`** (lokalni
   odgovori, bez mreže).
-- **Preseti „Računarski sistemi II“**: `number-systems` (`bc`, `printf`), `disk-partition`, `mount-fstab`,
+- **Preseti „Računarski sistemi II“**: `number-systems` (`bc`, `printf`),
   `user-quota`, `acl-project`, `least-privilege`, `service-manage`, `package-install`.
 
 ### S5: Procesi, raspoređivanje i memorija (`0.6.0`, M) **[dizajn]**

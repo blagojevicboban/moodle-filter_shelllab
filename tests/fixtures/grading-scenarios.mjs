@@ -184,6 +184,17 @@ const ACL = {
     ],
 };
 
+const DISKS = {
+    schema: 'shelllab-v1',
+    assertions: [
+        {type: 'disk_partition', device: '/dev/sdb1', expected: '500M'},
+        {type: 'disk_partition', device: '/dev/sdb1', expected: 'ext4 label=data'},
+        {type: 'mounted', path: '/mnt/data/', device: '/dev/sdb1'},
+        {type: 'mounted', path: '/media'},
+        {type: 'disk_partition', device: '/dev/sdb2', expected: 'unformatted'},
+    ],
+};
+
 export const FIXTURES = [
     {name: 'logs-correct', scenario: LOGS,
         commands: ['grep 404 logs/access.log > errors.txt', 'chmod 600 errors.txt']},
@@ -241,6 +252,15 @@ export const FIXTURES = [
     {name: 'services-started-not-enabled', scenario: SERVICES,
         commands: ["sudo sed -i 's/listen 80$/listen 80;/' /etc/nginx/nginx.conf", 'sudo systemctl start nginx',
             'sudo systemctl stop cron']},
+    {name: 'disks-correct', scenario: DISKS,
+        commands: ['sudo fdisk /dev/sdb', 'n', '', '', '', '+500M', 'w', 'sudo mkfs.ext4 -L data /dev/sdb1',
+            'sudo mkdir -p /mnt/data', 'sudo mount /dev/sdb1 /mnt/data']},
+    {name: 'disks-wrong-size-not-mounted', scenario: DISKS,
+        commands: ["printf 'n\n\n\n\n+600M\nw\n' | sudo fdisk /dev/sdb", 'sudo mkfs.ext4 -L data /dev/sdb1']},
+    {name: 'disks-vfat-elsewhere', scenario: DISKS,
+        commands: ["printf 'n\n\n\n\n+500M\nw\n' | sudo fdisk /dev/sdb", 'sudo mkfs.vfat -n data /dev/sdb1',
+            'sudo mkdir /media', 'sudo mount /dev/sdb1 /media']},
+    {name: 'disks-untouched', scenario: DISKS, commands: ['lsblk']},
     {name: 'acl-correct', scenario: ACL,
         commands: ['setfacl -m u:ana:rwx,u:bob:rx /srv/project', 'setfacl -m u:ana:rw,u:bob:r /srv/project/spec.txt',
             'setfacl -d -m u:ana:rwx /srv/project', 'touch /srv/project/plan.txt']},
