@@ -4561,6 +4561,295 @@
    }
   }
  },
+ "acl-basic": {
+  "out": "0\n# file: a\n# owner: student\n# group: student\nuser::rw-\nuser:nobody:rw-\ngroup::r--\nmask::rw-\nother::r--\n\ntotal 0\n-rw-rw-r--+ \n-rw-r--r--  \n# file: a\n# owner: student\n# group: student\nuser::rw-\nuser:nobody:rw-\ngroup::rw-\ngroup:nogroup:r--\nmask::rw-\nother::r--\n\n-rw-rw-r--\nuser::rw-\nuser:nobody:r-x\ngroup::rw-\ngroup:nogroup:r--\nmask::rwx\nother::---\n\nuser::rwx\ngroup::r--\nother::r-x\n\n-rwxr--r-x \n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 440,
+    "content": ""
+   },
+   "b": {
+    "type": "file",
+    "mode": 485,
+    "content": ""
+   }
+  }
+ },
+ "acl-mask": {
+  "out": "user::rw-\nuser:nobody:rwx\t#effective:r--\ngroup::r--\nmask::r--\nother::---\n\nuser::rw-\nuser:nobody:rwx\t#effective:rw-\ngroup::r--\nmask::rw-\nother::---\n\nuser::rw-\nuser:nobody:rwx\t#effective:r--\ngroup::r--\nmask::r--\nother::---\n\nuser::rw-\nuser:nobody:rwx\t#effective:r--\ngroup::r--\t#effective:r--\nmask::r--\nother::---\n\nuser::rw-\nuser:nobody:rwx\ngroup::r--\nmask::r--\nother::---\n\nuser::rw-\nuser:nobody:rw-\t#effective:r--\ngroup::r--\nmask::r--\nother::---\n\nuser::rw-\nuser:nobody:r--\t#effective:---\ngroup::r--\t#effective:---\nmask::---\nother::---\n\nuser::rw-\nuser:nobody:r--\ngroup::r--\nmask::r--\nother::---\n\nuser::rw-\ngroup::r--\nmask::r--\nother::r--\n\n-rw-r--r--+\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 416,
+    "content": ""
+   },
+   "m": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "acl-remove": {
+  "out": "user::rw-\nuser:nobody:rw-\ngroup::r--\nmask::rw-\nother::r--\n\nuser::rw-\ngroup::r--\nmask::r--\nother::r--\n\nuser::rw-\ngroup::r--\nother::r--\n\n-rw-r--r-- \nuser::rw-\nuser:nobody:rw-\ngroup::r--\nmask::rw-\nother::---\n\nuser::rwx\ngroup::---\nother::---\n\nuser::rwx\ngroup::---\nother::---\n\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 448,
+    "content": ""
+   }
+  }
+ },
+ "acl-default": {
+  "out": "0\n# file: d\n# owner: student\n# group: student\nuser::rwx\ngroup::r-x\nother::r-x\ndefault:user::rwx\ndefault:user:nobody:rwx\ndefault:group::r-x\ndefault:group:nogroup:r-x\ndefault:mask::rwx\ndefault:other::r-x\n\n# file: d/f\n# owner: student\n# group: student\nuser::rw-\nuser:nobody:rwx\t#effective:rw-\ngroup::r-x\t#effective:r--\ngroup:nogroup:r-x\t#effective:r--\nmask::rw-\nother::r--\n\n# file: d/s\n# owner: student\n# group: student\nuser::rwx\nuser:nobody:rwx\ngroup::r-x\ngroup:nogroup:r-x\nmask::rwx\nother::r-x\ndefault:user::rwx\ndefault:user:nobody:rwx\ndefault:group::r-x\ndefault:group:nogroup:r-x\ndefault:mask::rwx\ndefault:other::r-x\n\nuser::rw-\nuser:nobody:rwx\t#effective:rw-\ngroup::r-x\t#effective:r--\ngroup:nogroup:r-x\t#effective:r--\nmask::rw-\nother::r--\n\n-rw-rw-r--+\n-rw-rw-r--+\ndrwxrwxr-x+\ndrwxr-xr-x+\n# file: d\n# owner: student\n# group: student\nuser::rwx\ngroup::r-x\nother::r-x\n\n# file: d\n# owner: student\n# group: student\nuser::rwx\nuser:nobody:rwx\ngroup::r-x\ngroup:nogroup:r-x\nmask::rwx\nother::r-x\n\nuser::rwx\nuser:nobody:rwx\ngroup::r-x\ngroup:nogroup:r-x\nmask::rwx\nother::r-x\n\nuser::rwx\nuser:nobody:rwx\ngroup::r-x\ngroup:nogroup:r-x\nmask::rwx\nother::---\n\nuser::rw-\nuser:nobody:rwx\t#effective:rw-\ngroup::r-x\t#effective:r--\ngroup:nogroup:r-x\t#effective:r--\nmask::rw-\nother::---\n\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/f": {
+    "type": "file",
+    "mode": 436,
+    "content": ""
+   },
+   "d/g": {
+    "type": "file",
+    "mode": 436,
+    "content": "hi\n"
+   },
+   "d/h": {
+    "type": "file",
+    "mode": 432,
+    "content": ""
+   },
+   "d/s": {
+    "type": "dir",
+    "mode": 509
+   }
+  }
+ },
+ "acl-default-copy": {
+  "out": "user::rw-\ngroup::r-x\t#effective:r--\ngroup:nogroup:rwx\t#effective:r--\nmask::r--\nother::r--\n\nuser::rw-\nuser:nobody:r--\ngroup::r--\nmask::r--\nother::r--\n\nuser::rw-\ngroup::r-x\t#effective:---\ngroup:nogroup:rwx\t#effective:---\nmask::---\nother::---\n\nuser::rwx\ngroup::r-x\t#effective:---\ngroup:nogroup:rwx\t#effective:---\nmask::---\nother::---\ndefault:user::rwx\ndefault:group::r-x\ndefault:group:nogroup:rwx\ndefault:mask::rwx\ndefault:other::r-x\n\nuser::rwx\ngroup::r-x\ngroup:nogroup:rwx\t#effective:r-x\nmask::r-x\nother::r-x\ndefault:user::rwx\ndefault:group::r-x\ndefault:group:nogroup:rwx\ndefault:mask::rwx\ndefault:other::r-x\n\nuser::rwx\ngroup::r-x\nother::r-x\ndefault:user::rwx\ndefault:group::r-x\ndefault:group:nogroup:rwx\ndefault:mask::rwx\ndefault:other::r-x\n\nuser::rw-\nuser:nobody:r--\ngroup::r--\nmask::r--\nother::r--\n\nuser::rw-\nuser:nobody:r--\ngroup::r--\nmask::r--\nother::r--\n\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "b": {
+    "type": "file",
+    "mode": 384,
+    "content": ""
+   },
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/a1": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "d/a2": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "d/a3": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "d/b1": {
+    "type": "file",
+    "mode": 384,
+    "content": ""
+   },
+   "d/m": {
+    "type": "dir",
+    "mode": 448
+   },
+   "d/x": {
+    "type": "dir",
+    "mode": 493
+   },
+   "e": {
+    "type": "dir",
+    "mode": 493
+   },
+   "e/a1": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "e/a2": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "e/b1": {
+    "type": "file",
+    "mode": 384,
+    "content": ""
+   },
+   "e/m": {
+    "type": "dir",
+    "mode": 448
+   },
+   "e/x": {
+    "type": "dir",
+    "mode": 493
+   },
+   "x": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "acl-default-k": {
+  "out": "user::rwx\ngroup::r-x\nother::r-x\ndefault:user::rwx\ndefault:user:nobody:r--\ndefault:group::r-x\ndefault:mask::r-x\ndefault:other::r-x\n\nuser::rwx\ngroup::r-x\nother::r-x\n\ndrwxr-xr-x \nuser::rwx\ngroup::r-x\nother::r-x\ndefault:user::rwx\ndefault:group::r-x\ndefault:other::r-x\n\ndrwxr-xr-x+\nuser::rw-\ngroup::r--\nother::r--\n\nuser::rwx\ngroup::r-x\nother::r-x\ndefault:user::rw-\ndefault:user:nobody:rw-\t#effective:r--\ndefault:group::r--\ndefault:mask::r--\ndefault:other::---\n\nuser::rwx\ngroup::r-x\nother::r-x\n\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "d/f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "acl-errors": {
+  "out": "2\n2\n2\n2\n1\n2\n2\n2\n# file: a\n# owner: student\n# group: student\nuser::rw-\ngroup::r--\nother::r--\n\n1\n1\n1\n1\n1\n1\n2\n2\n2\n2\n2\n2\n2\n2\n2\n1\n2\nuser::rw-\nuser:nobody:r--\ngroup::r--\nmask::r--\nother::r--\n\n",
+  "err": "setfacl: Option -m: Invalid argument near character 3\nsetfacl: Option -m: Invalid argument near character 12\nsetfacl: Option -m: Invalid argument near character 1\nsetfacl: Option -m incomplete\nsetfacl: nope: No such file or directory\nUsage: setfacl [-bkndRLP] { -m|-M|-x|-X ... } file ...\nTry `setfacl --help' for more information.\nUsage: setfacl [-bkndRLP] { -m|-M|-x|-X ... } file ...\nTry `setfacl --help' for more information.\nUsage: getfacl [-aceEsRLPtpndvh] file ...\nTry `getfacl --help' for more information.\ngetfacl: nope: No such file or directory\nsetfacl: a: Malformed access ACL `user::rw-,user:nobody:r--,group::r--,other::r--': Missing or wrong entry at entry 4\nsetfacl: a: Only directories can have default ACLs\nsetfacl: a: Malformed access ACL `user:nobody:r--,group::r--,mask::r--,other::r--': Missing or wrong entry at entry 1\nsetfacl: a: Malformed access ACL `user:nobody:rw-,mask::rw-': Missing or wrong entry at entry 1\nsetfacl: /etc/passwd: Operation not permitted\nsetfacl: Option -m: Invalid argument near character 9\nsetfacl: Option -x: Invalid argument near character 10\nsetfacl: Option -m: Invalid argument near character 1\nsetfacl: Option -m: Invalid argument near character 3\nUsage: setfacl [-bkndRLP] { -m|-M|-x|-X ... } file ...\nTry `setfacl --help' for more information.\ngetfacl: invalid option -- 'z'\nUsage: getfacl [-aceEsRLPtpndvh] file ...\nTry `getfacl --help' for more information.\ngetfacl: unrecognized option '--bogus'\nUsage: getfacl [-aceEsRLPtpndvh] file ...\nTry `getfacl --help' for more information.\nUsage: setfacl [-bkndRLP] { -m|-M|-x|-X ... } file ...\nTry `setfacl --help' for more information.\nsetfacl: nope: No such file or directory\ngetfacl: a/x: Not a directory\nUsage: setfacl [-bkndRLP] { -m|-M|-x|-X ... } file ...\nTry `setfacl --help' for more information.\n",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "d": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "acl-options": {
+  "out": "# file: a\n# owner: student\n# group: student\nuser::rw-\nuser:nobody:rw-\ngroup::r--\nmask::rw-\nother::r--\n\n# file: d\n# owner: student\n# group: student\nuser::rwx\ngroup::r-x\nother::r-x\ndefault:user::rwx\ndefault:group::r-x\ndefault:other::r--\n\n# file: a\n# owner: 1000\n# group: 1000\nuser::rw-\nuser:65534:rw-\ngroup::r--\nmask::rw-\nother::r--\n\n# file: b\n# file: b\ngetfacl 2.3.2\nsetfacl 2.3.2\na: u::rw-,u:nobody:rwx,g::r--,m::rwx,o::r--,*\nd: u::rwx,g::r--,o::r-x,*\nd: *,d:u::r--,d:g::r-x,d:o::r--\nuser::rw-\nuser:nobody:rw-\ngroup::r--\nmask::rw-\nother::r--\n\nuser::rwx\nuser:nobody:rw-\ngroup::r--\ngroup:nogroup:--x\nmask::rwx\nother::r--\n\nuser::rwx\nuser:nobody:r-x\ngroup::r--\ngroup:nogroup:rwx\nmask::rwx\nother::---\n\nuser::rwx\nuser:nobody:r-x\ngroup::r--\ngroup:nogroup:rwx\nmask::rwx\nother::---\n\nuser::rwx\nuser:65534:rwx\ngroup::r--\ngroup:65534:r--\nmask::rwx\nother::---\n\nuser::rwx\nuser:4242:r--\nuser:nobody:rwx\ngroup::r--\ngroup:nogroup:r--\nmask::rwx\nother::---\n\nuser::rw-\nuser:nobody:r--\ngroup::r--\nmask::r--\nother::r--\n\nuser::rw-\ngroup::r--\nother::r--\n\nuser::rw-\ngroup::r--\nmask::r--\nother::r--\n\nuser::rw-\nuser:nobody:r--\ngroup::r--\nmask::r--\nother::r--\n\n# file: a\n# owner: 1000\n# group: 1000\nuser::rw-\ngroup::r--\nmask::r--\nother::r--\n\nuser::rw-\nuser:nobody:r--\ngroup::r--\nmask::r--\nother::r--\n\n# file: d\n# owner: student\n# group: student\n# flags: --t\nuser::rwx\ngroup::rwx\nother::rwx\ndefault:user::rwx\ndefault:group::r-x\ndefault:other::r--\n\n",
+  "err": "getfacl: Removing leading '/' from absolute path names\nsetfacl: Option -m: Invalid argument near character 13\n",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "b": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "d": {
+    "type": "dir",
+    "mode": 1023
+   },
+   "e": {
+    "type": "file",
+    "mode": 504,
+    "content": ""
+   }
+  }
+ },
+ "acl-recursive": {
+  "out": "0\n# file: t\n# owner: student\n# group: student\nuser::rwx\nuser:nobody:r-x\ngroup::r-x\nmask::r-x\nother::r-x\n\n# file: t/u\n# owner: student\n# group: student\nuser::rwx\nuser:nobody:r-x\ngroup::r-x\nmask::r-x\nother::r-x\n\n# file: t/u/v\n# owner: student\n# group: student\nuser::rwx\nuser:nobody:r-x\ngroup::r-x\nmask::r-x\nother::r-x\n\n# file: t/u/v/f\n# owner: student\n# group: student\nuser::rw-\nuser:nobody:r--\ngroup::r--\nmask::r--\nother::r--\n\n15\n4\nuser::rw-\nuser:nobody:rw-\ngroup::r--\nmask::rw-\nother::r--\n\n0\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "t": {
+    "type": "dir",
+    "mode": 493
+   },
+   "t/l": {
+    "type": "link",
+    "mode": 511,
+    "target": "u/v/f"
+   },
+   "t/u": {
+    "type": "dir",
+    "mode": 493
+   },
+   "t/u/v": {
+    "type": "dir",
+    "mode": 493
+   },
+   "t/u/v/f": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "acl-files": {
+  "out": "user::rw-\nuser:nobody:rw-\ngroup::r--\ngroup:nogroup:r--\nmask::rw-\nother::r--\n\nuser::rw-\nuser:nobody:rwx\ngroup::r--\ngroup:nogroup:-w-\nmask::rwx\nother::r--\n\nuser::rw-\ngroup::r--\ngroup:nogroup:-w-\nmask::rw-\nother::r--\n\n2\n2\n0\nuser::rw-\nuser:nobody:rw-\ngroup::r--\ngroup:nogroup:r--\nmask::rw-\nother::r--\n\nuser::rwx\ngroup::r-x\nother::r-x\ndefault:user::rwx\ndefault:user:nobody:r--\ndefault:group::r-x\ndefault:mask::r-x\ndefault:other::r-x\n\n0\n1\n",
+  "err": "setfacl: Invalid argument in line 1 of file bad.acl\nsetfacl: Invalid argument in line 1 of standard input\nsetfacl: zz: No such file or directory\n",
+  "code": 0,
+  "tree": {
+   "a": {
+    "type": "file",
+    "mode": 436,
+    "content": ""
+   },
+   "b": {
+    "type": "file",
+    "mode": 436,
+    "content": ""
+   },
+   "bad.acl": {
+    "type": "file",
+    "mode": 420,
+    "content": "u:bad:r\n"
+   },
+   "bk": {
+    "type": "file",
+    "mode": 420,
+    "content": "# file: a\nuser::rw-\nuser:nobody:rw-\ngroup::r--\ngroup:nogroup:r--\nmask::rw-\nother::r--\n\n# file: d\nuser::rwx\ngroup::r-x\nother::r-x\ndefault:user::rwx\ndefault:user:nobody:r--\ndefault:group::r-x\ndefault:mask::r-x\ndefault:other::r-x\n\n"
+   },
+   "c": {
+    "type": "file",
+    "mode": 436,
+    "content": ""
+   },
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "m.acl": {
+    "type": "file",
+    "mode": 420,
+    "content": "u:nobody:rwx\n# comment\n\ng:nogroup:w  # x\n"
+   },
+   "x.acl": {
+    "type": "file",
+    "mode": 420,
+    "content": "u:nobody\n"
+   },
+   "z.bk": {
+    "type": "file",
+    "mode": 420,
+    "content": "# file: zz\nuser::rw-\ngroup::r--\nother::r--\n"
+   }
+  }
+ },
  "bc-bases": {
   "out": "101010\nBEE\n42\n11111111\n777\n511\nFF\n128\n177777\n255\n15.5\n31\n35\n31\n10\n10.625\n.6\n8.88\n",
   "err": "",

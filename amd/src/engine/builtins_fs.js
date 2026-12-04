@@ -337,12 +337,16 @@ const ls = (ctx) => {
             const names = items.map(([n, node]) => paint(n, node) + classify(node));
             return oneLine ? names.map((n) => n + '\n').join('') : columns(names, sh.columns, plain);
         }
+        // GNU ls marks an ACL with '+' and then pads the mode of the other entries with a space.
+        const anyAcl = items.some(([, node]) => node.acl || node.dacl);
+        const mark = (node) => (node.acl || node.dacl ? '+' : ' ');
+        const aclMark = (node) => (anyAcl ? mark(node) : '');
         const rows = items.map(([n, node]) => {
             const nlink = linkCount(node);
             const size = opts.h ? human(sizeOf(node)) : String(sizeOf(node));
             const name = node.type === 'link' ? `${paint(n, node)} -> ${paint(node.target, target(node, node.parent))}`
                 : paint(n, node) + classify(node);
-            return [modeString(node), String(nlink), sh.userName(node.uid), sh.groupName(node.gid), size,
+            return [modeString(node) + aclMark(node), String(nlink), sh.userName(node.uid), sh.groupName(node.gid), size,
                 lsDate(node.mtime, sh.clock), name];
         });
         const w = [1, 2, 3, 4].map((c) => Math.max(0, ...rows.map((r) => r[c].length)));

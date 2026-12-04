@@ -28,9 +28,91 @@ import {gitObjectId, utf8} from './engine/sha1';
 import {Ignore} from './engine/git_ignore';
 
 export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 'file_content_equals', 'file_content_regex',
-    'file_mode', 'file_owner', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used', 'max_commands',
+    'file_mode', 'file_owner', 'file_acl', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used', 'max_commands',
     'last_exit_code', 'git_branch_exists', 'git_head_branch', 'git_commit_count', 'git_file_tracked',
     'git_file_not_tracked', 'git_clean_working_tree', 'git_merged_into', 'git_tag_exists', 'git_remote_synced'];
+
+const ACL_TAGS = {u: 'user', user: 'user', g: 'group', group: 'group', m: 'mask', mask: 'mask', o: 'other', other: 'other'};
+
+/**
+ * Format 3 permission bits (0..7) as rwx.
+ *
+ * @param {number} n
+ * @returns {string}
+ */
+const rwxText = (n) => ((n >= 4) ? 'r' : '-') + ((n % 4 >= 2) ? 'w' : '-') + ((n % 2) ? 'x' : '-');
+
+/**
+ * Parse and canonicalise one expected ACL entry like "u:ana:rw" or "default:group:devs:r-x".
+ *
+ * @param {string} raw
+ * @returns {{isDefault: boolean, entry: string}|null}
+ */
+const parseAclEntry = (raw) => {
+    const parts = raw.trim().split(':');
+    let isDefault = false;
+    if (parts[0] === 'd' || parts[0] === 'default') {
+        isDefault = true;
+        parts.shift();
+    }
+    if (parts.length !== 3) {
+        return null;
+    }
+    const tag = ACL_TAGS[parts[0]];
+    if (!tag) {
+        return null;
+    }
+    const who = parts[1];
+    if ((tag === 'mask' || tag === 'other') && who !== '') {
+        return null;
+    }
+    const p = parts[2];
+    let perm = null;
+    if (/^[0-7]$/.test(p)) {
+        perm = rwxText(parseInt(p, 10));
+    } else if (/^[rwx-]{1,3}$/.test(p)) {
+        const counts = {r: 0, w: 0, x: 0};
+        for (const c of p) {
+            if (c !== '-' && ++counts[c] > 1) {
+                return null;
+            }
+        }
+        perm = (counts.r ? 'r' : '-') + (counts.w ? 'w' : '-') + (counts.x ? 'x' : '-');
+    }
+    return perm ? {isDefault, entry: `${tag}:${who}:${perm}`} : null;
+};
+
+/**
+ * Check that every comma-separated ACL entry in expected is present on the file snapshot.
+ *
+ * @param {Object|undefined} f
+ * @param {*} expected
+ * @returns {boolean}
+ */
+const checkAcl = (f, expected) => {
+    if (!f || f.type === 'link' || typeof expected !== 'string' || expected.trim() === '') {
+        return false;
+    }
+    let access;
+    if (typeof f.acl === 'string' && f.acl !== '') {
+        access = f.acl.split(',');
+    } else {
+        const m = parseInt(f.mode, 8);
+        access = [
+            `user::${rwxText(Math.floor(m / 64) % 8)}`,
+            `group::${rwxText(Math.floor(m / 8) % 8)}`,
+            `other::${rwxText(m % 8)}`,
+        ];
+    }
+    const def = f.type === 'dir' && typeof f.defaultAcl === 'string' && f.defaultAcl !== '' ? f.defaultAcl.split(',') : [];
+    for (const item of expected.split(',')) {
+        const parsed = parseAclEntry(item);
+        if (!parsed || !(parsed.isDefault ? def : access).includes(parsed.entry)) {
+            return false;
+        }
+    }
+    return true;
+};
 
 /**
  * Normalise a path (no "." or "..", no trailing slash).
@@ -246,6 +328,8 @@ export const check = (snap, a) => {
             return !!f && parseInt(f.mode, 8) === parseInt(String(a.expected ?? ''), 8);
         case 'file_owner':
             return !!f && f.owner === a.expected;
+        case 'file_acl':
+            return checkAcl(f, a.expected);
         case 'symlink_target':
             return !!f && f.type === 'link' && f.target === a.expected;
         case 'cwd_equals':

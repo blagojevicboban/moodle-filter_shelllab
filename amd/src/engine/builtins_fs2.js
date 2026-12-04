@@ -28,6 +28,7 @@ import {getopt, badOption, qa, qc, qf} from './common';
 import {modeString, linkCount, sizeOf, blocksOf, human, applyMode} from './builtins_fs';
 import {globRegex} from './glob';
 import {strftime} from './builtins_sys';
+import {cloneAcls, inheritAcl} from './acl';
 
 /**
  * Last component of a path as typed ('d/' gives 'd').
@@ -38,6 +39,25 @@ import {strftime} from './builtins_sys';
 const baseName = (path) => {
     const trimmed = path.replace(/\/+$/, '');
     return trimmed === '' ? '/' : trimmed.split('/').pop();
+};
+
+/**
+ * For cp -p: the mode and the ACLs of the source.
+ *
+ * @param {Object} dst
+ * @param {Object} src
+ */
+const copyAcls = (dst, src) => {
+    dst.mode = src.mode;
+    const acls = cloneAcls(src);
+    delete dst.acl;
+    delete dst.dacl;
+    if (acls && acls.acl) {
+        dst.acl = acls.acl;
+    }
+    if (acls && acls.dacl && dst.type === 'dir') {
+        dst.dacl = acls.dacl;
+    }
 };
 
 /**
@@ -270,11 +290,11 @@ const cp = (ctx) => {
                 fresh = true;
             }
             const created = vfs.writeFile(dst, cwd, node.content);
-            if (fresh) {
+            if (fresh && !inheritAcl(created, created.parent, node.mode & 0o777)) {
                 created.mode = node.mode & 0o777 & ~vfs.umask;
             }
             if (preserve) {
-                created.mode = node.mode;
+                copyAcls(created, node);
                 created.mtime = node.mtime;
             }
         }
@@ -308,9 +328,11 @@ const cp = (ctx) => {
             copyTree(join(src, name), child, join(dst, name));
         }
         if (!existing) {
-            target.mode = preserve ? node.mode : node.mode & ~vfs.umask;
             if (preserve) {
+                copyAcls(target, node);
                 target.mtime = node.mtime;
+            } else if (!inheritAcl(target, target.parent, node.mode & 0o777)) {
+                target.mode = node.mode & ~vfs.umask;
             }
         }
     };

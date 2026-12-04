@@ -59,6 +59,8 @@ const SOLUTIONS = {
     'archive': ['tar czf project.tar.gz project'],
     'number-systems': ['echo "obase=2; 202" | bc > bin.txt', 'echo "obase=16; 202" | bc > hex.txt',
         'echo "ibase=16; BEEF" | bc > dec.txt'],
+    'acl-project': ['setfacl -m u:ana:rwx,u:bob:rx /srv/project', 'setfacl -m u:ana:rw,u:bob:r /srv/project/spec.txt',
+        'setfacl -d -m u:ana:rwx /srv/project', 'touch /srv/project/plan.txt'],
     'git-first-repo': ['git init', 'echo "# Project" > README.md', 'git add README.md', 'git commit -m "Initial"',
         'git tag -a v1.0 -m "First release"'],
     'git-branch': ['git switch -c feature', 'echo hi > feature.txt', 'git add feature.txt', 'git commit -m "Feature"',

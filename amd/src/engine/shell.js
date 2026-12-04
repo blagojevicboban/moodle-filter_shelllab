@@ -35,6 +35,8 @@ import {sed} from './sed';
 import {awk} from './awk';
 import {tar} from './tar';
 import {bc} from './bc';
+import {aclCommands} from './builtins_acl';
+import {aclSummary} from './acl';
 import {userCommands, syncAccounts} from './builtins_users';
 import {sysCommands} from './builtins_sys';
 import {shellBuiltins} from './builtins_shell';
@@ -237,7 +239,7 @@ export class Shell {
         this.edits = [];
         this.builtinTable = Object.assign(shellBuiltins(this), {printf: printfBuiltin(this)});
         this.commands = Object.assign({}, fsCommands, fs2Commands, textCommands, text2Commands, sysCommands, userCommands,
-            {git: gitCommand, sed, awk, gawk: awk, tar, bc});
+            aclCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc});
         this.setupSystem();
         const home = this.users[this.user].home;
         this.cwd = options.cwd ? normalizePath(options.cwd) : home;
@@ -1991,7 +1993,7 @@ export class Shell {
      * Every file, directory and link outside .git folders, for snapshots and tests.
      *
      * @param {string} [base] directory to dump (default /)
-     * @returns {Object} path => {type, mode, owner, group, content | target}
+     * @returns {Object} path => {type, mode, owner, group, content | target, [acl], [defaultAcl]}
      */
     dump(base = '/') {
         const out = {};
@@ -2006,6 +2008,7 @@ export class Shell {
             } else if (node.type === 'link') {
                 entry.target = node.target;
             }
+            Object.assign(entry, aclSummary(this, node));
             out[rel] = entry;
         }
         return out;

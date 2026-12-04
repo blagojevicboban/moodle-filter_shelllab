@@ -137,6 +137,25 @@ const UNTRACK = {
     ],
 };
 
+const ACL = {
+    schema: 'shelllab-v1',
+    mode: 'linux',
+    cwd: '/srv/project',
+    files: {
+        '/home/ana': {type: 'dir', owner: 'ana', mode: '0750'},
+        '/home/bob': {type: 'dir', owner: 'bob', mode: '0750'},
+        '/srv/project': {type: 'dir', mode: '0750'},
+        '/srv/project/spec.txt': {content: 'spec\n', mode: '0640'},
+    },
+    assertions: [
+        {type: 'file_acl', path: '/srv/project', expected: 'u:ana:rwx,u:bob:rx', weight: 1},
+        {type: 'file_acl', path: '/srv/project', expected: 'default:user:ana:rwx', weight: 1},
+        {type: 'file_acl', path: '/srv/project/spec.txt', expected: 'user:ana:rw-', weight: 1},
+        {type: 'file_acl', path: '/srv/project/spec.txt', expected: 'mask::rw-', weight: 1},
+        {type: 'file_acl', path: '/srv/project/plan.txt', expected: 'user:ana:rwx', weight: 1},
+    ],
+};
+
 export const FIXTURES = [
     {name: 'logs-correct', scenario: LOGS,
         commands: ['grep 404 logs/access.log > errors.txt', 'chmod 600 errors.txt']},
@@ -182,4 +201,16 @@ export const FIXTURES = [
         commands: ['git rm --cached .env', 'echo .env > .gitignore', 'git add .gitignore', 'git commit -m "Untrack"']},
     {name: 'untrack-not-ignored', scenario: UNTRACK, commands: ['git rm --cached .env', 'git commit -m "Untrack"']},
     {name: 'untrack-deleted', scenario: UNTRACK, commands: ['git rm .env', 'git commit -m "Remove"']},
+    {name: 'acl-correct', scenario: ACL,
+        commands: ['setfacl -m u:ana:rwx,u:bob:rx /srv/project', 'setfacl -m u:ana:rw,u:bob:r /srv/project/spec.txt',
+            'setfacl -d -m u:ana:rwx /srv/project', 'touch /srv/project/plan.txt']},
+    {name: 'acl-no-default', scenario: ACL,
+        commands: ['setfacl -m u:ana:rwx,u:bob:rx /srv/project', 'setfacl -m u:ana:rw /srv/project/spec.txt',
+            'touch /srv/project/plan.txt']},
+    {name: 'acl-wrong-mask', scenario: ACL,
+        commands: ['setfacl -m u:ana:rwx,u:bob:rx /srv/project', 'setfacl -d -m u:ana:rwx /srv/project',
+            'setfacl -n -m u:ana:rw /srv/project/spec.txt', 'touch /srv/project/plan.txt']},
+    {name: 'acl-removed', scenario: ACL,
+        commands: ['setfacl -m u:ana:rwx,u:bob:rx /srv/project', 'setfacl -d -m u:ana:rwx /srv/project',
+            'setfacl -m u:ana:rw /srv/project/spec.txt', 'setfacl -b /srv/project', 'touch /srv/project/plan.txt']},
 ];

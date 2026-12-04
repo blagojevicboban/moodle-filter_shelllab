@@ -225,6 +225,26 @@ export const PRESETS = {
             {type: 'command_used', command: 'bc'},
         ],
     },
+    'acl-project': {
+        cwd: '/srv/project',
+        files: {
+            '/home/ana': {type: 'dir', owner: 'ana', mode: '0750'},
+            '/home/bob': {type: 'dir', owner: 'bob', mode: '0750'},
+            '/srv/project': {type: 'dir', mode: '0750'},
+            '/srv/project/spec.txt': {content: 'Project specification\n', mode: '0640'},
+        },
+        assertions: [
+            {type: 'file_acl', path: '/srv/project', expected: 'user:ana:rwx'},
+            {type: 'file_acl', path: '/srv/project', expected: 'user:bob:r-x'},
+            {type: 'file_acl', path: '/srv/project', expected: 'mask::rwx'},
+            {type: 'file_acl', path: '/srv/project', expected: 'default:user:ana:rwx'},
+            {type: 'file_acl', path: '/srv/project/spec.txt', expected: 'user:ana:rw-'},
+            {type: 'file_acl', path: '/srv/project/spec.txt', expected: 'user:bob:r--'},
+            {type: 'file_acl', path: '/srv/project/spec.txt', expected: 'mask::rw-'},
+            {type: 'file_exists', path: '/srv/project/plan.txt'},
+            {type: 'file_acl', path: '/srv/project/plan.txt', expected: 'user:ana:rwx'},
+        ],
+    },
     'git-first-repo': {
         mode: 'git',
         cwd: `${H}/project`,
