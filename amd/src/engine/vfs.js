@@ -546,7 +546,7 @@ export class Vfs {
         if (r.node.type !== 'dir') {
             throw new FsError('ENOTDIR', path);
         }
-        if (r.node === this.root) {
+        if (r.node === this.root || r.node.mounted) {
             throw new FsError('EBUSY', path);
         }
         if (r.node.children.size > 0) {
@@ -652,6 +652,9 @@ export class Vfs {
         const b = this.lookup(to, cwd, false);
         if (a.node === b.node) {
             return;
+        }
+        if (a.node.mounted || (b.node && b.node.mounted)) {
+            throw new FsError('EBUSY', from);
         }
         if (!this.can(a.parent, 2) || !this.can(b.parent, 2)) {
             throw new FsError('EACCES', from);

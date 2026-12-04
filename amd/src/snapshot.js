@@ -101,6 +101,7 @@ export const buildSnapshot = (sh) => {
         files,
         repos,
         services: sh.services.list(),
+        disks: sh.disks.list(),
     };
 };
 
