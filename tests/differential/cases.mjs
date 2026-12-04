@@ -30,6 +30,7 @@ import {TEXT_CASES} from './cases_text.mjs';
 import {SYS_CASES} from './cases_sys.mjs';
 import {GIT_CASES} from './cases_git.mjs';
 import {IGNORE_CASES} from './cases_ignore.mjs';
+import {BC_CASES} from './cases_bc.mjs';
 import {ACL_CASES} from './cases_acl.mjs';
 
 const LOG = 'echo -e "200 /index.html\\n404 /missing\\n500 /api/err\\n404 /old" > access.log';
@@ -224,4 +225,4 @@ const BASE_CASES = [
 ];
 
 export const CASES = [...BASE_CASES, ...LANG_CASES, ...FS_CASES, ...TEXT_CASES, ...SYS_CASES, ...GIT_CASES, ...IGNORE_CASES,
-    ...ACL_CASES];
+    ...ACL_CASES, ...BC_CASES];

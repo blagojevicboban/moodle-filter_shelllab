@@ -216,6 +216,15 @@ export const PRESETS = {
             {type: 'file_content_regex', path: `${H}/project.tar.gz`, pattern: 'project/src/main\\.c'},
         ],
     },
+    'number-systems': {
+        files: {},
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/bin.txt`, expected: '11001010'},
+            {type: 'file_content_equals', path: `${H}/hex.txt`, expected: 'CA'},
+            {type: 'file_content_equals', path: `${H}/dec.txt`, expected: '48879'},
+            {type: 'command_used', command: 'bc'},
+        ],
+    },
     'acl-project': {
         cwd: '/srv/project',
         files: {
