@@ -25,11 +25,12 @@
 /* eslint-disable complexity */
 
 import {gitObjectId, utf8} from './engine/sha1';
+import {Ignore} from './engine/git_ignore';
 
 export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 'file_content_equals', 'file_content_regex',
     'file_mode', 'file_owner', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used', 'max_commands',
     'last_exit_code', 'git_branch_exists', 'git_head_branch', 'git_commit_count', 'git_file_tracked',
-    'git_clean_working_tree', 'git_merged_into', 'git_tag_exists', 'git_remote_synced'];
+    'git_file_not_tracked', 'git_clean_working_tree', 'git_merged_into', 'git_tag_exists', 'git_remote_synced'];
 
 /**
  * Normalise a path (no "." or "..", no trailing slash).
@@ -141,7 +142,33 @@ const treeFiles = (repo, treeId, prefix = '') => {
 };
 
 /**
- * Is the work tree of a repository identical to HEAD (no staged, unstaged or untracked changes)?
+ * The ignore rules of a repository in a snapshot (.gitignore files, .git/info/exclude, core.excludesFile or
+ * ~/.config/git/ignore), read through a read-only view of the snapshot files.
+ *
+ * @param {Object} snap
+ * @param {Object} repo
+ * @returns {Ignore}
+ */
+const ignoreOf = (snap, repo) => {
+    const files = snap.files || {};
+    const user = typeof snap.user === 'string' && snap.user ? snap.user : 'student';
+    const exclude = `${repo.root === '/' ? '' : repo.root}/.git/info/exclude`;
+    const lookup = (path) => {
+        if (norm(path) === exclude) {
+            return typeof repo.exclude === 'string' ? {type: 'file', content: repo.exclude} : null;
+        }
+        return files[norm(path)] || null;
+    };
+    const shell = {
+        env: {HOME: user === 'root' ? '/root' : `/home/${user}`},
+        vfs: {lookup: (path) => ({node: lookup(path)})},
+    };
+    return new Ignore(shell, {root: repo.root, config: repo.config || {}});
+};
+
+/**
+ * Is the work tree of a repository identical to HEAD (no staged, unstaged or untracked changes)? Untracked files that
+ * the ignore rules ignore do not count, as in git status.
  *
  * @param {Object} snap
  * @param {Object} repo
@@ -167,8 +194,15 @@ const cleanTree = (snap, repo) => {
         work[rel] = gitObjectId('blob', utf8(f.type === 'link' ? f.target : f.content));
     }
     const keys = new Set([...Object.keys(committed), ...Object.keys(index), ...Object.keys(work)]);
+    let ign = null;
     for (const k of keys) {
         const i = index[k];
+        if (!i && committed[k] === undefined) {
+            ign = ign || ignoreOf(snap, repo);
+            if (ign.ignored(k, false)) {
+                continue;
+            }
+        }
         if (!i || i.conflict || i.hash !== committed[k] || work[k] !== committed[k]) {
             return false;
         }
@@ -259,6 +293,10 @@ export const check = (snap, a) => {
         case 'git_file_tracked': {
             const tip = tipOf(repo, a.branch);
             return !!tip && treeFiles(repo, repo.objects[tip].tree)[String(a.file ?? '')] !== undefined;
+        }
+        case 'git_file_not_tracked': {
+            const tip = tipOf(repo, a.branch);
+            return !!tip && treeFiles(repo, repo.objects[tip].tree)[String(a.file ?? '')] === undefined;
         }
         case 'git_clean_working_tree':
             return cleanTree(snap, repo);
