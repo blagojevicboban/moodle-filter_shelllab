@@ -53,6 +53,7 @@ export const SYNOPSIS = {
     'apt-get': 'apt-get update|install|remove|purge|autoremove|upgrade [-y] [PACKAGE...]',
     dpkg: 'dpkg -l [PATTERN] | -L PACKAGE | -s PACKAGE | -S PATH', cowsay: 'cowsay [MESSAGE]', hello: 'hello [-g TEXT]',
     crontab: 'crontab [-u USER] FILE | -l | -e | -r',
+    free: 'free [-h|-m|-g]', lscpu: 'lscpu', ip: 'ip [-br] [-4] address|link|route [show]', ping: 'ping [-c COUNT] HOST',
     systemctl: 'systemctl status|start|stop|restart|reload|enable|disable|is-active|is-enabled [--now] UNIT...',
     id: 'id [-u] [-g] [-G] [-n] [USER]', kill: 'kill [-SIGNAL] PID...',
     ln: 'ln [-s] [-f] [-v] TARGET [LINK_NAME]', ls: 'ls [-alhdR1F] [--color[=WHEN]] [FILE]...',

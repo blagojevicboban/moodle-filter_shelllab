@@ -78,6 +78,8 @@ const SOLUTIONS = {
         'crontab jobs', 'crontab -l'],
     'tar-incremental': ['tar -g project.snar -cf full.tar project', 'echo done > project/report.txt',
         'tar -g project.snar -cf inc.tar project', 'tar -tf inc.tar > changes.txt'],
+    'least-privilege': ['find /srv/app -perm -4000', 'sudo chmod 755 /srv/app/backup.sh /srv/app/report',
+        'sudo chmod 600 /srv/app/db.conf'],
     'git-first-repo': ['git init', 'echo "# Project" > README.md', 'git add README.md', 'git commit -m "Initial"',
         'git tag -a v1.0 -m "First release"'],
     'git-branch': ['git switch -c feature', 'echo hi > feature.txt', 'git add feature.txt', 'git commit -m "Feature"',

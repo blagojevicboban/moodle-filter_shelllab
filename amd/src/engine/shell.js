@@ -45,6 +45,7 @@ import {Services, serviceCommands} from './services';
 import {Disks, diskCommands} from './disks';
 import {Packages, aptCommands} from './apt';
 import {crontabError, cronCommands, runDueJobs} from './cron';
+import {machineCommands} from './builtins_machine';
 import {userCommands, syncAccounts} from './builtins_users';
 import {sysCommands} from './builtins_sys';
 import {shellBuiltins} from './builtins_shell';
@@ -252,7 +253,8 @@ export class Shell {
         this.builtinTable = Object.assign(shellBuiltins(this), {printf: printfBuiltin(this)});
         this.commands = Object.assign({}, fsCommands, fs2Commands, textCommands, text2Commands, sysCommands, userCommands,
             aclCommands, quotaCommands, hashCommands, dumpCommands,
-            serviceCommands, diskCommands, aptCommands, cronCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
+            serviceCommands, diskCommands, aptCommands, cronCommands,
+            machineCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
         this.setupSystem();
         this.packages = new Packages(this);
         const home = this.users[this.user].home;

@@ -106,10 +106,10 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
 - **Paketi** (urađeni, preset `package-install`): ostaju fajlovi paketa u VFS-u i paket `nginx` povezan sa servisima.
 - **Rezervne kopije i oporavak** (`rsync`, `tar --listed-incremental` i `crontab` su urađeni, preseti `backup-restore`,
   `tar-incremental`, `cron-backup`): ostaje `/etc/crontab` i `/etc/cron.d`.
-- **`bc`** za brojne sisteme, **`free`, `uptime`, `who`, `w`, `last`** (deo postoji), **`ip addr`, `ping`** (lokalni
-  odgovori, bez mreže).
-- **Preseti „Računarski sistemi II“**: `number-systems` (`bc`, `printf`),
-  `user-quota`, `acl-project`, `least-privilege`, `service-manage`.
+- **`bc`, `free`, `uptime`, `who`, `lscpu`, `ip`, `ping`** su urađeni (mreža je izmišljena: odgovaraju samo mašina i
+  mrežni prolaz); ostaju `w` i `last`.
+- **Preseti „Računarski sistemi II“** (`number-systems`, `user-quota`, `acl-project`, `least-privilege`,
+  `service-manage`, `package-install`) su urađeni.
 
 ### S5: Procesi, raspoređivanje i memorija (`0.6.0`, M) **[dizajn]**
 
