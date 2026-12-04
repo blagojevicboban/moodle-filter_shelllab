@@ -23,7 +23,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/* eslint-disable complexity, no-bitwise */
+/* eslint-disable no-bitwise */
 
 import {sha1, utf8} from './sha1';
 import {md5, sha256} from './digest';
@@ -128,7 +128,7 @@ const checkList = (ctx, cmd, input, opts) => {
 };
 
 /**
- * md5sum, sha1sum and sha256sum.
+ * The md5sum, sha1sum and sha256sum commands.
  *
  * @param {Object} ctx
  * @param {string} cmd

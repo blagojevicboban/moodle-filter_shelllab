@@ -21,8 +21,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/* eslint-disable complexity, no-bitwise */
-
 import {FsError, ERRORS} from './vfs';
 import {utf8, concatBytes} from './sha1';
 import {getopt, badOption} from './common';
@@ -85,7 +83,11 @@ const xxdDump = (bytes, o) => {
         }
         return o.u ? hex(b, 2).toUpperCase() : hex(b, 2);
     };
-    const cols = o.c > 0 ? o.c : (o.p ? 30 : (o.b ? 6 : 16));
+    let cols = o.b ? 6 : 16;
+    if (o.p) {
+        cols = 30;
+    }
+    cols = o.c > 0 ? o.c : cols;
     let out = '';
     for (let at = 0; at < part.length; at += cols) {
         const row = part.slice(at, at + cols);
@@ -93,7 +95,8 @@ const xxdDump = (bytes, o) => {
             out += Array.from(row, digits).join('') + '\n';
             continue;
         }
-        const group = o.g === undefined ? (o.b ? 1 : 2) : o.g;
+        const usual = o.b ? 1 : 2;
+        const group = o.g === undefined ? usual : o.g;
         let body = '';
         for (let i = 0; i < cols; i++) {
             if (i === 0 || (group > 0 && i % group === 0)) {
@@ -170,10 +173,12 @@ const xxd = (ctx) => {
     return 0;
 };
 
-const OD_NAMES = {0: '\\0', 7: '\\a', 8: '\\b', 9: '\\t', 10: '\\n', 11: '\\v', 12: '\\f', 13: '\\r'};
+const OD_NAMES = {'0': '\\0', '7': '\\a', '8': '\\b', '9': '\\t', '10': '\\n', '11': '\\v', '12': '\\f', '13': '\\r'};
 
 /** Width of one field of od with its leading space, by type and unit size. */
-const OD_WIDTHS = {o: {1: 4, 2: 7, 4: 12}, x: {1: 3, 2: 5, 4: 9}, u: {1: 4, 2: 6, 4: 11}, d: {1: 5, 2: 7, 4: 12}};
+const OD_WIDTHS = {
+    o: {'1': 4, '2': 7, '4': 12}, x: {'1': 3, '2': 5, '4': 9}, u: {'1': 4, '2': 6, '4': 11}, d: {'1': 5, '2': 7, '4': 12},
+};
 
 /**
  * One value of od.
