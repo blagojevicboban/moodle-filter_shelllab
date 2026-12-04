@@ -339,7 +339,8 @@ const ls = (ctx) => {
         }
         // GNU ls marks an ACL with '+' and then pads the mode of the other entries with a space.
         const anyAcl = items.some(([, node]) => node.acl || node.dacl);
-        const aclMark = (node) => (anyAcl ? (node.acl || node.dacl ? '+' : ' ') : '');
+        const mark = (node) => (node.acl || node.dacl ? '+' : ' ');
+        const aclMark = (node) => (anyAcl ? mark(node) : '');
         const rows = items.map(([n, node]) => {
             const nlink = linkCount(node);
             const size = opts.h ? human(sizeOf(node)) : String(sizeOf(node));

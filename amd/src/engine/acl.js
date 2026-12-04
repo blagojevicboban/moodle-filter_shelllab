@@ -26,7 +26,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/* eslint-disable complexity, max-depth, no-bitwise */
+/* eslint-disable complexity, no-bitwise */
 
 /** Entry tags with the values of libacl, so that sorting by tag gives the order of the text form. */
 export const USER_OBJ = 1;
@@ -97,7 +97,7 @@ export const defaultEntries = (node) => {
 export const find = (list, tag, id) => list.find((e) => e.tag === tag && (id === undefined || e.id === id));
 
 /**
- * acl_equiv_mode(): does the ACL say more than the permission bits, and which bits does it give?
+ * As acl_equiv_mode(): does the ACL say more than the permission bits, and which bits does it give?
  *
  * @param {Object[]} list
  * @returns {{extended: boolean, mode: number}}
@@ -127,7 +127,7 @@ export const equivMode = (list) => {
 };
 
 /**
- * acl_calc_mask(): the mask becomes the union of the group class entries.
+ * As acl_calc_mask(): the mask becomes the union of the group class entries.
  *
  * @param {Object[]} list
  */
@@ -148,7 +148,7 @@ export const calcMask = (list) => {
 };
 
 /**
- * acl_check(): is the ACL valid? The list is sorted, so only missing entries can be wrong.
+ * As acl_check(): is the ACL valid? The list is sorted, so only missing entries can be wrong.
  *
  * @param {Object[]} list
  * @returns {{error: string, entry: number}|null}
@@ -299,7 +299,7 @@ export const aclAllows = (node, uid, gids, bit) => {
 };
 
 /**
- * rwx text of a perm.
+ * The rwx text of a perm.
  *
  * @param {number} p
  * @returns {string}

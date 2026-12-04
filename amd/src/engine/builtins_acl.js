@@ -33,7 +33,7 @@ const COND_EXEC = 8;
 const VERSION = '2.3.2';
 
 /**
- * walk_tree() of the acl tools: call fn on the path and, when recursive, on everything below it.
+ * As walk_tree() of the acl tools: call fn on the path and, when recursive, on everything below it.
  *
  * @param {Object} ctx
  * @param {string} path as typed
@@ -211,8 +211,12 @@ const getfacl = (ctx) => {
             case 'e': o.all = true; break;
             case 'E': o.noEffective = true; break;
             case 'R': flags.recursive = true; break;
-            case 'L': flags.logical = true; flags.physical = false; break;
-            case 'P': flags.physical = true; flags.logical = false; break;
+            case 'L':
+                Object.assign(flags, {logical: true, physical: false});
+                break;
+            case 'P':
+                Object.assign(flags, {physical: true, logical: false});
+                break;
             case 's': o.skipBase = true; break;
             case 'p': o.strip = false; break;
             case 't':
@@ -322,7 +326,7 @@ const getfacl = (ctx) => {
 };
 
 /**
- * get_uid()/get_gid() of the acl tools: a name or a number.
+ * As get_uid()/get_gid() of the acl tools: a name or a number.
  *
  * @param {Object} sh
  * @param {string} name
@@ -338,7 +342,7 @@ const lookupId = (sh, name, group) => {
 };
 
 /**
- * parse_acl_cmd() and parse_acl_seq() of setfacl: entries separated by commas.
+ * As parse_acl_cmd() and parse_acl_seq() of setfacl: entries separated by commas.
  *
  * @param {Object} sh
  * @param {string} text
@@ -482,7 +486,7 @@ const parseSeq = (sh, text, mode, single = false) => {
 };
 
 /**
- * read_acl_seq(): entries of a file, one per line (# comments and blank lines skipped; with multi a blank line after
+ * As read_acl_seq(): entries of a file, one per line (# comments and blank lines skipped; with multi a blank line after
  * entries ends the block).
  *
  * @param {Object} sh
@@ -545,7 +549,7 @@ const fileLines = (ctx, name) => {
 };
 
 /**
- * do_set() of setfacl: run the commands on one file.
+ * As do_set() of setfacl: run the commands on one file.
  *
  * @param {Object} ctx
  * @param {string} path
@@ -559,7 +563,7 @@ const doSet = (ctx, path, node, seq, o) => {
     const vfs = ctx.vfs;
     const isDir = node.type === 'dir';
     const copy = (list) => list.map((e) => Object.assign({}, e));
-    const st = {access: null, default: null, oldAccess: null, oldDefault: null};
+    const st = {access: null, 'default': null, oldAccess: null, oldDefault: null};
     let accessModified = false;
     let defaultModified = false;
     let maskGiven = false;
@@ -706,7 +710,7 @@ const doSet = (ctx, path, node, seq, o) => {
 const SETFACL_SYNOPSIS = "Usage: setfacl [-bkndRLP] { -m|-M|-x|-X ... } file ...\nTry `setfacl --help' for more information.\n";
 
 /**
- * setfacl --restore: the blocks of a getfacl dump.
+ * The setfacl --restore input: the blocks of a getfacl dump.
  *
  * @param {Object} ctx
  * @param {string} name file or -
@@ -729,7 +733,7 @@ const restore = (ctx, name, o) => {
     let n = 0;
     let status = 0;
     for (;;) {
-        // read_acl_comments()
+        // As read_acl_comments().
         let path = null;
         let uid = null;
         let gid = null;
