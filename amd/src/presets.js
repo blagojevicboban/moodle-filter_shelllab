@@ -370,6 +370,20 @@ export const PRESETS = {
             {type: 'command_used', pattern: 'tar\\s.*(-[a-z]*g|--listed-incremental)'},
         ],
     },
+    'least-privilege': {
+        files: {
+            '/srv/app/backup.sh': {content: '#!/bin/bash\ntar -czf /tmp/app.tar.gz /srv/app\n', owner: 'root', mode: '0777'},
+            '/srv/app/db.conf': {content: 'password=s3cret\n', owner: 'root', mode: '0666'},
+            '/srv/app/report': {content: '#!/bin/bash\ncat /srv/app/db.conf\n', owner: 'root', mode: '4755'},
+        },
+        assertions: [
+            {type: 'file_mode', path: '/srv/app/backup.sh', expected: '0755'},
+            {type: 'file_mode', path: '/srv/app/db.conf', expected: '0600'},
+            {type: 'file_mode', path: '/srv/app/report', expected: '0755'},
+            {type: 'file_owner', path: '/srv/app/db.conf', expected: 'root'},
+            {type: 'command_used', pattern: 'sudo\\s+chmod'},
+        ],
+    },
     'git-first-repo': {
         mode: 'git',
         cwd: `${H}/project`,
