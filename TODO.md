@@ -103,15 +103,14 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
 - **ACL**: `getfacl`, `setfacl -m u:ana:rw`, maska, podrazumevani ACL direktorijuma; provera pristupa ih poštuje.
   Paralela sa NTFS dozvolama.
 - **Deljeni direktorijum**: grupa + `chmod g+s` + sticky bit (postoji `shared-folder`; dopuniti ACL varijantom).
-- **Paketi**: `apt update/install/remove/list --installed`, `dpkg -l` nad lokalnim katalogom (instalacija dodaje
-  komandu i fajlove, npr. `apt install tree` aktivira `tree`).
+- **Paketi** (urađeni, preset `package-install`): ostaju fajlovi paketa u VFS-u i paket `nginx` povezan sa servisima.
 - **Rezervne kopije i oporavak** (`rsync` i preset `backup-restore` su urađeni):
   `tar` sa `--listed-incremental`, `crontab -e` (simulirani sat pokreće
   posao), vraćanje obrisanog fajla iz kopije.
 - **`bc`** za brojne sisteme, **`free`, `uptime`, `who`, `w`, `last`** (deo postoji), **`ip addr`, `ping`** (lokalni
   odgovori, bez mreže).
 - **Preseti „Računarski sistemi II“**: `number-systems` (`bc`, `printf`),
-  `user-quota`, `acl-project`, `least-privilege`, `service-manage`, `package-install`.
+  `user-quota`, `acl-project`, `least-privilege`, `service-manage`.
 
 ### S5: Procesi, raspoređivanje i memorija (`0.6.0`, M) **[dizajn]**
 

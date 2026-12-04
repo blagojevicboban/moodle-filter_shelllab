@@ -25,6 +25,7 @@
 /* eslint-disable complexity */
 
 import {gitObjectId, utf8} from './sha1';
+import {interact} from './interact';
 import {byteLength} from './vfs';
 import {fileKb} from './quota';
 
@@ -827,50 +828,6 @@ function* fdiskSession(disks, disk, out) {
         out('\n');
     }
 }
-
-/**
- * Run an interactive program: with the terminal as input it becomes the session of the shell, which receives the next
- * lines; with other input the program reads its answers from it.
- *
- * @param {Object} ctx
- * @param {Function} program (out) => generator that yields prompts and returns the exit status
- * @returns {number}
- */
-const interact = (ctx, program) => {
-    let write = ctx.out;
-    const out = (text) => write(text);
-    const gen = program(out);
-    let step = gen.next();
-    if (ctx.reader.terminal) {
-        if (step.done) {
-            return step.value;
-        }
-        const session = {
-            prompt: step.value,
-            input(line, sink) {
-                write = sink;
-                const next = gen.next(line);
-                if (next.done) {
-                    return {done: true, code: next.value};
-                }
-                session.prompt = next.value;
-                return {done: false, code: 0};
-            },
-        };
-        ctx.shell.session = session;
-        return 0;
-    }
-    while (!step.done) {
-        ctx.out(step.value);
-        const line = ctx.reader.line();
-        if (line === null) {
-            ctx.out('\n');
-            return 0;
-        }
-        step = gen.next(line.replace(/\n$/, ''));
-    }
-    return step.value;
-};
 
 const fdisk = (ctx) => {
     const disks = ctx.shell.disks;

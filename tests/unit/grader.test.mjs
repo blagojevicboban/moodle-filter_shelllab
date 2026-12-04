@@ -37,6 +37,7 @@ const EXPECTED = {
     'quota-correct': 0.667, 'quota-wrong-limit': 0.167, 'quota-group-and-removed': 0,
     'services-correct': 0.556, 'services-untouched': 0.444, 'services-started-not-enabled': 0.222,
     'disks-correct': 0.6, 'disks-wrong-size-not-mounted': 0.2, 'disks-vfat-elsewhere': 0.4, 'disks-untouched': 0,
+    'packages-correct': 0.75, 'packages-no-update': 0, 'packages-untouched': 0,
     'acl-correct': 1, 'acl-no-default': 0.6, 'acl-wrong-mask': 0.8, 'acl-removed': 0.4,
 };
 

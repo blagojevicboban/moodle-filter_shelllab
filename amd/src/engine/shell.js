@@ -43,6 +43,7 @@ import {dumpCommands} from './builtins_dump';
 import {rsync} from './rsync';
 import {Services, serviceCommands} from './services';
 import {Disks, diskCommands} from './disks';
+import {Packages, aptCommands} from './apt';
 import {userCommands, syncAccounts} from './builtins_users';
 import {sysCommands} from './builtins_sys';
 import {shellBuiltins} from './builtins_shell';
@@ -250,8 +251,9 @@ export class Shell {
         this.builtinTable = Object.assign(shellBuiltins(this), {printf: printfBuiltin(this)});
         this.commands = Object.assign({}, fsCommands, fs2Commands, textCommands, text2Commands, sysCommands, userCommands,
             aclCommands, quotaCommands, hashCommands, dumpCommands,
-            serviceCommands, diskCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
+            serviceCommands, diskCommands, aptCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
         this.setupSystem();
+        this.packages = new Packages(this);
         const home = this.users[this.user].home;
         this.cwd = options.cwd ? normalizePath(options.cwd) : home;
         this.env = {
@@ -1188,7 +1190,9 @@ export class Shell {
         if (found) {
             return this.runPath(found, argv.slice(1), fds, reader, true, name);
         }
-        ctx.err(`${this.prefix()}${name}: command not found\n`);
+        const provider = this.interactive && !this.scriptName ? this.packages.provider(name) : null;
+        ctx.err(provider ? `Command '${name}' not found, but can be installed with:\n` +
+            `${this.vfs.uid === 0 ? '' : 'sudo '}apt install ${provider}\n` : `${this.prefix()}${name}: command not found\n`);
         return 127;
     }
 
@@ -2009,7 +2013,7 @@ export class Shell {
             return {kind: 'builtin'};
         }
         if (this.commands[name]) {
-            return {kind: 'file', path: `/usr/bin/${name}`};
+            return {kind: 'file', path: `${this.packages.directory(name)}/${name}`};
         }
         const found = name.includes('/') ? null : this.findInPath(name);
         return found ? {kind: 'file', path: found} : null;

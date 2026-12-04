@@ -332,6 +332,20 @@ export const PRESETS = {
             {type: 'command_used', pattern: 'mount\\s+(-v\\s+)?(-a|--all|/mnt/backup)'},
         ],
     },
+    'package-install': {
+        files: {
+            [`${H}/project/readme.txt`]: 'Demo project\n',
+            [`${H}/project/src/main.sh`]: 'echo ok\n',
+        },
+        packages: {removed: ['tree'], updated: false},
+        assertions: [
+            {type: 'command_used', pattern: 'apt(-get)?\\s+(-\\S+\\s+)*update'},
+            {type: 'package_state', 'package': 'tree', expected: 'installed'},
+            {type: 'package_state', 'package': 'cowsay', expected: 'installed'},
+            {type: 'package_state', 'package': 'rsync', expected: 'removed'},
+            {type: 'file_content_regex', path: `${H}/structure.txt`, pattern: 'main\\.sh'},
+        ],
+    },
     'git-first-repo': {
         mode: 'git',
         cwd: `${H}/project`,
@@ -573,6 +587,7 @@ export const applyPreset = (raw) => {
         p.git ? {git: p.git} : {},
         p.services ? {services: p.services} : {},
         p.disks ? {disks: p.disks} : {},
+        p.packages ? {packages: p.packages} : {},
         raw,
         {
             files: Object.assign({}, p.files, raw.files || {}),

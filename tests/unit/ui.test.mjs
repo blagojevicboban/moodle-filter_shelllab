@@ -72,6 +72,8 @@ const SOLUTIONS = {
         'sudo mkfs.ext4 -L data /dev/sdb1'],
     'mount-fstab': ['sudo mkdir -p /mnt/backup', 'echo "LABEL=backup /mnt/backup ext4 defaults 0 2" | sudo tee -a /etc/fstab',
         'sudo mount -a', 'sudo cp report.txt /mnt/backup/'],
+    'package-install': ['sudo apt update', 'sudo apt install -y tree cowsay', 'sudo apt remove -y rsync',
+        'tree project > structure.txt'],
     'git-first-repo': ['git init', 'echo "# Project" > README.md', 'git add README.md', 'git commit -m "Initial"',
         'git tag -a v1.0 -m "First release"'],
     'git-branch': ['git switch -c feature', 'echo hi > feature.txt', 'git add feature.txt', 'git commit -m "Feature"',
