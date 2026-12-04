@@ -37,6 +37,7 @@ import {tar} from './tar';
 import {bc} from './bc';
 import {aclCommands} from './builtins_acl';
 import {aclSummary} from './acl';
+import {quotaCommands} from './builtins_quota';
 import {userCommands, syncAccounts} from './builtins_users';
 import {sysCommands} from './builtins_sys';
 import {shellBuiltins} from './builtins_shell';
@@ -239,7 +240,7 @@ export class Shell {
         this.edits = [];
         this.builtinTable = Object.assign(shellBuiltins(this), {printf: printfBuiltin(this)});
         this.commands = Object.assign({}, fsCommands, fs2Commands, textCommands, text2Commands, sysCommands, userCommands,
-            aclCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc});
+            aclCommands, quotaCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc});
         this.setupSystem();
         const home = this.users[this.user].home;
         this.cwd = options.cwd ? normalizePath(options.cwd) : home;
@@ -1160,11 +1161,26 @@ export class Shell {
             return typeof code === 'number' ? code : 0;
         } catch (e) {
             if (e instanceof FsError && e.code === 'EDQUOT') {
-                ctx.err(`${ctx.name}: ${this.t('msg_quota')}\n`);
+                ctx.err(this.quotaMessage(ctx.name, e));
                 return 1;
             }
             throw e;
         }
+    }
+
+    /**
+     * The message of a command stopped by a quota while writing its output.
+     *
+     * @param {string} name of the command
+     * @param {FsError} error
+     * @returns {string}
+     */
+    quotaMessage(name, error) {
+        if (!error.userQuota) {
+            return `${name}: ${this.t('msg_quota')}\n`;
+        }
+        const prefix = this.builtinTable[name] ? this.prefix() : '';
+        return `${prefix}${name}: write error: ${ERRORS.EDQUOT}\n`;
     }
 
     /**
@@ -1981,7 +1997,7 @@ export class Shell {
             return null;
         } catch (e) {
             if (e instanceof FsError) {
-                return e.code === 'EDQUOT' ? this.t('msg_quota') : `${path}: ${ERRORS[e.code] || e.code}`;
+                return e.code === 'EDQUOT' && !e.userQuota ? this.t('msg_quota') : `${path}: ${ERRORS[e.code] || e.code}`;
             }
             throw e;
         } finally {

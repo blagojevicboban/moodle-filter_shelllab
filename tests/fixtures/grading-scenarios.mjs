@@ -137,6 +137,21 @@ const UNTRACK = {
     ],
 };
 
+const QUOTA = {
+    schema: 'shelllab-v1',
+    mode: 'linux',
+    files: {
+        '/home/ana': {type: 'dir', owner: 'ana', mode: '0750'},
+    },
+    assertions: [
+        {type: 'quota_limits', user: 'ana', expected: '10M 12M 100 120', weight: 2},
+        {type: 'quota_limits', user: 'ana', expected: '10240 12288 100 120', weight: 1},
+        {type: 'quota_limits', group: 'ana', expected: '0 0 0 0', weight: 1},
+        {type: 'quota_limits', user: 'ana', expected: '10M 12M 100', weight: 1},
+        {type: 'quota_limits', user: 'ana', expected: '10m 12M 100 120', weight: 1},
+    ],
+};
+
 const ACL = {
     schema: 'shelllab-v1',
     mode: 'linux',
@@ -201,6 +216,11 @@ export const FIXTURES = [
         commands: ['git rm --cached .env', 'echo .env > .gitignore', 'git add .gitignore', 'git commit -m "Untrack"']},
     {name: 'untrack-not-ignored', scenario: UNTRACK, commands: ['git rm --cached .env', 'git commit -m "Untrack"']},
     {name: 'untrack-deleted', scenario: UNTRACK, commands: ['git rm .env', 'git commit -m "Remove"']},
+    {name: 'quota-correct', scenario: QUOTA, commands: ['sudo setquota -u ana 10M 12M 100 120 -a']},
+    {name: 'quota-wrong-limit', scenario: QUOTA, commands: ['sudo setquota -u ana 10M 20M 100 120 -a']},
+    {name: 'quota-group-and-removed', scenario: QUOTA,
+        commands: ['sudo setquota -g ana 1 2 3 4 -a', 'sudo setquota -u ana 10M 12M 100 120 -a',
+            'sudo setquota -u ana 0 0 0 0 -a']},
     {name: 'acl-correct', scenario: ACL,
         commands: ['setfacl -m u:ana:rwx,u:bob:rx /srv/project', 'setfacl -m u:ana:rw,u:bob:r /srv/project/spec.txt',
             'setfacl -d -m u:ana:rwx /srv/project', 'touch /srv/project/plan.txt']},
