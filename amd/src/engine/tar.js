@@ -14,8 +14,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * The tar command (c, x, t with f, v, z, C). The archive is stored as text in the virtual file system: a marker line
- * and the entries as JSON; its bytes are not those of a real tar file.
+ * The tar command (c, x, t with f, v, z, C and g for incremental backups). The archive is stored as text in the virtual
+ * file system: a marker line and the entries as JSON; its bytes are not those of a real tar file.
  *
  * @module     filter_shelllab/engine/tar
  * @copyright  2026 Boban Blagojević
@@ -27,20 +27,57 @@
 import {FsError, ERRORS} from './vfs';
 import {modeString} from './builtins_fs';
 import {strftime} from './builtins_sys';
+import {gitObjectId, utf8} from './sha1';
 
 const MAGIC = 'ShellLab tar archive 1';
 const GZ_MAGIC = 'ShellLab tar.gz archive 1';
+/** First line of the snapshot file of --listed-incremental. */
+const SNAR_MAGIC = 'ShellLab tar snapshot 1';
 const USAGE = "Try 'tar --help' or 'tar --usage' for more information.\n";
+
+/** Options with a value: letter => name. */
+const VALUES = {f: 'file', C: 'dir', g: 'snar'};
+
+/**
+ * The state of the files at the last backup, from the snapshot file; an empty one for a level 0 backup.
+ *
+ * @param {Object} ctx
+ * @param {string} path
+ * @returns {Object|null} name => signature, null when the file is not a snapshot file
+ */
+const readSnapshot = (ctx, path) => {
+    if (path === '/dev/null' || !ctx.vfs.exists(path, ctx.shell.cwd)) {
+        return {};
+    }
+    const text = ctx.vfs.readFile(path, ctx.shell.cwd);
+    if (text === '') {
+        return {};
+    }
+    const nl = text.indexOf('\n');
+    try {
+        return text.slice(0, nl) === SNAR_MAGIC ? JSON.parse(text.slice(nl + 1)) : null;
+    } catch (e) {
+        return null;
+    }
+};
+
+/**
+ * What changes when a file changes.
+ *
+ * @param {Object} e entry of the archive
+ * @returns {string}
+ */
+const signature = (e) => `${e.mtime}:${e.mode}:${gitObjectId('blob', utf8(e.type === 'link' ? e.target : e.content ?? ''))}`;
 
 /**
  * Parse the arguments of tar (old style "czf", -czf, separate and long options).
  *
  * @param {string[]} args
- * @returns {{mode: string|null, file: string|null, verbose: boolean, gzip: boolean, dir: string|null, names: string[],
- *     bad: string|null, modes: number}}
+ * @returns {{mode: string|null, file: string|null, verbose: boolean, gzip: boolean, dir: string|null, snar: string|null,
+ *     names: string[], bad: string|null, modes: number}}
  */
 const parseArgs = (args) => {
-    const o = {mode: null, file: null, verbose: false, gzip: false, dir: null, names: [], bad: null, modes: 0};
+    const o = {mode: null, file: null, verbose: false, gzip: false, dir: null, snar: null, names: [], bad: null, modes: 0};
     const queue = [];
     const flag = (c) => {
         if ('cxt'.includes(c)) {
@@ -54,6 +91,8 @@ const parseArgs = (args) => {
             queue.push('f');
         } else if (c === 'C') {
             queue.push('C');
+        } else if (c === 'g') {
+            queue.push('g');
         } else if (c === 'p' || c === 'j' || c === 'J') {
             return;
         } else {
@@ -61,7 +100,7 @@ const parseArgs = (args) => {
         }
     };
     let i = 0;
-    if (args.length && !args[0].startsWith('-') && /^[cxtvzfCapjJ]+$/.test(args[0])) {
+    if (args.length && !args[0].startsWith('-') && /^[cxtvzfCgapjJ]+$/.test(args[0])) {
         [...args[0]].forEach(flag);
         i = 1;
     }
@@ -69,7 +108,7 @@ const parseArgs = (args) => {
         const a = args[i];
         if (queue.length && !a.startsWith('-')) {
             const what = queue.shift();
-            o[what === 'f' ? 'file' : 'dir'] = a;
+            o[VALUES[what]] = a;
             continue;
         }
         const long = {'--create': 'c', '--extract': 'x', '--get': 'x', '--list': 't', '--verbose': 'v', '--gzip': 'z',
@@ -84,12 +123,16 @@ const parseArgs = (args) => {
             o.dir = a.slice(12);
         } else if (a === '--directory') {
             queue.push('C');
+        } else if (a.startsWith('--listed-incremental=')) {
+            o.snar = a.slice(21);
+        } else if (a === '--listed-incremental') {
+            queue.push('g');
         } else if (a.startsWith('--')) {
             o.bad = o.bad || a;
         } else if (a.startsWith('-') && a.length > 1) {
             for (let k = 1; k < a.length; k++) {
-                if ((a[k] === 'f' || a[k] === 'C') && k + 1 < a.length) {
-                    o[a[k] === 'f' ? 'file' : 'dir'] = a.slice(k + 1);
+                if (VALUES[a[k]] && k + 1 < a.length) {
+                    o[VALUES[a[k]]] = a.slice(k + 1);
                     break;
                 }
                 flag(a[k]);
@@ -102,6 +145,39 @@ const parseArgs = (args) => {
         o.missing = queue[0];
     }
     return o;
+};
+
+/**
+ * Delete a file or a directory with its content.
+ *
+ * @param {Object} vfs
+ * @param {string} path
+ * @param {Object} node
+ */
+const removeTree = (vfs, path, node) => {
+    if (node.type !== 'dir') {
+        vfs.unlink(path, '/');
+        return;
+    }
+    for (const [n, child] of vfs.entries(node)) {
+        removeTree(vfs, `${path}/${n}`, child);
+    }
+    vfs.rmdir(path, '/');
+};
+
+/**
+ * Delete the entries of a directory that are not in a list.
+ *
+ * @param {Object} vfs
+ * @param {Object} dir node
+ * @param {string[]} keep names
+ */
+const removeOthers = (vfs, dir, keep) => {
+    for (const [n, child] of vfs.entries(dir)) {
+        if (!keep.includes(n)) {
+            removeTree(vfs, `${vfs.pathOf(dir)}/${n}`, child);
+        }
+    }
 };
 
 /**
@@ -162,6 +238,23 @@ export const tar = (ctx) => {
         }
         const base = o.dir ?? sh.cwd;
         const entries = [];
+        let previous = null;
+        const seen = {};
+        if (o.snar !== null) {
+            try {
+                previous = readSnapshot(ctx, o.snar);
+            } catch (e) {
+                if (!(e instanceof FsError)) {
+                    throw e;
+                }
+                ctx.err(`tar: ${o.snar}: Cannot open: ${ERRORS[e.code]}\ntar: Error is not recoverable: exiting now\n`);
+                return 2;
+            }
+            if (!previous) {
+                ctx.err(`tar: ${o.snar}: Bad incremental file format\ntar: Error is not recoverable: exiting now\n`);
+                return 2;
+            }
+        }
         let warnedSlash = false;
         const add = (path, name, node) => {
             sh.step();
@@ -177,15 +270,26 @@ export const tar = (ctx) => {
             } else if (node.type === 'link') {
                 e.target = node.target;
             }
-            entries.push(e);
-            if (o.verbose) {
-                ctx.out(`${e.name}\n`);
+            // An incremental backup keeps every directory and the files that changed since the snapshot.
+            let changed = true;
+            if (previous && node.type !== 'dir') {
+                seen[e.name] = signature(e);
+                changed = previous[e.name] !== seen[e.name];
+            }
+            if (changed) {
+                entries.push(e);
+                if (o.verbose) {
+                    ctx.out(`${e.name}\n`);
+                }
             }
             if (node.type === 'dir') {
                 if (!vfs.can(node, 4) || !vfs.can(node, 1)) {
                     ctx.err(`tar: ${name}: Cannot open: Permission denied\n`);
                     failed = true;
                     return;
+                }
+                if (previous) {
+                    e.children = vfs.entries(node).map(([n]) => n);
                 }
                 for (const [n, child] of vfs.entries(node)) {
                     add(`${path.replace(/\/+$/, '')}/${n}`, `${name.replace(/\/+$/, '')}/${n}`, child);
@@ -216,6 +320,9 @@ export const tar = (ctx) => {
         }
         try {
             vfs.writeFile(o.file, sh.cwd, `${o.gzip ? GZ_MAGIC : MAGIC}\n${JSON.stringify(entries)}\n`);
+            if (previous && o.snar !== '/dev/null') {
+                vfs.writeFile(o.snar, sh.cwd, `${SNAR_MAGIC}\n${JSON.stringify(seen)}\n`);
+            }
         } catch (e) {
             if (!(e instanceof FsError) || e.code === 'EDQUOT') {
                 throw e;
@@ -308,6 +415,10 @@ export const tar = (ctx) => {
                 let node = vfs.lookup(path, base, false).node;
                 if (!node) {
                     node = vfs.mkdir(path, base, 0o700);
+                }
+                // Restoring an incremental backup deletes what was gone when it was made.
+                if (o.snar !== null && Array.isArray(e.children)) {
+                    removeOthers(vfs, node, e.children);
                 }
                 dirModes.push([node, mode, e.mtime]);
             } else if (e.type === 'link') {

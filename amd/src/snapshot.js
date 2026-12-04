@@ -26,7 +26,8 @@ import {byteLength} from './engine/vfs';
 export const SNAPSHOT_SCHEMA = 'shelllab-snapshot-v1';
 /** Largest snapshot in bytes (the PHP verifier has the same limit). */
 export const MAX_SNAPSHOT_BYTES = 262144;
-const SYSTEM_DIRS = new Set(['bin', 'etc', 'home', 'root', 'tmp', 'usr', 'usr/bin', 'var', 'var/log']);
+const SYSTEM_DIRS = new Set(['bin', 'etc', 'home', 'root', 'tmp', 'usr', 'usr/bin', 'var', 'var/log',
+    'var/spool', 'var/spool/cron', 'var/spool/cron/crontabs']);
 
 /**
  * The quota limits of a shell, when there are any.

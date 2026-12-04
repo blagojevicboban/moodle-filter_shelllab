@@ -346,6 +346,30 @@ export const PRESETS = {
             {type: 'file_content_regex', path: `${H}/structure.txt`, pattern: 'main\\.sh'},
         ],
     },
+    'cron-backup': {
+        files: {[`${H}/data/notes.txt`]: 'Remember the backup\n'},
+        assertions: [
+            {type: 'file_content_regex', path: `/var/spool/cron/crontabs/student`,
+                pattern: '(^|\\n)\\*(/1)?[ \\t]+\\*[ \\t]+\\*[ \\t]+\\*[ \\t]+\\*[ \\t]+[^\\n]*heartbeat\\.log'},
+            {type: 'file_content_regex', path: `/var/spool/cron/crontabs/student`,
+                pattern: '(^|\\n)30[ \\t]+2[ \\t]+\\*[ \\t]+\\*[ \\t]+\\*[ \\t]+[^\\n]*tar[ \\t]'},
+            {type: 'file_exists', path: `${H}/heartbeat.log`},
+            {type: 'command_used', pattern: 'crontab'},
+        ],
+    },
+    'tar-incremental': {
+        files: {
+            [`${H}/project/plan.txt`]: 'Plan\n',
+            [`${H}/project/budget.txt`]: '1000\n',
+        },
+        assertions: [
+            {type: 'file_exists', path: `${H}/full.tar`},
+            {type: 'file_exists', path: `${H}/project.snar`},
+            {type: 'file_content_regex', path: `${H}/changes.txt`, pattern: 'project/report\\.txt'},
+            {type: 'file_content_regex', path: `${H}/changes.txt`, pattern: '^(?![\\s\\S]*budget\\.txt)'},
+            {type: 'command_used', pattern: 'tar\\s.*(-[a-z]*g|--listed-incremental)'},
+        ],
+    },
     'git-first-repo': {
         mode: 'git',
         cwd: `${H}/project`,
