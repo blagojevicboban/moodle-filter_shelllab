@@ -195,7 +195,22 @@ const DISKS = {
     ],
 };
 
+const PACKAGES = {
+    schema: 'shelllab-v1',
+    packages: {removed: ['tree'], updated: false},
+    assertions: [
+        {type: 'package_state', package: 'tree', expected: 'installed'},
+        {type: 'package_state', package: 'cowsay', expected: 'installed'},
+        {type: 'package_state', package: 'rsync', expected: 'removed'},
+        {type: 'package_state', package: 'rsync', expected: 'gone'},
+    ],
+};
+
 export const FIXTURES = [
+    {name: 'packages-correct', scenario: PACKAGES,
+        commands: ['sudo apt update', 'sudo apt install -y tree cowsay', 'sudo apt remove rsync', 'y']},
+    {name: 'packages-no-update', scenario: PACKAGES, commands: ['sudo apt install -y tree', 'sudo apt remove rsync', 'n']},
+    {name: 'packages-untouched', scenario: PACKAGES, commands: ['dpkg -l']},
     {name: 'logs-correct', scenario: LOGS,
         commands: ['grep 404 logs/access.log > errors.txt', 'chmod 600 errors.txt']},
     {name: 'logs-wrong-mode', scenario: LOGS, commands: ['grep 404 logs/access.log > errors.txt']},

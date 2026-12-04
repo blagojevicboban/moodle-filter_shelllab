@@ -29,7 +29,8 @@ import {Ignore} from './engine/git_ignore';
 
 export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 'file_content_equals', 'file_content_regex',
     'file_mode', 'file_owner', 'file_acl', 'quota_limits',
-    'service_state', 'disk_partition', 'mounted', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used',
+    'service_state', 'disk_partition', 'mounted', 'package_state', 'symlink_target', 'cwd_equals',
+    'command_used', 'command_not_used',
     'max_commands',
     'last_exit_code', 'git_branch_exists', 'git_head_branch', 'git_commit_count', 'git_file_tracked',
     'git_file_not_tracked', 'git_clean_working_tree', 'git_merged_into', 'git_tag_exists', 'git_remote_synced'];
@@ -194,6 +195,21 @@ const checkPartition = (snap, a) => {
         }
         return w.startsWith('label=') && record.label === w.slice(6);
     });
+};
+
+/**
+ * Check a package: expected is "installed" or "removed".
+ *
+ * @param {Object} snap
+ * @param {Object} a assertion with package
+ * @returns {boolean}
+ */
+const checkPackage = (snap, a) => {
+    if (!Array.isArray(snap.packages) || typeof a.package !== 'string' || a.package === '') {
+        return false;
+    }
+    const installed = snap.packages.includes(a.package);
+    return a.expected === 'installed' ? installed : a.expected === 'removed' && !installed;
 };
 
 /**
@@ -435,6 +451,8 @@ export const check = (snap, a) => {
             return checkPartition(snap, a);
         case 'mounted':
             return checkMounted(snap, a);
+        case 'package_state':
+            return checkPackage(snap, a);
         case 'symlink_target':
             return !!f && f.type === 'link' && f.target === a.expected;
         case 'cwd_equals':
