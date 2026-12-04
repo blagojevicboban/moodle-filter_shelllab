@@ -94,6 +94,7 @@ export const normalise = (input) => {
         },
         files,
         git: raw.git && typeof raw.git === 'object' ? raw.git : null,
+        services: raw.services && typeof raw.services === 'object' ? raw.services : null,
         ui: {
             showFileTree: ui.showFileTree !== false,
             showGitGraph: typeof ui.showGitGraph === 'boolean' ? ui.showGitGraph : mode === 'git',
@@ -184,6 +185,7 @@ export const buildShell = (config, options = {}) => {
     if (cfg.git) {
         loadGit(sh, cfg);
     }
+    sh.services.setup(cfg.services);
     try {
         if (vfs.get(cfg.cwd, '/').type === 'dir') {
             sh.cwd = cfg.cwd;

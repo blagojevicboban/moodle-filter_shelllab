@@ -28,7 +28,8 @@ import {gitObjectId, utf8} from './engine/sha1';
 import {Ignore} from './engine/git_ignore';
 
 export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 'file_content_equals', 'file_content_regex',
-    'file_mode', 'file_owner', 'file_acl', 'quota_limits', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used',
+    'file_mode', 'file_owner', 'file_acl', 'quota_limits',
+    'service_state', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used',
     'max_commands',
     'last_exit_code', 'git_branch_exists', 'git_head_branch', 'git_commit_count', 'git_file_tracked',
     'git_file_not_tracked', 'git_clean_working_tree', 'git_merged_into', 'git_tag_exists', 'git_remote_synced'];
@@ -140,6 +141,29 @@ const checkQuota = (snap, a) => {
         const m = /^([0-9]{1,12})([A-Za-z]?)$/.exec(fields[i]);
         const units = QUOTA_UNITS[i < 2 ? 0 : 1];
         return !!m && Object.prototype.hasOwnProperty.call(units, m[2]) && Number(m[1]) * units[m[2]] === record[key];
+    });
+};
+
+/**
+ * Check a service: expected holds one or two of "active", "inactive" or "failed" and "enabled" or "disabled".
+ *
+ * @param {Object} snap
+ * @param {Object} a assertion with service
+ * @returns {boolean}
+ */
+const checkService = (snap, a) => {
+    const name = typeof a.service === 'string' ? a.service.replace(/\.service$/, '') : '';
+    const words = typeof a.expected === 'string' ? a.expected.trim().split(/\s+/) : [];
+    const list = Array.isArray(snap.services) ? snap.services : [];
+    const record = list.find((s) => s && s.name === name);
+    if (!record || words[0] === '') {
+        return false;
+    }
+    return words.length > 0 && words.every((w) => {
+        if (w === 'enabled' || w === 'disabled') {
+            return record.enabled === (w === 'enabled');
+        }
+        return ['active', 'inactive', 'failed'].includes(w) && record.active === w;
     });
 };
 
@@ -361,6 +385,8 @@ export const check = (snap, a) => {
             return checkAcl(f, a.expected);
         case 'quota_limits':
             return checkQuota(snap, a);
+        case 'service_state':
+            return checkService(snap, a);
         case 'symlink_target':
             return !!f && f.type === 'link' && f.target === a.expected;
         case 'cwd_equals':
