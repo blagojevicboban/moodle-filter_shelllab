@@ -5237,5 +5237,531 @@
     "content": "0000000000000000000000000000000000000000000000000000000000000000"
    }
   }
+ },
+ "rsync-files": {
+  "out": "0\n-rw------- 1 student student 2 Dec  4 18:12 copy\nskipping directory src\n0\ncopy\nsrc\na.txt\nb.log\n-rw------- 1 student student 2 Dec  4 18:12 single\nsending incremental file list\ncreated directory other\na.txt\n\nother:\na.txt\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "copy": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "many": {
+    "type": "dir",
+    "mode": 493
+   },
+   "many/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "many/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   },
+   "other": {
+    "type": "dir",
+    "mode": 493
+   },
+   "other/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "single": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "src/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "src/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   }
+  }
+ },
+ "rsync-archive": {
+  "out": "sending incremental file list\ncreated directory backup\nsrc/\nsrc/a.txt\nsrc/ln -> a.txt\nsrc/sub/\nsrc/sub/b.log\n\nbackup:\ntotal 4\ndrwxr-xr-x 3 student student 4096 Dec  4 18:12 src\n\nbackup/src:\ntotal 8\n-rw------- 1 student student    2 Dec  4 18:12 a.txt\nlrwxrwxrwx 1 student student    5 Dec  4 18:12 ln -> a.txt\ndrwxr-xr-x 2 student student 4096 Dec  4 18:12 sub\n\nbackup/src/sub:\ntotal 4\n-rw-r--r-- 1 student student 3 Dec  4 18:12 b.log\nsending incremental file list\n\ncreated directory mirror\ncd+++++++++ ./\n>f+++++++++ a.txt\ncL+++++++++ ln -> a.txt\ncd+++++++++ sub/\n>f+++++++++ sub/b.log\n0\n0\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "backup": {
+    "type": "dir",
+    "mode": 493
+   },
+   "backup/src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "backup/src/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "backup/src/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "backup/src/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "backup/src/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   },
+   "mirror": {
+    "type": "dir",
+    "mode": 493
+   },
+   "mirror/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "mirror/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "mirror/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "mirror/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "src/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "src/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   }
+  }
+ },
+ "rsync-update": {
+  "out": ".d..t...... ./\n>f.st...... a.txt\n>f+++++++++ new\n*deleting   sub/b.log\n.d..t...... sub/\nmirror:\na.txt\nln\nsub\n\nmirror/sub:\nb.log\nsending incremental file list\n./\na.txt\nnew\ndeleting sub/b.log\nsub/\n\nmirror:\na.txt\nln\nnew\nsub\n\nmirror/sub:\na\nchanged\n0\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "mirror": {
+    "type": "dir",
+    "mode": 493
+   },
+   "mirror/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\nchanged\n"
+   },
+   "mirror/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "mirror/new": {
+    "type": "file",
+    "mode": 420,
+    "content": "n\n"
+   },
+   "mirror/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\nchanged\n"
+   },
+   "src/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "src/new": {
+    "type": "file",
+    "mode": 420,
+    "content": "n\n"
+   },
+   "src/sub": {
+    "type": "dir",
+    "mode": 493
+   }
+  }
+ },
+ "rsync-no-times": {
+  "out": "skipping non-regular file \"ln\"\nplain:\na.txt\nsub\n\nplain/sub:\nb.log\n>f..T...... a.txt\n>f..T...... sub/b.log\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "plain": {
+    "type": "dir",
+    "mode": 493
+   },
+   "plain/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "plain/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "plain/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "src/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   }
+  }
+ },
+ "rsync-exclude": {
+  "out": "ln\na.txt\nln\nex3:\nln\nsub\n\nex3/sub:\nb.log\ncreated directory ex4\ncd+++++++++ src/\n>f+++++++++ src/a.txt\ncL+++++++++ src/ln -> a.txt\ncd+++++++++ src/sub/\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "ex": {
+    "type": "dir",
+    "mode": 493
+   },
+   "ex/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "ex2": {
+    "type": "dir",
+    "mode": 493
+   },
+   "ex2/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "ex2/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "ex3": {
+    "type": "dir",
+    "mode": 493
+   },
+   "ex3/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "ex3/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "ex3/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   },
+   "ex4": {
+    "type": "dir",
+    "mode": 493
+   },
+   "ex4/src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "ex4/src/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "ex4/src/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "ex4/src/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "src/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "src/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   }
+  }
+ },
+ "rsync-delete-tree": {
+  "out": "sending incremental file list\ndeleting old/deep/y\ndeleting old/deep/\ndeleting old/x\ndeleting old/\ndeleting zz\ndeleting aa\n./\n\nm:\na.txt\nln\nsub\n\nm/sub:\nb.log\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "m": {
+    "type": "dir",
+    "mode": 493
+   },
+   "m/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "m/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "m/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "m/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "src/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "src/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   }
+  }
+ },
+ "rsync-perms": {
+  "out": ".f...p..... a.txt\n-rw-r--r-- 1 student student 2 Dec  4 18:12 m/a.txt\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "m": {
+    "type": "dir",
+    "mode": 493
+   },
+   "m/a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "m/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "m/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "m/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "a\n"
+   },
+   "src/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "src/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   }
+  }
+ },
+ "rsync-keep-newer": {
+  "out": "newer-copy\n>f.st...... a.txt\na\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "m": {
+    "type": "dir",
+    "mode": 493
+   },
+   "m/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "m/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "m/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "m/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "src/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "src/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   }
+  }
+ },
+ "rsync-errors": {
+  "out": "23\n3\n11\n3\n",
+  "err": "rsync: [sender] link_stat \"/home/student/nope\" failed: No such file or directory (2)\nrsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1356) [sender=3.2.7]\nrsync: [Receiver] change_dir#3 \"/home/student/nodir/deeper\" failed: No such file or directory (2)\nrsync error: errors selecting input/output files, dirs (code 3) at main.c(847) [Receiver=3.2.7]\nrsync: [Receiver] mkdir \"/home/student/nodir/deeper\" failed: No such file or directory (2)\nrsync error: error in file IO (code 11) at main.c(800) [Receiver=3.2.7]\nERROR: destination must be a directory when copying more than 1 file\nrsync error: errors selecting input/output files, dirs (code 3) at main.c(769) [Receiver=3.2.7]\n",
+  "code": 0,
+  "tree": {
+   "f": {
+    "type": "file",
+    "mode": 420,
+    "content": "f\n"
+   },
+   "src": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/a.txt": {
+    "type": "file",
+    "mode": 384,
+    "content": "a\n"
+   },
+   "src/ln": {
+    "type": "link",
+    "mode": 511,
+    "target": "a.txt"
+   },
+   "src/sub": {
+    "type": "dir",
+    "mode": 493
+   },
+   "src/sub/b.log": {
+    "type": "file",
+    "mode": 420,
+    "content": "bb\n"
+   }
+  }
  }
 }

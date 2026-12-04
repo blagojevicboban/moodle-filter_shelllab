@@ -65,6 +65,7 @@ const SOLUTIONS = {
         'sudo repquota -a > report.txt'],
     'hash-verify': ['cd downloads', 'sha256sum -c SHA256SUMS > ~/check.txt || true', 'rm data.csv'],
     'base64-codec': ['base64 -d message.b64 > message.txt', 'base64 note.txt > note.b64'],
+    'backup-restore': ['rsync -a backup/report.txt project/', "rsync -a --exclude='*.tmp' project/ mirror"],
     'git-first-repo': ['git init', 'echo "# Project" > README.md', 'git add README.md', 'git commit -m "Initial"',
         'git tag -a v1.0 -m "First release"'],
     'git-branch': ['git switch -c feature', 'echo hi > feature.txt', 'git add feature.txt', 'git commit -m "Feature"',

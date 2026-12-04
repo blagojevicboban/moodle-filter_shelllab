@@ -508,6 +508,7 @@ export class Vfs {
         const node = this.makeNode('link', 0o777, r.parent);
         node.target = target;
         r.parent.children.set(r.name, node);
+        r.parent.mtime = this.now();
         return node;
     }
 

@@ -284,6 +284,21 @@ export const PRESETS = {
             {type: 'command_used', command: 'base64'},
         ],
     },
+    'backup-restore': {
+        files: {
+            [`${H}/project/notes.txt`]: 'Meeting on Monday\n',
+            [`${H}/project/cache.tmp`]: 'temporary data\n',
+            [`${H}/backup/report.txt`]: 'Quarterly report: all tasks done.\n',
+            [`${H}/backup/notes.txt`]: 'Meeting on Monday\n',
+        },
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/project/report.txt`, expected: 'Quarterly report: all tasks done.'},
+            {type: 'file_exists', path: `${H}/mirror/notes.txt`},
+            {type: 'file_exists', path: `${H}/mirror/report.txt`},
+            {type: 'file_not_exists', path: `${H}/mirror/cache.tmp`},
+            {type: 'command_used', command: 'rsync'},
+        ],
+    },
     'git-first-repo': {
         mode: 'git',
         cwd: `${H}/project`,
