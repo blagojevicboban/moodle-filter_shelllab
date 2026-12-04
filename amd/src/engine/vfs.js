@@ -25,6 +25,8 @@
 
 /* eslint-disable no-bitwise */
 
+import {aclAllows, inheritAcl} from './acl';
+
 /** Text of the system errors, as printed by the real tools (strerror in the C locale). */
 export const ERRORS = {
     ENOENT: 'No such file or directory',
@@ -179,6 +181,8 @@ export class Vfs {
         let shift = 0;
         if (node.uid === this.uid) {
             shift = 6;
+        } else if (node.acl) {
+            return aclAllows(node, this.uid, [this.gid, ...(this.groups || [])], bit);
         } else if (node.gid === this.gid || (this.groups && this.groups.includes(node.gid))) {
             shift = 3;
         }
@@ -374,6 +378,7 @@ export class Vfs {
                 throw new FsError('EACCES', path);
             }
             node = this.makeNode('file', 0o666 & ~this.umask, r.parent);
+            inheritAcl(node, r.parent, 0o666);
             r.parent.children.set(r.name, node);
             r.parent.mtime = this.now();
         } else if (node.type === 'dir') {
@@ -439,6 +444,7 @@ export class Vfs {
             throw new FsError('EACCES', path);
         }
         const node = this.makeNode('dir', mode & ~this.umask, r.parent);
+        inheritAcl(node, r.parent, mode);
         r.parent.children.set(r.name, node);
         r.parent.mtime = this.now();
         return node;

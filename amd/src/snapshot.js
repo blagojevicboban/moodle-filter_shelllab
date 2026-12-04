@@ -49,6 +49,12 @@ export const buildSnapshot = (sh) => {
         } else if (e.type === 'link') {
             entry.target = e.target;
         }
+        if (typeof e.acl === 'string') {
+            entry.acl = e.acl;
+        }
+        if (typeof e.defaultAcl === 'string') {
+            entry.defaultAcl = e.defaultAcl;
+        }
         files[`/${rel}`] = entry;
     }
     const repos = [];

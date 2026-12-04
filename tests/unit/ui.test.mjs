@@ -57,6 +57,8 @@ const SOLUTIONS = {
     'script-backup': ['mkdir backup', "echo 'for f in docs/*.txt; do cp \"$f\" backup/; done' > backup.sh", 'bash backup.sh'],
     'users-groups': ['sudo groupadd devs', 'sudo useradd -m ana', 'sudo usermod -aG devs ana'],
     'archive': ['tar czf project.tar.gz project'],
+    'acl-project': ['setfacl -m u:ana:rwx,u:bob:rx /srv/project', 'setfacl -m u:ana:rw,u:bob:r /srv/project/spec.txt',
+        'setfacl -d -m u:ana:rwx /srv/project', 'touch /srv/project/plan.txt'],
     'git-first-repo': ['git init', 'echo "# Project" > README.md', 'git add README.md', 'git commit -m "Initial"',
         'git tag -a v1.0 -m "First release"'],
     'git-branch': ['git switch -c feature', 'echo hi > feature.txt', 'git add feature.txt', 'git commit -m "Feature"',

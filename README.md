@@ -8,7 +8,7 @@ server.
 Linux commands, the full Git workflow (`diff`, `show`, `log --graph`, `reset`, `restore`, `revert`, `tag`, `mv`, `rm`,
 `commit --amend`, `reflog`, bare remotes with `clone`/`remote`/`fetch`/`pull`/`push`, `cherry-pick`, `rebase`, `stash`,
 `.gitignore` with `check-ignore` and `clean`, `describe`), a terminal with colours, Tab completion and history search, a
-file tree, a live SVG Git commit graph, the nano editor and 33 ready exercises (22 Linux + 11 Git) with a Check button.
+file tree, a live SVG Git commit graph, the nano editor and 34 ready exercises (23 Linux + 11 Git) with a Check button.
 
 ## What it has
 
@@ -16,7 +16,7 @@ file tree, a live SVG Git commit graph, the nano editor and 33 ready exercises (
   functions with `local` and `return`, subshells, `$(...)`, `$((...))`, all `${...}` expansions, `test`, `[` and `[[`,
   here-documents, `read`, `source`, `set -e -u -x` and scripts (`bash s.sh`, `./s.sh` needs the `x` permission).
 - **Commands:** files (`ls`, `cp`, `mv`, `ln`, `rm`, `rmdir`, `mkdir`, `touch`, `tree`, `stat`, `find`, `chmod`,
-  `chown`, `chgrp`, `du`), text (`cat`, `grep`, `head`, `tail`, `sort`, `uniq`, `cut`, `tr`, `tee`, `wc`, `diff`, `nl`,
+  `chown`, `chgrp`, `getfacl`, `setfacl`, `du`), text (`cat`, `grep`, `head`, `tail`, `sort`, `uniq`, `cut`, `tr`, `tee`, `wc`, `diff`, `nl`,
   `rev`, `seq`, `printf`, `sed`, `awk`), system (`sudo`, `useradd`, `usermod`, `groupadd`, `passwd`, `id`, `groups`,
   `ps`, `env`, `which`, `type`, `uname`, `date`), `tar`, `man`, `help` and Git (`init` including `--bare`, `clone`,
   `remote`, `fetch`, `pull`, `push`, `add`, `rm`, `mv`, `commit` including `--amend`, `status`, `diff`, `show`, `log`
@@ -30,7 +30,7 @@ file tree, a live SVG Git commit graph, the nano editor and 33 ready exercises (
   with the arrow keys, Ctrl+R, Ctrl+C, Ctrl+L, Ctrl+A/E/U/K/W, continuation lines and a key bar on touch screens.
 - **File tree** beside the terminal with permissions and owners, refreshed after every command (`ui.showFileTree`).
 - **nano / edit** open an editor panel; saving goes through the virtual file system, so permissions and quotas apply.
-- **Accounts:** users, groups, rwx permissions, `/etc/passwd` and `/etc/group` as on Ubuntu.
+- **Accounts:** users, groups, rwx permissions, POSIX ACLs (`getfacl`, `setfacl` with masks and default ACLs), `/etc/passwd` and `/etc/group` as on Ubuntu.
 - **Limits:** a step budget stops endless loops, output is capped at 1 MB, quotas limit files and bytes, and a virtual
   clock (60 seconds per command line) makes every run repeatable.
 - **Grading:** a snapshot of the final state (files, history, edits, repositories) is checked against the assertions of
@@ -38,20 +38,20 @@ file tree, a live SVG Git commit graph, the nano editor and 33 ready exercises (
 
 ## Ready exercises
 
-A scenario with `"preset": "<id>"` loads one of 33 exercises (22 Linux and 11 Git) with its files, task text and checks;
+A scenario with `"preset": "<id>"` loads one of 34 exercises (23 Linux and 11 Git) with its files, task text and checks;
 the Check button shows which checks pass. Linux ids: `first-steps`, `navigate`, `organize`, `backup-copy`, `cleanup`,
 `make-executable`, `shared-folder`, `symlink`, `write-file`, `append-log`, `grep-errors`, `count-lines`, `sort-unique`,
 `top-visitor`, `cut-column`, `sed-config`, `awk-total`, `find-logs`, `script-greet`, `script-backup`, `users-groups`,
-`archive`. Git ids: `git-first-repo`, `git-branch`, `git-merge-ff`, `git-merge-conflict`, `git-rebase`, `git-undo`,
-`git-stash`, `git-team`, `git-ignore`, `git-untrack`, `git-semver`. Own files and checks of the scenario are added to
-those of the preset.
+`archive`, `acl-project`. Git ids: `git-first-repo`, `git-branch`, `git-merge-ff`, `git-merge-conflict`, `git-rebase`,
+`git-undo`, `git-stash`, `git-team`, `git-ignore`, `git-untrack`, `git-semver`. Own files and checks of the scenario are
+added to those of the preset.
 
 ## Tested against real bash and git
 
-`tests/differential/` holds 289 command sequences. `devtools/shelllab-diff.mjs` runs them in bash 5.2, coreutils 9.4
-and git 2.43 (WSL, `LC_ALL=C.UTF-8`) and in the engine and compares output, exit codes and the final files: all 289 are
-identical. The expected results are stored in `tests/differential/expected.json`, so CI runs the comparison without
-bash. The unit tests also run the model solution of every ready exercise.
+`tests/differential/` holds 299 command sequences. `devtools/shelllab-diff.mjs` runs them in bash 5.2, coreutils 9.4,
+acl 2.3.2 and git 2.43 (WSL, `LC_ALL=C.UTF-8`) and in the engine and compares output, exit codes and the final files: all
+299 are identical. The expected results are stored in `tests/differential/expected.json`, so CI runs the comparison
+without bash. The unit tests also run the model solution of every ready exercise.
 
 Run the tests: `node --import ./tests/register.mjs --test "tests/unit/*.test.mjs"`
 

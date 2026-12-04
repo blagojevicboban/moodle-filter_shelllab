@@ -34,6 +34,7 @@ const EXPECTED = {
     'ignore-correct': 1, 'ignore-missing-rule': 0.5, 'ignore-negated': 0.5, 'ignore-nested-and-anchored': 1,
     'ignore-exclude-and-global': 1, 'ignore-env-forced': 0.75, 'ignore-tracked-changed': 0.5,
     'untrack-correct': 0.75, 'untrack-not-ignored': 0.5, 'untrack-deleted': 0.5,
+    'acl-correct': 1, 'acl-no-default': 0.6, 'acl-wrong-mask': 0.8, 'acl-removed': 0.4,
 };
 
 for (const f of FIXTURES) {
@@ -76,4 +77,25 @@ test('scenario parsing', () => {
 
 test('command names of a line', () => {
     assert.deepEqual(commandNames('grep 404 log | sort | uniq -c > x && LC_ALL=C ls; cd ..'), ['grep', 'sort', 'uniq', 'ls', 'cd']);
+});
+
+test('snapshot carries ACLs and file_acl checks base, short and invalid entries', () => {
+    const sh = buildShell(normalise({files: {'/home/student/f.txt': {content: 'x', mode: '0640'}}}));
+    sh.run('ln -s f.txt /home/student/l.txt');
+    const baseSnap = buildSnapshot(sh);
+    assert.equal(baseSnap.files['/home/student/f.txt'].acl, undefined);
+    assert.equal(grade(baseSnap, [{type: 'file_acl', path: '/home/student/f.txt', expected: 'user::rw-,o::-'}]).fraction, 1);
+    assert.equal(grade(baseSnap, [{type: 'file_acl', path: '/home/student/f.txt', expected: 'u:nobody:r'}]).fraction, 0);
+    assert.equal(grade(baseSnap, [{type: 'file_acl', path: '/home/student/l.txt', expected: 'user::rwx'}]).fraction, 0);
+    sh.run('mkdir /home/student/d && setfacl -m u:nobody:rx -d -m u:nobody:7 /home/student/d');
+    const aclSnap = buildSnapshot(sh);
+    assert.match(aclSnap.files['/home/student/d'].acl, /user:nobody:r-x/);
+    assert.match(aclSnap.files['/home/student/d'].defaultAcl, /user:nobody:rwx/);
+    assert.equal(grade(aclSnap, [
+        {type: 'file_acl', path: '/home/student/d', expected: 'u:nobody:5,d:u:nobody:rwx'},
+        {type: 'file_acl', path: '/home/student/d', expected: 'm::5'},
+    ]).fraction, 1);
+    for (const bad of ['', 'u:nobody', 'x:nobody:r', 'mask:nobody:r', 'u:nobody:rr', 'u:nobody:9']) {
+        assert.equal(grade(aclSnap, [{type: 'file_acl', path: '/home/student/d', expected: bad}]).fraction, 0, bad);
+    }
 });
