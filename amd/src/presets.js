@@ -255,6 +255,35 @@ export const PRESETS = {
             {type: 'file_content_regex', path: `${H}/report.txt`, pattern: '^ana +-- +[0-9]+ +10240 +12288'},
         ],
     },
+    'hash-verify': {
+        files: {
+            [`${H}/downloads/setup.sh`]: '#!/bin/sh\necho "Installing..."\n',
+            [`${H}/downloads/manual.txt`]: 'Read this manual before the installation.\n',
+            [`${H}/downloads/data.csv`]: 'id,price\n1,100\n2,950\n',
+            [`${H}/downloads/SHA256SUMS`]: 'd937031d39617c32622ceba717b77a596572e10558edbc71a7b977860a5ff549  setup.sh\n' +
+                '991555c70eb08c4f8efb25bfe871a49802aff965e052c15fdca61bcabdb1e295  manual.txt\n' +
+                '0f87eca13604768ba263171a775a385a61efa3cb441ea4ec867ca4d81c62ef5d  data.csv\n',
+        },
+        assertions: [
+            {type: 'file_content_regex', path: `${H}/check.txt`, pattern: 'manual\\.txt: OK'},
+            {type: 'file_content_regex', path: `${H}/check.txt`, pattern: 'data\\.csv: FAILED'},
+            {type: 'file_not_exists', path: `${H}/downloads/data.csv`},
+            {type: 'file_exists', path: `${H}/downloads/setup.sh`},
+            {type: 'file_exists', path: `${H}/downloads/manual.txt`},
+            {type: 'command_used', command: 'sha256sum'},
+        ],
+    },
+    'base64-codec': {
+        files: {
+            [`${H}/message.b64`]: 'VGhlIGJhY2t1cCBwYXNzd29yZCBpcyBpbiB0aGUgcmVkIGZvbGRlci4K\n',
+            [`${H}/note.txt`]: 'Meet me in lab 3 at noon.\n',
+        },
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/message.txt`, expected: 'The backup password is in the red folder.'},
+            {type: 'file_content_equals', path: `${H}/note.b64`, expected: 'TWVldCBtZSBpbiBsYWIgMyBhdCBub29uLgo='},
+            {type: 'command_used', command: 'base64'},
+        ],
+    },
     'git-first-repo': {
         mode: 'git',
         cwd: `${H}/project`,

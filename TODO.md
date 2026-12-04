@@ -147,7 +147,6 @@ Windows VM-ovima. Predlog: režim `mode: "windows"` sa `cmd` podskupom (`dir`, `
 
 Plan na početku proverava rad iz Linux komandne linije i koristi Kali. ShellLab može da pokrije bezbedni deo:
 
-- **Heš i kodiranje**: `sha256sum`, `sha1sum`, `md5sum` (i `-c` provera liste), `base64`, `xxd`, `od` (S8).
 - **GnuPG i OpenSSL podskup**: `gpg --gen-key/--export/--import/--sign/--verify/--encrypt/--decrypt`, `openssl
   genrsa/req/x509/s_client` (s_client nad simuliranim serverom), `openssl enc -aes-256-cbc`; sve nad VFS-om, kripto
   preko WebCrypto. Povezano sa `moodle-filter_cyberlab/TODO.md` C4 (pregled sertifikata).
@@ -157,8 +156,9 @@ Plan na početku proverava rad iz Linux komandne linije i koristi Kali. ShellLab
 
 ### S8: Bezbednosne komande (`0.5.0`, M)
 
-Gore navedene komande, diferencijalni testovi prema pravim `coreutils`, `gpg` i `openssl` gde je izlaz determinističan
-(heševi, base64, `enc` sa fiksnim IV i ključem), preseti `hash-verify`, `gpg-sign-pair`, `openssl-self-signed`,
+Heševi (`md5sum`, `sha1sum`, `sha256sum`), `base64`, `xxd`, `od` i preseti `hash-verify`, `base64-codec` su urađeni.
+Ostaje: gore navedene komande, diferencijalni testovi prema pravim `coreutils`, `gpg` i `openssl` gde je izlaz
+determinističan (`enc` sa fiksnim IV i ključem), preseti `gpg-sign-pair`, `openssl-self-signed`,
 `sudo-least-privilege`, `privesc-find-fix`.
 
 ---

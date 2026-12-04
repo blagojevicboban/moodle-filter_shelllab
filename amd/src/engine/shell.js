@@ -38,6 +38,8 @@ import {bc} from './bc';
 import {aclCommands} from './builtins_acl';
 import {aclSummary} from './acl';
 import {quotaCommands} from './builtins_quota';
+import {hashCommands} from './builtins_hash';
+import {dumpCommands} from './builtins_dump';
 import {userCommands, syncAccounts} from './builtins_users';
 import {sysCommands} from './builtins_sys';
 import {shellBuiltins} from './builtins_shell';
@@ -240,7 +242,7 @@ export class Shell {
         this.edits = [];
         this.builtinTable = Object.assign(shellBuiltins(this), {printf: printfBuiltin(this)});
         this.commands = Object.assign({}, fsCommands, fs2Commands, textCommands, text2Commands, sysCommands, userCommands,
-            aclCommands, quotaCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc});
+            aclCommands, quotaCommands, hashCommands, dumpCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc});
         this.setupSystem();
         const home = this.users[this.user].home;
         this.cwd = options.cwd ? normalizePath(options.cwd) : home;

@@ -4985,5 +4985,257 @@
   "err": "setquota: nobody (uid 65534): Permission denied\nsetquota: Error getting quota information to update.\nsetquota: user nosuch does not exist.\nsetquota: Cannot stat() given mountpoint /nonexist: No such file or directory\nSkipping...\nsetquota: No correct mountpoint specified.\nsetquota: Cannot initialize mountpoint scan.\nsetquota: Bad number of arguments.\nsetquota: Usage:\n  setquota [-u|-g|-P] [-rm] [-F quotaformat] <user|group|project>\n\t<block-softlimit> <block-hardlimit> <inode-softlimit> <inode-hardlimit> -a|<filesystem>...\n  setquota [-u|-g|-P] [-rm] [-F quotaformat] <-p protouser|protogroup|protoproject> <user|group|project> -a|<filesystem>...\n  setquota [-u|-g|-P] [-rm] [-F quotaformat] -b [-c] -a|<filesystem>...\n  setquota [-u|-g|-P] [-F quotaformat] -t <blockgrace> <inodegrace> -a|<filesystem>...\n  setquota [-u|-g|-P] [-F quotaformat] <user|group|project> -T <blockgrace> <inodegrace> -a|<filesystem>...\n\n-u, --user                 set limits for user\n-g, --group                set limits for group\n-P, --project              set limits for project\n-a, --all                  set limits for all filesystems\n    --always-resolve       always try to resolve name, even if is\n                           composed only of digits\n-F, --format=formatname    operate on specific quota format\n-p, --prototype=protoname  copy limits from user/group/project\n-b, --batch                read limits from standard input\n-c, --continue-batch       continue in input processing in case of an error\n-r, --remote               set remote quota (via RPC)\n-m, --no-mixed-pathnames      trim leading slashes from NFSv4 mountpoints\n-t, --edit-period          edit grace period\n-T, --edit-times           edit grace times for user/group/project\n-h, --help                 display this help text and exit\n-V, --version              display version information and exit\n\nBugs to: jack@suse.cz\nsetquota: Cannot set info for user quota file from kernel on /dev/sda1: Operation not permitted\nsetquota: Error while releasing file on /dev/sda1\n",
   "code": 0,
   "tree": {}
+ },
+ "hash-sums": {
+  "out": "b1946ac92492d2347c6235b4d2611184  a.txt\n591785b794601e212b260e25925636fd  b.txt\nd41d8cd98f00b204e9800998ecf8427e  empty\nf572d396fae9206628714fb2ce00f72e94f2258f  a.txt\n9591818c07e900db7e1e0bc4b884c945e6a61b24  b.txt\nda39a3ee5e6b4b0d3255bfef95601890afd80709  empty\n5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  a.txt\ne258d248fda94c63753607f7c4494ee0fcbe92f1a76bfdac795c9d84101eb317  b.txt\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  empty\nba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -\n900150983cd24fb0d6963f7d28e17f72  -\nf572d396fae9206628714fb2ce00f72e94f2258f  -\nea4d0a24dabcaa11f9aa979b872d162b  -\n6251e5743b6fd6a7d606130bdf7c15077ce85ebd3a0fdee284d15a46df199e38  -\n0bd2062d2ba03ce35f7a3f1b429b66677ff3b18f0dca3efa6d80d97fef338eaf  -\n2503b620a035016c6522e6a0bba58a0c  -\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "world\n"
+   },
+   "empty": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "hash-block-edges": {
+  "out": "d7fe636bd28e2ee2ba4d6c5898318699  -\nce992c2ad906967c63c3f9ab0c2294a9  -\n5703db92acb9d45e3975822c9206453f  -\n10eab6008d5642cf42abd2aa41f847cb  -\nf8c702aaa8c658413a4efb3a614d7707  -\nac173ae96ea0e23c60f8bdc45ff6d592  -\n470ba2ba894d31cab6a53f20be650bc6  -\naa70aaf67b3bab5029b76cee92e18afe  -\n9f8ef876f51f5313c91cc3f6b8119af09d8bbdd72098fa149b2780eb3591d6be  -\nbd03ac1428f0ea86f4b83a731ffc7967bb82866d8545322f888d2f6e857ffc18  -\nc7dc2d25e306355c97af916e8d50b27a948506a74c6b2dd1b29e2b63d0a3aa8c  -\n60e05bd1b195af2f94112fa7197a5c88289058840ce7c6df9693756bc6250f55  -\ne531ef0f962409170917abf9de3287afec23dd1c42c9e1fea66c5feab99e8f7c  -\nc4487f9d6420e35698f9d9b4952e0a9f4735b0ce1729cdc68672ff30f20c6af2  -\n09719c55365a950c92a06122b6ce2634e3ce9b6dbcde1827171941658c7eedab  -\n45725791c47b32618cc57b88343e2bceec3b0a01b83bc97d144a2cbc11a20c3d  -\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "hash-options": {
+  "out": "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03 *a.txt\nb1946ac92492d2347c6235b4d2611184  a.txt\nSHA256 (a.txt) = 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03\nSHA256 (b.txt) = e258d248fda94c63753607f7c4494ee0fcbe92f1a76bfdac795c9d84101eb317\nMD5 (a.txt) = b1946ac92492d2347c6235b4d2611184\nSHA1 (-) = f572d396fae9206628714fb2ce00f72e94f2258f\n5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  a.txt\n1\n1\n1\n",
+  "err": "sha256sum: nope: No such file or directory\nmd5sum: d: Is a directory\nsha256sum: invalid option -- 'q'\nTry 'sha256sum --help' for more information.\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "world\n"
+   },
+   "d": {
+    "type": "dir",
+    "mode": 493
+   },
+   "empty": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "hash-check": {
+  "out": "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  a.txt\ne258d248fda94c63753607f7c4494ee0fcbe92f1a76bfdac795c9d84101eb317  b.txt\na.txt: OK\nb.txt: OK\n0\na.txt: OK\nb.txt: FAILED\n1\nb.txt: FAILED\n1\n1\na.txt: FAILED open or read\nb.txt: FAILED\n1\nb.txt: FAILED\n1\na.txt: FAILED open or read\nb.txt: FAILED\n1\n",
+  "err": "sha256sum: WARNING: 1 computed checksum did NOT match\nsha256sum: WARNING: 1 computed checksum did NOT match\nsha256sum: a.txt: No such file or directory\nsha256sum: WARNING: 1 listed file could not be read\nsha256sum: WARNING: 1 computed checksum did NOT match\nsha256sum: WARNING: 1 computed checksum did NOT match\nsha256sum: SUMS: no file was verified\nsha256sum: a.txt: No such file or directory\nsha256sum: WARNING: 1 listed file could not be read\nsha256sum: WARNING: 1 computed checksum did NOT match\n",
+  "code": 0,
+  "tree": {
+   "SUMS": {
+    "type": "file",
+    "mode": 420,
+    "content": "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  a.txt\ne258d248fda94c63753607f7c4494ee0fcbe92f1a76bfdac795c9d84101eb317  b.txt\n"
+   },
+   "b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "world\nchanged\n"
+   },
+   "empty": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "hash-check-formats": {
+  "out": "a.txt: OK\nb.txt: OK\n0\na.txt: OK\nb.txt: OK\n0\na.txt: OK\nb.txt: OK\n1\na.txt: OK\nb.txt: OK\n0\n1\n1\n1\n1\n",
+  "err": "md5sum: WARNING: 1 line is improperly formatted\nmd5sum: WARNING: 1 line is improperly formatted\nmd5sum: T: 3: improperly formatted MD5 checksum line\nmd5sum: WARNING: 1 line is improperly formatted\nmd5sum: J: no properly formatted checksum lines found\nmd5sum: nope: No such file or directory\nsha256sum: T: no properly formatted checksum lines found\nsha1sum: S: no file was verified\n",
+  "code": 0,
+  "tree": {
+   "J": {
+    "type": "file",
+    "mode": 420,
+    "content": "junk\n"
+   },
+   "S": {
+    "type": "file",
+    "mode": 420,
+    "content": "f572d396fae9206628714fb2ce00f72e94f2258f  a.txt\n"
+   },
+   "T": {
+    "type": "file",
+    "mode": 420,
+    "content": "MD5 (a.txt) = b1946ac92492d2347c6235b4d2611184\n591785b794601e212b260e25925636fd *b.txt\ngarbage\n"
+   },
+   "b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "world\n"
+   },
+   "empty": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   }
+  }
+ },
+ "base64-encode": {
+  "out": "aGVsbG8K\n0\nYWI=\nYQ==\nMSAyIDMgNCA1IDYgNyA4IDkgMTAgMTEgMTIgMTMgMTQgMTUgMTYgMTcgMTggMTkgMjAgMjEgMjIg\nMjMgMjQgMjUgMjYgMjcgMjggMjkgMzAgMzEgMzIgMzMgMzQgMzUgMzYgMzcgMzggMzkgNDAgNDEg\nNDIgNDMgNDQgNDUgNDYgNDcgNDggNDkgNTAgNTEgNTIgNTMgNTQgNTUgNTYgNTcgNTggNTkgNjAg\nMSAyIDMgNCA1IDYgNyA4\nIDkgMTAgMTEgMTIgMTMg\nMTQgMTUgMTYgMTcgMTgg\nMTkgMjAgMjEgMjIgMjMg\nMjQgMjUgMjYgMjcgMjgg\nMjkgMzAgMzEgMzIgMzMg\nMzQgMzUgMzYgMzcgMzgg\nMzkgNDAgNDEgNDIgNDMg\nNDQgNDUgNDYgNDcgNDgg\nNDkgNTAgNTEgNTIgNTMg\nNTQgNTUgNTYgNTcgNTgg\nNTkgNjAg\nMSAyIDMgNCA1IDYgNyA4IDkgMTAgMTEgMTIgMTMgMTQgMTUgMTYgMTcgMTggMTkgMjAgMjEgMjIgMjMgMjQgMjUgMjYgMjcgMjggMjkgMzAgMzEgMzIgMzMgMzQgMzUgMzYgMzcgMzggMzkgNDAgNDEgNDIgNDMgNDQgNDUgNDYgNDcgNDggNDkgNTAgNTEgNTIgNTMgNTQgNTUgNTYgNTcgNTggNTkgNjAg\naGVsbG8K\nxI3Eh8W+IOKckw==\naGVsbG8K\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "world\n"
+   },
+   "empty": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "long.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 "
+   }
+  }
+ },
+ "base64-decode": {
+  "out": "hello\n3b085f4085fe4d8c944e95bf6a55f1c9  -\n3b085f4085fe4d8c944e95bf6a55f1c9  long.txt\nabc\nabc\nab 1\nabc 1\n 1\nabc 0\nabab 0\n 1\n1\n1\n1\n",
+  "err": "base64: invalid input\nbase64: invalid input\nbase64: invalid input\nbase64: invalid input\nbase64: nope: No such file or directory\nbase64: extra operand ‘b’\nTry 'base64 --help' for more information.\nbase64: invalid wrap size: ‘x’\n",
+  "code": 0,
+  "tree": {
+   "long.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 "
+   }
+  }
+ },
+ "xxd-dump": {
+  "out": "00000000: 6865 6c6c 6f0a                           hello.\n00000000: 4865 6c6c 6f2c 2057 6f72 6c64 210a 0954  Hello, World!..T\n00000010: 6162 205c 2065 6e64 0d0a c48d c487 c5be  ab \\ end........\n00000020: 017f                                     ..\n0\n00000000: 6869 0a                                  hi.\n00000000: 310a 320a 330a 340a 350a 360a 370a 380a  1.2.3.4.5.6.7.8.\n00000010: 390a 3130 0a31 310a 3132 0a31 330a 3134  9.10.11.12.13.14\n00000020: 0a31 350a 3136 0a31 370a 3138 0a31 390a  .15.16.17.18.19.\n00000030: 3230 0a                                  20.\n48656c6c6f2c20576f726c64210a09546162205c20656e640d0ac48dc487\nc5be017f\n310a320a330a340a350a360a370a380a390a31300a31310a31320a31330a\n31340a31350a31360a31370a31380a31390a32300a32310a32320a32330a\n32340a32350a32360a32370a32380a32390a33300a33310a33320a33330a\n33340a33350a33360a33370a33380a33390a34300a\n00000000: 4865 6c6c 6f2c 2057  Hello, W\n00000008: 6f72 6c64 210a 0954  orld!..T\n00000010: 6162 205c 2065 6e64  ab \\ end\n00000018: 0d0a c48d c487 c5be  ........\n00000020: 017f                 ..\n00000000: 48 65 6c 6c 6f 2c 20 57 6f 72 6c 64 21 0a 09 54  Hello, World!..T\n00000010: 61 62 20 5c 20 65 6e 64 0d 0a c4 8d c4 87 c5 be  ab \\ end........\n00000020: 01 7f                                            ..\n00000000: 48656c6c 6f2c2057 6f726c64 210a0954  Hello, World!..T\n00000010: 6162205c 20656e64 0d0ac48d c487c5be  ab \\ end........\n00000020: 017f                                 ..\n00000000: 48656c6c6f2c20576f726c64210a0954  Hello, World!..T\n00000010: 6162205c20656e640d0ac48dc487c5be  ab \\ end........\n00000020: 017f                              ..\n00000000: 4865 6C6C 6F2C 2057 6F72 6C64 210A 0954  Hello, World!..T\n00000010: 6162 205C 2065 6E64 0D0A C48D C487 C5BE  ab \\ end........\n00000020: 017F                                     ..\n00000000: 4865 6c6c 6f                             Hello\n00000007: 576f 726c 6421 0a09 5461 6220 5c20 656e  World!..Tab \\ en\n00000017: 640d 0ac4 8dc4 87c5 be01 7f              d..........\n0000001e: c5be 017f                                ....\n00000002: 6c6c 6f2c  llo,\n00000006: 2057        W\n48656c6c6f\n2c20576f72\n6c64210a09\n546162205c\n20656e640d\n0ac48dc487\nc5be017f\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "world\n"
+   },
+   "empty": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "t.bin": {
+    "type": "file",
+    "mode": 420,
+    "content": "Hello, World!\n\tTab \\ end\r\nčćž\u0001"
+   }
+  }
+ },
+ "xxd-bits-reverse": {
+  "out": "00000000: 01000001 01000010                                      AB\n00000000: 00110000 00110001 00110010 00110011 00110100 00110101  012345\n00000006: 00110110 00110111 00111000 00111001 00001010           6789.\na24c8a786013ef0125bdfb12a43beae1  t.bin\na24c8a786013ef0125bdfb12a43beae1  copy\nhello\nhel\n00000000: 4865 6c6c 6f2c 2057 6f72 6c64 210a 0954  Hello, World!..T\n00000010: 6162 205c 2065 6e64 0d0a c48d c487 c5be  ab \\ end........\n00000020: 017f                                     ..\n2\nHi\n",
+  "err": "xxd: nope: No such file or directory\n",
+  "code": 0,
+  "tree": {
+   "back.hex": {
+    "type": "file",
+    "mode": 420,
+    "content": "00000000: 4865 6c6c 6f2c 2057 6f72 6c64 210a 0954  Hello, World!..T\n00000010: 6162 205c 2065 6e64 0d0a c48d c487 c5be  ab \\ end........\n00000020: 017f                                     ..\n"
+   },
+   "copy": {
+    "type": "file",
+    "mode": 420,
+    "content": "Hello, World!\n\tTab \\ end\r\nčćž\u0001"
+   },
+   "t.bin": {
+    "type": "file",
+    "mode": 420,
+    "content": "Hello, World!\n\tTab \\ end\r\nčćž\u0001"
+   },
+   "t.hex": {
+    "type": "file",
+    "mode": 420,
+    "content": "00000000: 4865 6c6c 6f2c 2057 6f72 6c64 210a 0954  Hello, World!..T\n00000010: 6162 205c 2065 6e64 0d0a c48d c487 c5be  ab \\ end........\n00000020: 017f                                     ..\n"
+   }
+  }
+ },
+ "od-default": {
+  "out": "0000000 062550 066154 005157\n0000006\n0000000 062510 066154 026157 053440 071157 062154 005041 052011\n0000020 061141 056040 062440 062156 005015 106704 103704 137305\n0000040 077401\n0000042\n0000000\n0\n0000000 061141 005143\n0000004\n0000000   H   e   l   l   o   ,       W   o   r   l   d   !  \\n  \\t   T\n0000020   a   b       \\       e   n   d  \\r  \\n 304 215 304 207 305 276\n0000040 001 177\n0000042\n0000000 6548 6c6c 2c6f 5720 726f 646c 0a21 5409\n0000020 6261 5c20 6520 646e 0a0d 8dc4 87c4 bec5\n0000040 7f01\n0000042\n0000000 150 145 154 154 157 012\n0000006\n0000000 25960 27756  2671\n0000006\n0000000 062550 066154 005157 067567 066162 005144\n0000014\n1\n",
+  "err": "od: nope: No such file or directory\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "world\n"
+   },
+   "empty": {
+    "type": "file",
+    "mode": 420,
+    "content": ""
+   },
+   "t.bin": {
+    "type": "file",
+    "mode": 420,
+    "content": "Hello, World!\n\tTab \\ end\r\nčćž\u0001"
+   }
+  }
+ },
+ "od-types": {
+  "out": "0000000 48 65 6c 6c 6f 2c 20 57 6f 72 6c 64 21 0a 09 54\n0000020 61 62 20 5c 20 65 6e 64 0d 0a c4 8d c4 87 c5 be\n0000040 01 7f\n0000042\n 48 65 6c 6c 6f 2c 20 57 6f 72 6c 64 21 0a 09 54\n 61 62 20 5c 20 65 6e 64 0d 0a c4 8d c4 87 c5 be\n 01 7f\n0000000   H   e   l   l   o   ,       W   o   r   l   d   !  \\n  \\t   T\n0000020   a   b       \\       e   n   d  \\r  \\n 304 215 304 207 305 276\n0000040 001 177\n0000042\n0000000   72  101  108  108  111   44   32   87  111  114  108  100   33   10    9   84\n0000020   97   98   32   92   32  101  110  100   13   10  -60 -115  -60 -121  -59  -66\n0000040    1  127\n0000042\n0000000  72 101 108 108 111  44  32  87 111 114 108 100  33  10   9  84\n0000020  97  98  32  92  32 101 110 100  13  10 196 141 196 135 197 190\n0000040   1 127\n0000042\n0000000 110 145 154 154 157 054 040 127 157 162 154 144 041 012 011 124\n0000020 141 142 040 134 040 145 156 144 015 012 304 215 304 207 305 276\n0000040 001 177\n0000042\n0000000 6548 6c6c 2c6f 5720 726f 646c 0a21 5409\n0000020 6261 5c20 6520 646e 0a0d 8dc4 87c4 bec5\n0000040 7f01\n0000042\n0000000 6c6c6548 57202c6f 646c726f 54090a21\n0000020 5c206261 646e6520 8dc40a0d bec587c4\n0000040 00007f01\n0000042\n0000000 25928 27756 11375 22304 29295 25708  2593 21513\n0000020 25185 23584 25888 25710  2573 36292 34756 48837\n0000040 32513\n0000042\n0000000  1819043144  1461726319  1684828783  1409878561\n0000020  1545626209  1684956448 -1916532211 -1094350908\n0000040       32513\n0000042\n000000 48 65 6c 6c 6f 2c 20 57 6f 72 6c 64 21 0a 09 54\n000010 61 62 20 5c 20 65 6e 64 0d 0a c4 8d c4 87 c5 be\n000020 01 7f\n000022\n0000000   H   e   l   l   o   ,       W   o   r   l   d   !  \\n  \\t   T\n0000016   a   b       \\       e   n   d  \\r  \\n 304 215 304 207 305 276\n0000032 001 177\n0000034\n0000000 48 65 6c 6c 6f\n0000005\n0000003   l   o   ,    \n0000007\n   H   e   l   l   o   ,       W   o   r   l   d   !  \\n  \\t   T\n   a   b       \\       e   n   d  \\r  \\n 304 215 304 207 305 276\n 001 177\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "t.bin": {
+    "type": "file",
+    "mode": 420,
+    "content": "Hello, World!\n\tTab \\ end\r\nčćž\u0001"
+   }
+  }
+ },
+ "od-repeats": {
+  "out": "0000000   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0\n*\n0000100\n0000000 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30\n0000020 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30\n0000040 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30\n0000060 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30\n0000100\n0000000 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30\n*\n0000032 30 30 30 30 30 30 30 30\n0000040\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "z": {
+    "type": "file",
+    "mode": 420,
+    "content": "0000000000000000000000000000000000000000000000000000000000000000"
+   }
+  }
  }
 }
