@@ -42,7 +42,7 @@ const baseName = (path) => {
 };
 
 /**
- * cp -p: the mode and the ACLs of the source.
+ * For cp -p: the mode and the ACLs of the source.
  *
  * @param {Object} dst
  * @param {Object} src
