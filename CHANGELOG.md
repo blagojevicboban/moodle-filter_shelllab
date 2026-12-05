@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- `fdisk` creates extended and logical partitions in MBR tables and GPT tables (`g`); the lists of partition types are
+  shortened.
+- Swap space: `mkswap`, `swapon` and `swapoff`; the machine starts with the swap file `/swapfile`, which `free` and
+  `/etc/fstab` show. The `disk_partition` check knows `swap`, `active`, `gpt`, `extended` and `logical` (needs the
+  matching qtype_shelllab).
+- `apt install` puts the files of a package on the machine; the `nginx` package can be removed and installed again.
+- 4 new ready exercises: `shared-folder-acl`, `swap-partition`, `logical-partitions` and `gpt-partition`; 56 in all
+  (45 Linux and 11 Git).
+
 ## 0.5.0 (2026120600), 2026-12-06
 
 - `gpg` as GnuPG 2.4: key generation, listing, export, import and deleting, signing and verifying, encryption and

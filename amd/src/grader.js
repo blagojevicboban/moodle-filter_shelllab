@@ -215,7 +215,8 @@ const checkSudo = (snap, a) => {
 };
 
 /**
- * Check a partition: expected holds words like "500M" (exact size), "ext4", "vfat", "unformatted" or "label=data".
+ * Check a partition: expected holds words like "500M" (exact size), "ext4", "vfat", "swap", "unformatted",
+ * "label=data", "active" (swap in use), "gpt" (the kind of table), "extended" or "logical".
  *
  * @param {Object} snap
  * @param {Object} a assertion with device
@@ -233,8 +234,20 @@ const checkPartition = (snap, a) => {
         if (size) {
             return record.sectors === Number(size[1]) * {K: 2, M: 2048, G: 2097152}[size[2]];
         }
-        if (w === 'ext4' || w === 'vfat') {
+        if (w === 'ext4' || w === 'vfat' || w === 'swap') {
             return record.fstype === w;
+        }
+        if (w === 'active') {
+            return record.mountpoint === '[SWAP]';
+        }
+        if (w === 'gpt') {
+            return record.table === 'gpt';
+        }
+        if (w === 'extended') {
+            return record.table === 'dos' && (record.type === '5' || record.type === '85');
+        }
+        if (w === 'logical') {
+            return record.table === 'dos' && Number((/[0-9]+$/.exec(record.device) || [0])[0]) > 4;
         }
         if (w === 'unformatted') {
             return record.fstype === '';

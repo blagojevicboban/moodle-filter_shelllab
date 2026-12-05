@@ -9,7 +9,7 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 razred** (70 V) i komandna linija iz **Zaštite informacionih sistema, IV razred** (plan na početku proverava rad iz
 komandne linije Linux-a i koristi Kali).
 
-Stanje: `filter_shelllab` 0.5.0 (oko 100 Linux komandi, ceo Git tok, 52 preseta, 356 diferencijalnih testova prema
+Stanje: `filter_shelllab` 0.5.0 (oko 100 Linux komandi, ceo Git tok, 56 preseta, 356 diferencijalnih testova prema
 pravim alatima), `tiny_shelllab` 0.3.0, `qtype_shelllab` 0.4.0.
 
 Pravilo ostaje: svaka nova komanda dobija diferencijalne testove prema pravom alatu (`tests/differential/`,
@@ -86,7 +86,8 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
 
 ### S4: Sistemska administracija na Linux-u (`0.5.0`, M)
 
-- **Diskovi** (urađeni, preseti `disk-partition` i `mount-fstab`): ostaju proširene i logičke particije, GPT i swap.
+- **Diskovi**, proširene i logičke particije, GPT i swap su urađeni (preseti `disk-partition`, `mount-fstab`,
+  `logical-partitions`, `gpt-partition`, `swap-partition`).
 - **`bc`, `free`, `uptime`, `who`, `w`, `last`, `lscpu`, `ip`, `ping`** su urađeni (mreža je izmišljena: odgovaraju samo
   mašina i mrežni prolaz; jedina prijava je prijava učenika).
 - **Rezervne kopije i oporavak** (`rsync`, `tar --listed-incremental`, `crontab`, `/etc/crontab` i `/etc/cron.d`) su
