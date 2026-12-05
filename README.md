@@ -4,7 +4,7 @@ ShellLab turns an embedded exercise into a live Linux terminal with a virtual fi
 the browser: no server, container or virtual machine per student, and nothing the student types can reach the real
 server.
 
-**Status: 0.3.0 alpha (phase 2).** Both the Linux set and the Git set are done: the shell language for scripts, about 85
+**Status: 0.4.0 alpha.** Both the Linux set and the Git set are done: the shell language for scripts, about 100
 Linux commands, the full Git workflow (`diff`, `show`, `log --graph`, `reset`, `restore`, `revert`, `tag`, `mv`, `rm`,
 `commit --amend`, `reflog`, bare remotes with `clone`/`remote`/`fetch`/`pull`/`push`, `cherry-pick`, `rebase`, `stash`,
 `.gitignore` with `check-ignore` and `clean`, `describe`), a terminal with colours, Tab completion and history search, a
