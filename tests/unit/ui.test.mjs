@@ -42,6 +42,8 @@ const SOLUTIONS = {
     'cleanup': ['find work -name "*.tmp" -delete'],
     'make-executable': ['chmod 700 deploy.sh'],
     'shared-folder': ['chmod 750 shared', 'chmod 640 shared/*.txt'],
+    'shared-folder-acl': ['setfacl -m u:ana:rwx,u:intern:rx /srv/shared', 'setfacl -m u:ana:rw,u:intern:r report.txt',
+        'setfacl -d -m u:ana:rwx,u:intern:rx /srv/shared', 'chmod 3770 /srv/shared', 'touch minutes.txt'],
     'symlink': ['ln -s releases/v2 current'],
     'write-file': ['echo "Hello, Linux!" > hello.txt'],
     'append-log': ['echo "backup done" >> log.txt'],

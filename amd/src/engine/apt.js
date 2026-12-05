@@ -43,6 +43,8 @@ export const CATALOG = {
         commands: ['hello'], description: 'example package based on GNU hello'},
     'libtext-charwidth-perl': {version: '0.04-11build3', arch: 'amd64', section: 'main', download: 9300, size: 43,
         installed: false, commands: [], description: 'get display widths of characters on the terminal'},
+    nginx: {version: '1.24.0-2ubuntu7', arch: 'amd64', section: 'main', download: 521000, size: 1596, installed: true,
+        commands: ['nginx'], bin: '/usr/sbin', service: 'nginx', description: 'small, powerful, scalable web/proxy server'},
     quota: {version: '4.06-1build4', arch: 'amd64', section: 'main', download: 214000, size: 1210, installed: true,
         commands: ['quota', 'setquota', 'repquota'], description: 'disk quota management tools'},
     rsync: {version: '3.2.7-1ubuntu1', arch: 'amd64', section: 'main', download: 435000, size: 733, installed: true,
@@ -68,6 +70,94 @@ const filesOf = (name) => {
     return ['/.', '/usr', bin, ...p.commands.map((c) => `${bin}/${c}`), '/usr/share', '/usr/share/doc',
         `/usr/share/doc/${name}`, `/usr/share/doc/${name}/copyright`];
 };
+
+/** The first bytes of the file of a program: they name the command that the file runs. */
+const PROGRAM = /^\u007fELF ShellLab program ([a-z0-9._+-]+)\n$/;
+
+const programText = (command) => `\u007fELF ShellLab program ${command}\n`;
+
+const copyrightText = (name) => `The package ${name} is simulated by ShellLab.\n`;
+
+/**
+ * The command that a file runs when it is a program of a package (or a copy of one), otherwise null.
+ *
+ * @param {string} content
+ * @returns {string|null}
+ */
+export const programCommand = (content) => {
+    const m = PROGRAM.exec(content);
+    return m ? m[1] : null;
+};
+
+/**
+ * What a package puts into the file system.
+ *
+ * @param {string} name
+ * @returns {{path: string, text: string, mode: number}[]}
+ */
+const contentsOf = (name) => {
+    const p = CATALOG[name];
+    return [...p.commands.map((c) => ({path: `${p.bin || '/usr/bin'}/${c}`, text: programText(c), mode: 0o755})),
+        {path: `/usr/share/doc/${name}/copyright`, text: copyrightText(name), mode: 0o644}];
+};
+
+/**
+ * Change the file system as root.
+ *
+ * @param {Object} vfs
+ * @param {Function} fn
+ */
+const asRoot = (vfs, fn) => {
+    const saved = [vfs.uid, vfs.gid];
+    vfs.uid = 0;
+    vfs.gid = 0;
+    try {
+        fn();
+    } finally {
+        [vfs.uid, vfs.gid] = saved;
+    }
+};
+
+/**
+ * Write the files of a package; a file that is already there is left alone.
+ *
+ * @param {Object} vfs
+ * @param {string} name
+ */
+const unpack = (vfs, name) => asRoot(vfs, () => {
+    for (const file of contentsOf(name)) {
+        let directory = '';
+        for (const part of file.path.split('/').slice(1, -1)) {
+            directory += `/${part}`;
+            if (!vfs.exists(directory, '/')) {
+                vfs.mkdir(directory, '/', 0o755).mode = 0o755;
+            }
+        }
+        if (!vfs.exists(file.path, '/', false)) {
+            const node = vfs.writeFile(file.path, '/', '');
+            node.mode = file.mode;
+            vfs.setSystemContent(node, file.text);
+        }
+    }
+});
+
+/**
+ * Delete the files of a package that nobody changed, and its documentation directory when it is empty.
+ *
+ * @param {Object} vfs
+ * @param {string} name
+ */
+const erase = (vfs, name) => asRoot(vfs, () => {
+    for (const file of contentsOf(name)) {
+        if (vfs.exists(file.path, '/', false) && vfs.get(file.path, '/', false).content === file.text) {
+            vfs.unlink(file.path, '/');
+        }
+    }
+    const doc = `/usr/share/doc/${name}`;
+    if (vfs.exists(doc, '/', false) && !vfs.entries(vfs.get(doc, '/')).length) {
+        vfs.rmdir(doc, '/');
+    }
+});
 
 /**
  * "47.1 kB" as apt prints sizes (powers of 1000).
@@ -97,8 +187,10 @@ export class Packages {
         /** Implementations of the commands of packages that are not installed. */
         this.stash = {};
         for (const name of NAMES) {
-            this.installed[name] = false;
-            if (!CATALOG[name].installed) {
+            if (CATALOG[name].installed) {
+                this.add(name);
+            } else {
+                this.installed[name] = false;
                 this.remove(name);
             }
         }
@@ -118,6 +210,7 @@ export class Packages {
      */
     add(name, auto = false) {
         this.installed[name] = auto;
+        unpack(this.sh.vfs, name);
         for (const command of CATALOG[name].commands) {
             if (this.stash[command]) {
                 this.sh.commands[command] = this.stash[command];
@@ -130,7 +223,13 @@ export class Packages {
      * @param {string} name
      */
     remove(name) {
+        const service = CATALOG[name].service;
+        if (service && this.has(name)) {
+            this.sh.services.stop(service);
+            this.sh.services.units[service].enabled = false;
+        }
         delete this.installed[name];
+        erase(this.sh.vfs, name);
         for (const command of CATALOG[name].commands) {
             if (this.sh.commands[command]) {
                 this.stash[command] = this.sh.commands[command];
@@ -328,7 +427,15 @@ const install = (ctx, names, yes) => {
                 `Preparing to unpack .../${n}_${p.version.replace(':', '%3a')}_${p.arch}.deb ...\n` +
                 `Unpacking ${n} (${p.version}) ...\n`);
         }
-        added.forEach((n) => out(`Setting up ${n} (${CATALOG[n].version}) ...\n`));
+        for (const n of added) {
+            out(`Setting up ${n} (${CATALOG[n].version}) ...\n`);
+            // As on Ubuntu, a new service is enabled and started.
+            const service = CATALOG[n].service;
+            if (service) {
+                ctx.shell.services.units[service].enabled = true;
+                ctx.shell.services.start(service);
+            }
+        }
     });
 };
 

@@ -45,7 +45,7 @@ import {gpgCommands} from './builtins_gpg';
 import {rsync} from './rsync';
 import {Services, serviceCommands} from './services';
 import {Disks, diskCommands} from './disks';
-import {Packages, aptCommands} from './apt';
+import {Packages, aptCommands, programCommand} from './apt';
 import {crontabError, cronCommands, runDueJobs, setupCron} from './cron';
 import {machineCommands} from './builtins_machine';
 import {userCommands, syncAccounts} from './builtins_users';
@@ -1217,6 +1217,11 @@ export class Shell {
             return this.guard(ctx, impl);
         }
         if (name.includes('/')) {
+            const program = this.programAt(name);
+            if (program) {
+                ctx.name = program;
+                return this.guard(ctx, this.commands[program]);
+            }
             return this.runPath(name, argv.slice(1), fds, reader, true);
         }
         const found = this.findInPath(name);
@@ -1325,6 +1330,23 @@ export class Shell {
             }
         }
         return null;
+    }
+
+    /**
+     * The installed command that a path runs, when the file is the program of a package and may be executed.
+     *
+     * @param {string} path
+     * @returns {string|null}
+     */
+    programAt(path) {
+        try {
+            const node = this.vfs.get(path, this.cwd);
+            const command = node.type === 'file' && this.vfs.can(node, 1) ? programCommand(node.content) : null;
+            return command && Object.prototype.hasOwnProperty.call(this.commands, command) ? command : null;
+        } catch (e) {
+            // The caller reports why the path cannot be run.
+            return null;
+        }
     }
 
     /**

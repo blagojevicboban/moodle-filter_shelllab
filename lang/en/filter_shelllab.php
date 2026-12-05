@@ -301,6 +301,8 @@ $string['preset_sed-config_task'] = 'Use sed to change every "debug=true" in "ap
 $string['preset_sed-config_title'] = 'Change a setting';
 $string['preset_service-manage_task'] = 'The web server nginx does not start. Find the reason (systemctl status, journalctl -u nginx or nginx -t), correct /etc/nginx/nginx.conf, start nginx and enable it so that it starts at boot. Also start the SSH server (ssh) and enable it. You need sudo.';
 $string['preset_service-manage_title'] = 'Managing services';
+$string['preset_shared-folder-acl_task'] = 'The folder /srv/shared is the working folder of a team. Give user "ana" rwx and user "intern" r-x on it, and rw- for "ana" and r-- for "intern" on report.txt. Set a default ACL so that new files give the same two users rwx and r-x. Set the setgid and sticky bits with full rights for the owner and the group and none for others (3770), then create minutes.txt.';
+$string['preset_shared-folder-acl_title'] = 'Shared folder with ACL';
 $string['preset_shared-folder_task'] = 'Set the folder "shared" to rwxr-x--- and both files in it to rw-r-----.';
 $string['preset_shared-folder_title'] = 'Shared folder';
 $string['preset_sort-unique_task'] = 'Write the names from "visitors.txt" into "unique.txt", sorted alphabetically and each name only once.';

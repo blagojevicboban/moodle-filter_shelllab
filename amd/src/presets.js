@@ -101,6 +101,26 @@ export const PRESETS = {
             {type: 'file_mode', path: `${H}/shared/plan.txt`, expected: '0640'},
         ],
     },
+    'shared-folder-acl': {
+        cwd: '/srv/shared',
+        files: {
+            '/home/ana': {type: 'dir', owner: 'ana', mode: '0750'},
+            '/home/intern': {type: 'dir', owner: 'intern', mode: '0750'},
+            '/srv/shared': {type: 'dir', mode: '0750'},
+            '/srv/shared/report.txt': {content: 'Quarterly report\n', mode: '0640'},
+        },
+        assertions: [
+            {type: 'file_mode', path: '/srv/shared', expected: '3770'},
+            {type: 'file_acl', path: '/srv/shared', expected: 'user:ana:rwx'},
+            {type: 'file_acl', path: '/srv/shared', expected: 'user:intern:r-x'},
+            {type: 'file_acl', path: '/srv/shared', expected: 'default:user:ana:rwx'},
+            {type: 'file_acl', path: '/srv/shared', expected: 'default:user:intern:r-x'},
+            {type: 'file_acl', path: '/srv/shared/report.txt', expected: 'user:ana:rw-'},
+            {type: 'file_acl', path: '/srv/shared/report.txt', expected: 'user:intern:r--'},
+            {type: 'file_acl', path: '/srv/shared/minutes.txt', expected: 'user:ana:rwx'},
+            {type: 'file_acl', path: '/srv/shared/minutes.txt', expected: 'user:intern:r-x'},
+        ],
+    },
     'symlink': {
         files: {[`${H}/releases/v1/app.txt`]: 'version 1\n', [`${H}/releases/v2/app.txt`]: 'version 2\n'},
         assertions: [
