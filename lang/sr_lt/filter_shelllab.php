@@ -301,6 +301,8 @@ $string['preset_sed-config_task'] = 'Pomoću komande "sed" promeni svako "debug=
 $string['preset_sed-config_title'] = 'Promena podešavanja';
 $string['preset_service-manage_task'] = 'Veb server nginx neće da se pokrene. Pronađi razlog (systemctl status, journalctl -u nginx ili nginx -t), ispravi /etc/nginx/nginx.conf, pokreni nginx i uključi ga tako da se pokreće pri podizanju sistema. Pokreni i SSH server (ssh) i uključi ga. Potreban je sudo.';
 $string['preset_service-manage_title'] = 'Upravljanje servisima';
+$string['preset_shared-folder-acl_task'] = 'Folder /srv/shared je radni folder tima. Daj na njemu korisniku "ana" prava rwx, a korisniku "intern" r-x, a na report.txt "ana" rw- i "intern" r--. Postavi podrazumevani (default) ACL da novi fajlovi istim korisnicima daju rwx i r-x. Postavi setgid i sticky bit sa punim pravima za vlasnika i grupu i bez prava za ostale (3770), pa napravi minutes.txt.';
+$string['preset_shared-folder-acl_title'] = 'Deljeni direktorijum uz ACL';
 $string['preset_shared-folder_task'] = 'Podesi dozvole direktorijuma "shared" na rwxr-x---, a oba fajla u njemu na rw-r-----.';
 $string['preset_shared-folder_title'] = 'Deljeni direktorijum';
 $string['preset_sort-unique_task'] = 'Upiši imena iz "visitors.txt" u "unique.txt", sortirana po abecedi i svako ime samo jednom.';

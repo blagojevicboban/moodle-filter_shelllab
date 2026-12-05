@@ -8,7 +8,7 @@ server.
 Linux commands, the full Git workflow (`diff`, `show`, `log --graph`, `reset`, `restore`, `revert`, `tag`, `mv`, `rm`,
 `commit --amend`, `reflog`, bare remotes with `clone`/`remote`/`fetch`/`pull`/`push`, `cherry-pick`, `rebase`, `stash`,
 `.gitignore` with `check-ignore` and `clean`, `describe`), a terminal with colours, Tab completion and history search, a
-file tree, a live SVG Git commit graph, the nano editor and 52 ready exercises (41 Linux + 11 Git) with a Check button.
+file tree, a live SVG Git commit graph, the nano editor and 53 ready exercises (42 Linux + 11 Git) with a Check button.
 
 ## What it has
 
@@ -60,9 +60,9 @@ file tree, a live SVG Git commit graph, the nano editor and 52 ready exercises (
 
 ## Ready exercises
 
-A scenario with `"preset": "<id>"` loads one of 52 exercises (41 Linux and 11 Git) with its files, task text and checks;
+A scenario with `"preset": "<id>"` loads one of 53 exercises (42 Linux and 11 Git) with its files, task text and checks;
 the Check button shows which checks pass. Linux ids: `first-steps`, `navigate`, `organize`, `backup-copy`, `cleanup`,
-`make-executable`, `shared-folder`, `symlink`, `write-file`, `append-log`, `grep-errors`, `count-lines`, `sort-unique`,
+`make-executable`, `shared-folder`, `shared-folder-acl`, `symlink`, `write-file`, `append-log`, `grep-errors`, `count-lines`, `sort-unique`,
 `top-visitor`, `cut-column`, `sed-config`, `awk-total`, `find-logs`, `script-greet`, `script-backup`, `users-groups`,
 `archive`, `acl-project`, `number-systems`, `user-quota`, `hash-verify`, `base64-codec`, `openssl-encrypt`, `openssl-self-signed`, `openssl-tls-check`, `gpg-sign-pair`,
 `backup-restore`,

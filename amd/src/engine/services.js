@@ -157,7 +157,17 @@ export class Services {
      */
     find(text) {
         const name = String(text).replace(/\.service$/, '');
-        return Object.prototype.hasOwnProperty.call(UNITS, name) ? name : null;
+        return Object.prototype.hasOwnProperty.call(UNITS, name) && this.installed(name) ? name : null;
+    }
+
+    /**
+     * Is the package of a unit installed? Only nginx can be removed.
+     *
+     * @param {string} name
+     * @returns {boolean}
+     */
+    installed(name) {
+        return name !== 'nginx' || !this.sh.packages || this.sh.packages.has('nginx');
     }
 
     /**
@@ -317,7 +327,7 @@ export class Services {
      * @returns {Array<{name: string, active: string, enabled: boolean}>}
      */
     list() {
-        return Object.keys(this.units).sort()
+        return Object.keys(this.units).filter((name) => this.installed(name)).sort()
             .map((name) => ({name, active: this.units[name].state, enabled: this.units[name].enabled}));
     }
 }

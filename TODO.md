@@ -87,8 +87,6 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
 ### S4: Sistemska administracija na Linux-u (`0.5.0`, M)
 
 - **Diskovi** (urađeni, preseti `disk-partition` i `mount-fstab`): ostaju proširene i logičke particije, GPT i swap.
-- **Deljeni direktorijum**: grupa + `chmod g+s` + sticky bit (postoji `shared-folder`; dopuniti ACL varijantom).
-- **Paketi** (urađeni, preset `package-install`): ostaju fajlovi paketa u VFS-u i paket `nginx` povezan sa servisima.
 - **`bc`, `free`, `uptime`, `who`, `w`, `last`, `lscpu`, `ip`, `ping`** su urađeni (mreža je izmišljena: odgovaraju samo
   mašina i mrežni prolaz; jedina prijava je prijava učenika).
 - **Rezervne kopije i oporavak** (`rsync`, `tar --listed-incremental`, `crontab`, `/etc/crontab` i `/etc/cron.d`) su

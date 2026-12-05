@@ -70,3 +70,33 @@ test('dpkg lists packages, their files and owners', () => {
     assert.match(sh.run('dpkg -s tree').out, /^Status: install ok installed$/m);
     assert.equal(sh.run('dpkg -s cowsay').code, 1);
 });
+
+test('installed packages have their files; removing takes them away', () => {
+    const sh = buildShell({schema: 'shelllab-v1'});
+    assert.equal(sh.run('ls /usr/bin/bc /usr/sbin/nginx /usr/share/doc/bc/copyright').code, 0);
+    assert.equal(sh.run('echo "2*21" | /usr/bin/bc').out, '42\n');
+    assert.equal(sh.run('ls /usr/bin/hello').code, 2);
+    sh.run('sudo apt install hello');
+    assert.equal(sh.run('/usr/bin/hello').out, 'Hello, world!\n');
+    sh.run('cp /usr/bin/hello ~/greet');
+    assert.equal(sh.run('./greet').out, 'Hello, world!\n');
+    sh.run('sudo apt remove -y hello');
+    assert.equal(sh.run('ls /usr/bin/hello /usr/share/doc/hello').code, 2);
+    assert.equal(sh.run('./greet').code, 127);
+    // A file that replaced a program is an ordinary script.
+    sh.run('echo "echo mine" | sudo tee /usr/bin/bc');
+    assert.equal(sh.run('/usr/bin/bc').out, 'mine\n');
+});
+
+test('the nginx service belongs to the nginx package', () => {
+    const sh = buildShell({schema: 'shelllab-v1'});
+    sh.run('sudo systemctl start nginx');
+    assert.equal(sh.run('sudo apt remove -y nginx').code, 0);
+    assert.equal(sh.run('systemctl status nginx').err, 'Unit nginx.service could not be found.\n');
+    assert.doesNotMatch(sh.run('systemctl status').out, /nginx/);
+    assert.equal(sh.run('sudo systemctl start nginx').code, 5);
+    assert.equal(sh.run('nginx -t').code, 127);
+    assert.equal(sh.run('sudo apt install nginx').code, 0);
+    assert.equal(sh.run('systemctl is-active nginx').out, 'active\n');
+    assert.equal(sh.run('systemctl is-enabled nginx').out, 'enabled\n');
+});
