@@ -22,7 +22,7 @@
  */
 
 import {FsError, ERRORS} from './vfs';
-import {utf8, concatBytes} from './sha1';
+import {utf8, concatBytes, bytesToText} from './sha1';
 import {getopt, badOption} from './common';
 import {readAll, plainLines} from './builtins_text2';
 
@@ -156,7 +156,7 @@ const xxd = (ctx) => {
     if (input.text === null) {
         return 2;
     }
-    const out = o.r ? new TextDecoder().decode(xxdRevert(input.text, o)) : xxdDump(utf8(input.text), o);
+    const out = o.r ? bytesToText(xxdRevert(input.text, o)) : xxdDump(utf8(input.text), o);
     if (target === undefined || target === '-') {
         ctx.out(out);
         return 0;

@@ -142,18 +142,19 @@ Windows VM-ovima. Predlog: režim `mode: "windows"` sa `cmd` podskupom (`dir`, `
 
 Plan na početku proverava rad iz Linux komandne linije i koristi Kali. ShellLab može da pokrije bezbedni deo:
 
-- **GnuPG i OpenSSL podskup**: `gpg --gen-key/--export/--import/--sign/--verify/--encrypt/--decrypt`, `openssl
-  genrsa/req/x509/s_client` (s_client nad simuliranim serverom), `openssl enc -aes-256-cbc`; sve nad VFS-om, kripto
-  preko WebCrypto. Povezano sa `moodle-filter_cyberlab/TODO.md` C4 (pregled sertifikata).
+- **GnuPG i OpenSSL podskup** (OpenSSL urađen: `dgst`, `enc`, `base64`, `rand`, `genrsa`, `genpkey`, `rsa`, `pkey`,
+  `req`, `x509`, `verify`; kripto je sinhroni JavaScript, jer je WebCrypto asinhron): ostaju `openssl s_client` (nad
+  simuliranim serverom) i `gpg --gen-key/--export/--import/--sign/--verify/--encrypt/--decrypt`. Povezano sa
+  `moodle-filter_cyberlab/TODO.md` C4 (pregled sertifikata).
 - **Najmanje privilegije** (urađeno: `/etc/sudoers`, `sudo -l`, `visudo`, provera `sudo_allowed`, preseti
   `sudo-least-privilege` i `privesc-find-fix`): ostaju `su` i lozinka za `sudo`.
 - Mrežni alati (`nmap`, `tcpdump`, `arpspoof`) idu u NetLab, ne ovde.
 
 ### S8: Bezbednosne komande (`0.5.0`, M)
 
-Heševi (`md5sum`, `sha1sum`, `sha256sum`), `base64`, `xxd`, `od` i preseti `hash-verify`, `base64-codec` su urađeni.
-Ostaje: gore navedene komande, diferencijalni testovi prema pravim `coreutils`, `gpg` i `openssl` gde je izlaz
-determinističan (`enc` sa fiksnim IV i ključem), preseti `gpg-sign-pair`, `openssl-self-signed`.
+Heševi (`md5sum`, `sha1sum`, `sha256sum`), `base64`, `xxd`, `od`, `openssl` (sa diferencijalnim testovima) i preseti
+`hash-verify`, `base64-codec`, `openssl-encrypt`, `openssl-self-signed` su urađeni.
+Ostaje: `openssl s_client`, `gpg` sa diferencijalnim testovima gde je izlaz determinističan i preset `gpg-sign-pair`.
 
 ---
 

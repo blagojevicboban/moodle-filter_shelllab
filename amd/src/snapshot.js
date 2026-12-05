@@ -41,12 +41,12 @@ const quotaField = (sh) => {
 };
 
 /**
- * The snapshot of a shell.
+ * The snapshot of a shell, with binary data as it is.
  *
  * @param {Object} sh the Shell
  * @returns {Object}
  */
-export const buildSnapshot = (sh) => {
+const rawSnapshot = (sh) => {
     const files = {};
     for (const [rel, e] of Object.entries(sh.dump('/'))) {
         if (e.type === 'dir' && SYSTEM_DIRS.has(rel) && e.owner === 'root') {
@@ -107,6 +107,18 @@ export const buildSnapshot = (sh) => {
         packages: sh.packages.list(),
     };
 };
+
+// A byte of binary data that is not UTF-8 is a lone surrogate in the engine; JSON readers (PHP) refuse those.
+const readable = (key, value) => (typeof value === 'string'
+    ? value.replace(/[\udc80-\udcff]/gu, '�') : value);
+
+/**
+ * The snapshot of a shell; bytes of binary files that are not text become U+FFFD.
+ *
+ * @param {Object} sh the Shell
+ * @returns {Object}
+ */
+export const buildSnapshot = (sh) => JSON.parse(JSON.stringify(rawSnapshot(sh), readable));
 
 /**
  * The snapshot as JSON, or null when it is larger than the limit.

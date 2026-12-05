@@ -284,6 +284,27 @@ export const PRESETS = {
             {type: 'command_used', command: 'base64'},
         ],
     },
+    'openssl-encrypt': {
+        files: {
+            [`${H}/secret.txt.enc`]: 'U2FsdGVkX1+EQ0Cqg4Ry65v3kPVHaykopOaSm7hY9cI1f3aqzDPTmXUPW3CYSnqp\n',
+            [`${H}/note.txt`]: 'The new door code is 7305.\n',
+        },
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/secret.txt`, expected: 'The server room code is 4821.'},
+            {type: 'file_content_regex', path: `${H}/note.txt.enc`, pattern: '^U2FsdGVkX1'},
+            {type: 'command_used', pattern: '\\bopenssl\\b.*-pbkdf2'},
+        ],
+    },
+    'openssl-self-signed': {
+        files: {},
+        assertions: [
+            {type: 'file_content_regex', path: `${H}/tls/server.key`, pattern: 'BEGIN (ENCRYPTED )?PRIVATE KEY'},
+            {type: 'file_mode', path: `${H}/tls/server.key`, expected: '600'},
+            {type: 'file_content_regex', path: `${H}/tls/server.crt`, pattern: 'BEGIN CERTIFICATE'},
+            {type: 'file_content_regex', path: `${H}/tls/info.txt`, pattern: 'subject=.*CN ?= ?lab01'},
+            {type: 'command_used', pattern: '\\bopenssl\\s+req\\b'},
+        ],
+    },
     'backup-restore': {
         files: {
             [`${H}/project/notes.txt`]: 'Meeting on Monday\n',

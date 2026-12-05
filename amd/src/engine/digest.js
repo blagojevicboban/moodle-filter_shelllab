@@ -23,6 +23,8 @@
 
 /* eslint-disable no-bitwise */
 
+import {sha1, concatBytes, hexToBytes} from './sha1';
+
 /**
  * Pad a message to whole 64-byte blocks and write its length in bits.
  *
@@ -141,4 +143,57 @@ export const sha256 = (bytes) => {
         });
     }
     return h.map((v) => v.toString(16).padStart(8, '0')).join('');
+};
+
+const HASHES = {md5, sha1, sha256};
+
+/**
+ * A digest as bytes.
+ *
+ * @param {string} name md5, sha1 or sha256
+ * @param {Uint8Array} bytes
+ * @returns {Uint8Array}
+ */
+export const digestBytes = (name, bytes) => hexToBytes(HASHES[name](bytes));
+
+/**
+ * HMAC (RFC 2104).
+ *
+ * @param {string} name md5, sha1 or sha256
+ * @param {Uint8Array} key
+ * @param {Uint8Array} message
+ * @returns {Uint8Array}
+ */
+export const hmac = (name, key, message) => {
+    const block = new Uint8Array(64);
+    block.set(key.length > 64 ? digestBytes(name, key) : key);
+    const inner = digestBytes(name, concatBytes([block.map((b) => b ^ 0x36), message]));
+    return digestBytes(name, concatBytes([block.map((b) => b ^ 0x5c), inner]));
+};
+
+/**
+ * PBKDF2 (RFC 8018).
+ *
+ * @param {string} name md5, sha1 or sha256
+ * @param {Uint8Array} password
+ * @param {Uint8Array} salt
+ * @param {number} iterations
+ * @param {number} length bytes of the key
+ * @returns {Uint8Array}
+ */
+export const pbkdf2 = (name, password, salt, iterations, length) => {
+    const parts = [];
+    for (let block = 1, have = 0; have < length; block++) {
+        let u = hmac(name, password, concatBytes([salt, new Uint8Array([0, 0, block >> 8, block & 255])]));
+        const t = u.slice();
+        for (let i = 1; i < iterations; i++) {
+            u = hmac(name, password, u);
+            for (let k = 0; k < t.length; k++) {
+                t[k] ^= u[k];
+            }
+        }
+        parts.push(t);
+        have += t.length;
+    }
+    return concatBytes(parts).slice(0, length);
 };

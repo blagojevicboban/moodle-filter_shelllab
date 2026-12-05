@@ -102,6 +102,8 @@ export const byteLength = (text) => {
         } else if (c >= 0xd800 && c <= 0xdbff) {
             n += 4;
             i++;
+        } else if (c >= 0xdc80 && c <= 0xdcff) {
+            n += 1;
         } else {
             n += 3;
         }
