@@ -5763,5 +5763,315 @@
     "content": "bb\n"
    }
   }
+ },
+ "openssl-dgst": {
+  "out": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)\nSHA256(a.txt)= 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03\nSHA1(a.txt)= f572d396fae9206628714fb2ce00f72e94f2258f\nSHA1(u.txt)= 588a4519b4f1fe6569bfd0e01f05fc55fccc2c94\nMD5(stdin)= b1946ac92492d2347c6235b4d2611184\n5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03 *a.txt\n93f6e5def74d7e939b6daa541a8a7ce2ec2a628107ea47bad4c740b1739a17ab *n.txt\nMD5(a.txt)= b1946ac92492d2347c6235b4d2611184\nHMAC-SHA2-256(a.txt)= 8e384ff349a3d90f2c7837b0d76de8f81c6e85b390ed38905f521ae77cb9a29a\nHMAC-SHA1(u.txt)= 7d6fc8a8f9793dd5d3f32973126add3db40bb54c\nHMAC-MD5(a.txt)= 3a0d84462bf1ec6273a5731bf9984234\n5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6\nbe03\n1\n1\n",
+  "err": "Invalid command 'nosuch'; type \"help\" for a list.\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n"
+   },
+   "s.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "SHA1(a.txt)= f572d396fae9206628714fb2ce00f72e94f2258f\n"
+   },
+   "u.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "čćž ✓\n"
+   }
+  }
+ },
+ "openssl-base64": {
+  "out": "MQoyCjMKNAo1CjYKNwo4CjkKMTAKMTEKMTIKMTMKMTQKMTUKMTYKMTcKMTgKMTkK\nMjAKMjEKMjIKMjMKMjQKMjUKMjYKMjcKMjgKMjkKMzAKMzEKMzIKMzMKMzQKMzUK\nMzYKMzcKMzgKMzkKNDAK\nMQoyCjMKNAo1CjYKNwo4CjkKMTAKMTEKMTIKMTMKMTQKMTUKMTYKMTcKMTgKMTkKMjAKMjEKMjIKMjMKMjQKMjUKMjYKMjcKMjgKMjkKMzAKMzEKMzIKMzMKMzQKMzUKMzYKMzcKMzgKMzkKNDAK\n298e3f842e8329c42b1b88a64a818754  -\n298e3f842e8329c42b1b88a64a818754  n.txt\nhello\nxI3Eh8W+IOKckwo=\nčćž ✓\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n"
+   },
+   "u.b64": {
+    "type": "file",
+    "mode": 420,
+    "content": "xI3Eh8W+IOKckwo=\n"
+   },
+   "u.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "čćž ✓\n"
+   }
+  }
+ },
+ "openssl-enc": {
+  "out": "3GN5+WhfxhQVBB1uS4Xmbg==\n112 n.enc\nb1f1d4a7c69cc44dad80c745f6ac74126259208003a73c14f15b3ad0324a12a7  n.enc\n298e3f842e8329c42b1b88a64a818754  -\nMgLrPqge+UCqPPLmjWv1nQ==\n00000000: 21b8 e788 79f8 1dd6 10d6 13fb 4f68 fccb  !...y.......Oh..\nsalt=0102030405060708\nkey=C3C306682C89AF8BB395A60A0863F179947EDE6CB0B8FAB5317C7B44FF586789\niv =DC12E2F3A66323470A8CF09140441553\n39\n40\nEQcDEBcyUapxk49lQimnJw==\nn1mBenOAifl+Jr00328TYA==\nLgQnBO8wnEnHZnU90YogfQ==\nRrnS3UdBv5gR96MGgVwevw==\n",
+  "err": "*** WARNING : deprecated key derivation used.\nUsing -iter or -pbkdf2 would be better.\nhex string is too short, padding with zero bytes to length\nhex string is too short, padding with zero bytes to length\n",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "n.enc": {
+    "type": "file",
+    "mode": 420,
+    "content": "5�$%�;��װ.򫉝��s\u001b�%n�N��N�\u0007g0Jt�7\tz�6�\u0006,�\u001fA��%\r�Y�R��\u0019�\u0018�(�T>K>0�Ku���}%{�5I\u0013��[b\u0002%\u00115%�m�_��\t�5�5���h�l%�lO��e"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n"
+   },
+   "pwf": {
+    "type": "file",
+    "mode": 420,
+    "content": "pw\n"
+   },
+   "u.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "čćž ✓\n"
+   }
+  }
+ },
+ "openssl-enc-salted": {
+  "out": "128 n.enc\nSalted__\n40\n1\nerror reading input file\nbad magic number\n298e3f842e8329c42b1b88a64a818754  -\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n"
+   },
+   "u.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "čćž ✓\n"
+   }
+  }
+ },
+ "openssl-sign": {
+  "out": "-----BEGIN PUBLIC KEY-----\nMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDddYm/6vlAxrn/H0TvfGHaONs6\nJmbcSVeeiweHMbvP+peNYusKRGN5GwPP/+3gLSPKnARNkhCZPfdu9XbscD1IzAXx\nXTh6fvJa7Q2CufeZgh5dvIaK9xq0YsxTiLXB/kheyTRo/nbNEAJusTyIhzGX7mZm\nie2pgPtY9u9L7fEqPQIDAQAB\n-----END PUBLIC KEY-----\n3LTSp9h/7qRgV6OjXlfWx7crVwLKSFtiJJlXDTgEQSXAhUbJsXI6E0WFoPNw6P54\nu6LIOTpSF21W1Jc+7W2Cckosh58XW6jN+j05OKtRg8EhRRdle4xO9ZfKpRv5Dalt\nmjSTXKf0Aq4rv+c5FM+iyoskTpz1I/Wu3uG0iTzKDk4=\nVerified OK\nRSA-MD5(a.txt)= bf7a5dabfe08f1961d608e1e7261e511ff69d0240e4468e206c21c49c5c8af6d11429726f8a17e2447a0c9af18c3893b9da138b5a728d0da60572d81d392cf4f528ca542b814027682be4f215bf9ddc943af66dda0a91eb1c7b91cf3ea30a486bacdee2569b776b142dac4a2b76c2f033069114eae2e6ad700f023d8e265382e\nc0018a384dab20bc16049858554a8c4c86786234ae424d5cb7b482132237324b  s1\n156741668a20abbd40a77dc51965e673f18141be5c316dffc7dfc7b76b81b932  s2\n128 s2\nVerified OK\nVerification failure\n1\n1\n1\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hello\nx\n"
+   },
+   "k.pem": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PRIVATE KEY-----\nMIICeQIBADANBgkqhkiG9w0BAQEFAASCAmMwggJfAgEAAoGBAN11ib/q+UDGuf8f\nRO98Ydo42zomZtxJV56LB4cxu8/6l41i6wpEY3kbA8//7eAtI8qcBE2SEJk99271\nduxwPUjMBfFdOHp+8lrtDYK595mCHl28hor3GrRizFOItcH+SF7JNGj+ds0QAm6x\nPIiHMZfuZmaJ7amA+1j270vt8So9AgMBAAECgYEA24vpyvycrA4XWIfcZHtv2tJg\n6+4kLSD8ny1/ghTY95+b3UwCbYRNBUO17N/xKDw37mXrkidLE1CuWy83/cBrz0Ya\nLZlHf7qA1PgHMzGN4zZPHPyKDu6IBQYHJ4EqoQNxUmXsfA4o4UgY2tJZSo/sE1cL\nRLogjGnhOd/JOVjA+6ECQQD3XK2VGKYpAVnxbKu/rAfRt9KXWny4TWKHctsU37TI\ntQkE306SCkCg9PqGb+QZs1VUFXd8RWIkwDS59ZOzSA/lAkEA5TFMT319CUQ4K5F5\n2QABJjM0i2ObYLIsY5wFzXrDjfII7oJONRFw6ldrfnQoOipXIH51wpBE1DdQCJ8T\nChqbeQJBAM8W3RAM4ddElVtkwmkmiilOf1VNYUsfJlUFmFriasT5o0Jb/biQMslO\nL4trk4jctZw+mJkGsYLZE4t4CJ64vu0CQQCJpOy+hI/WQ9k0GT9DWqRWC8SPvfdv\nwDG2dNprSEIvel9w1mMfreTRaEUPgbUzEYCX7DrO6ZPcm4d+VgK6O7aJAkEA3Byh\nwb0A4O9UJL0YBEIl4B885TC6RadkC44b49vzER96n8U3df8N++WZ/hkDy/DRA/2Z\nbo0H4LD3QxkZ7uP+OA==\n-----END PRIVATE KEY-----\n"
+   },
+   "n.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n"
+   },
+   "p.pem": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PUBLIC KEY-----\nMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDddYm/6vlAxrn/H0TvfGHaONs6\nJmbcSVeeiweHMbvP+peNYusKRGN5GwPP/+3gLSPKnARNkhCZPfdu9XbscD1IzAXx\nXTh6fvJa7Q2CufeZgh5dvIaK9xq0YsxTiLXB/kheyTRo/nbNEAJusTyIhzGX7mZm\nie2pgPtY9u9L7fEqPQIDAQAB\n-----END PUBLIC KEY-----\n"
+   },
+   "s1": {
+    "type": "file",
+    "mode": 420,
+    "content": "K�D�g��l��Ay#\b�sw@��i�e�\u0018b!C�P�d��_���0MW��\u001d\u0007���\u001bO��\u0015���nW\u001f�5��\u0000�*�:\b|w��>\u0003\u0003��2�}�\u0012\u0016Q�v@�A\u0007_���D�A�y̒�I�_½ښm\u0013�M�:\u0019&�;r\t!5"
+   },
+   "s2": {
+    "type": "file",
+    "mode": 420,
+    "content": "ܴҧ��`W��^W�Ƿ+W\u0002�H[b$�W\r8\u0004A%��Fɱr:\u0013E���p��x���9:R\u0017mVԗ>�m�rJ,��\u0017[���=98�Q��!E\u0017e{�N��ʥ\u001b�\r�m�4�\\��\u0002�+��9\u0014Ϣʋ$N��#���ᴉ<�\u000eN"
+   },
+   "u.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "čćž ✓\n"
+   }
+  }
+ },
+ "openssl-keys": {
+  "out": "Modulus=DD7589BFEAF940C6B9FF1F44EF7C61DA38DB3A2666DC49579E8B078731BBCFFA978D62EB0A4463791B03CFFFEDE02D23CA9C044D9210993DF76EF576EC703D48CC05F15D387A7EF25AED0D82B9F799821E5DBC868AF71AB462CC5388B5C1FE485EC93468FE76CD10026EB13C88873197EE666689EDA980FB58F6EF4BEDF12A3D\nPrivate-Key: (1024 bit, 2 primes)\nmodulus:\n    00:dd:75:89:bf:ea:f9:40:c6:b9:ff:1f:44:ef:7c:\n    61:da:38:db:3a:26:66:dc:49:57:9e:8b:07:87:31:\n    bb:cf:fa:97:8d:62:eb:0a:44:63:79:1b:03:cf:ff:\n    ed:e0:2d:23:ca:9c:04:4d:92:10:99:3d:f7:6e:f5:\n    76:ec:70:3d:48:cc:05:f1:5d:38:7a:7e:f2:5a:ed:\n    0d:82:b9:f7:99:82:1e:5d:bc:86:8a:f7:1a:b4:62:\n    cc:53:88:b5:c1:fe:48:5e:c9:34:68:fe:76:cd:10:\n    02:6e:b1:3c:88:87:31:97:ee:66:66:89:ed:a9:80:\n    fb:58:f6:ef:4b:ed:f1:2a:3d\npublicExponent: 65537 (0x10001)\nprivateExponent:\n    00:db:8b:e9:ca:fc:9c:ac:0e:17:58:87:dc:64:7b:\n    6f:da:d2:60:eb:ee:24:2d:20:fc:9f:2d:7f:82:14:\n    d8:f7:9f:9b:dd:4c:02:6d:84:4d:05:43:b5:ec:df:\n    f1:28:3c:37:ee:65:eb:92:27:4b:13:50:ae:5b:2f:\n    37:fd:c0:6b:cf:46:1a:2d:99:47:7f:ba:80:d4:f8:\n    07:33:31:8d:e3:36:4f:1c:fc:8a:0e:ee:88:05:06:\n    07:27:81:2a:a1:03:71:52:65:ec:7c:0e:28:e1:48:\n    18:da:d2:59:4a:8f:ec:13:57:0b:44:ba:20:8c:69:\n    e1:39:df:c9:39:58:c0:fb:a1\nprime1:\n    00:f7:5c:ad:95:18:a6:29:01:59:f1:6c:ab:bf:ac:\n    07:d1:b7:d2:97:5a:7c:b8:4d:62:87:72:db:14:df:\n    b4:c8:b5:09:04:df:4e:92:0a:40:a0:f4:fa:86:6f:\n    e4:19:b3:55:54:15:77:7c:45:62:24:c0:34:b9:f5:\n    93:b3:48:0f:e5\nprime2:\n    00:e5:31:4c:4f:7d:7d:09:44:38:2b:91:79:d9:00:\n    01:26:33:34:8b:63:9b:60:b2:2c:63:9c:05:cd:7a:\n    c3:8d:f2:08:ee:82:4e:35:11:70:ea:57:6b:7e:74:\n    28:3a:2a:57:20:7e:75:c2:90:44:d4:37:50:08:9f:\n    13:0a:1a:9b:79\nexponent1:\n    00:cf:16:dd:10:0c:e1:d7:44:95:5b:64:c2:69:26:\n    8a:29:4e:7f:55:4d:61:4b:1f:26:55:05:98:5a:e2:\n    6a:c4:f9:a3:42:5b:fd:b8:90:32:c9:4e:2f:8b:6b:\n    93:88:dc:b5:9c:3e:98:99:06:b1:82:d9:13:8b:78:\n    08:9e:b8:be:ed\nexponent2:\n    00:89:a4:ec:be:84:8f:d6:43:d9:34:19:3f:43:5a:\n    a4:56:0b:c4:8f:bd:f7:6f:c0:31:b6:74:da:6b:48:\n    42:2f:7a:5f:70:d6:63:1f:ad:e4:d1:68:45:0f:81:\n    b5:33:11:80:97:ec:3a:ce:e9:93:dc:9b:87:7e:56:\n    02:ba:3b:b6:89\ncoefficient:\n    00:dc:1c:a1:c1:bd:00:e0:ef:54:24:bd:18:04:42:\n    25:e0:1f:3c:e5:30:ba:45:a7:64:0b:8e:1b:e3:db:\n    f3:11:1f:7a:9f:c5:37:75:ff:0d:fb:e5:99:fe:19:\n    03:cb:f0:d1:03:fd:99:6e:8d:07:e0:b0:f7:43:19:\n    19:ee:e3:fe:38\nRSA key ok\n-----BEGIN PUBLIC KEY-----\nMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDddYm/6vlAxrn/H0TvfGHaONs6\nJmbcSVeeiweHMbvP+peNYusKRGN5GwPP/+3gLSPKnARNkhCZPfdu9XbscD1IzAXx\nXTh6fvJa7Q2CufeZgh5dvIaK9xq0YsxTiLXB/kheyTRo/nbNEAJusTyIhzGX7mZm\nie2pgPtY9u9L7fEqPQIDAQAB\n-----END PUBLIC KEY-----\nPublic-Key: (1024 bit)\nModulus:\n    00:dd:75:89:bf:ea:f9:40:c6:b9:ff:1f:44:ef:7c:\n    61:da:38:db:3a:26:66:dc:49:57:9e:8b:07:87:31:\n    bb:cf:fa:97:8d:62:eb:0a:44:63:79:1b:03:cf:ff:\n    ed:e0:2d:23:ca:9c:04:4d:92:10:99:3d:f7:6e:f5:\n    76:ec:70:3d:48:cc:05:f1:5d:38:7a:7e:f2:5a:ed:\n    0d:82:b9:f7:99:82:1e:5d:bc:86:8a:f7:1a:b4:62:\n    cc:53:88:b5:c1:fe:48:5e:c9:34:68:fe:76:cd:10:\n    02:6e:b1:3c:88:87:31:97:ee:66:66:89:ed:a9:80:\n    fb:58:f6:ef:4b:ed:f1:2a:3d\nExponent: 65537 (0x10001)\nPrivate-Key: (1024 bit, 2 primes)\nmodulus:\n    00:dd:75:89:bf:ea:f9:40:c6:b9:ff:1f:44:ef:7c:\ncb34e16a4c7972446d3d591342b55dce  -\ncb34e16a4c7972446d3d591342b55dce  -\n1\n1\n",
+  "err": "writing RSA key\n",
+  "code": 0,
+  "tree": {
+   "k.pem": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PRIVATE KEY-----\nMIICeQIBADANBgkqhkiG9w0BAQEFAASCAmMwggJfAgEAAoGBAN11ib/q+UDGuf8f\nRO98Ydo42zomZtxJV56LB4cxu8/6l41i6wpEY3kbA8//7eAtI8qcBE2SEJk99271\nduxwPUjMBfFdOHp+8lrtDYK595mCHl28hor3GrRizFOItcH+SF7JNGj+ds0QAm6x\nPIiHMZfuZmaJ7amA+1j270vt8So9AgMBAAECgYEA24vpyvycrA4XWIfcZHtv2tJg\n6+4kLSD8ny1/ghTY95+b3UwCbYRNBUO17N/xKDw37mXrkidLE1CuWy83/cBrz0Ya\nLZlHf7qA1PgHMzGN4zZPHPyKDu6IBQYHJ4EqoQNxUmXsfA4o4UgY2tJZSo/sE1cL\nRLogjGnhOd/JOVjA+6ECQQD3XK2VGKYpAVnxbKu/rAfRt9KXWny4TWKHctsU37TI\ntQkE306SCkCg9PqGb+QZs1VUFXd8RWIkwDS59ZOzSA/lAkEA5TFMT319CUQ4K5F5\n2QABJjM0i2ObYLIsY5wFzXrDjfII7oJONRFw6ldrfnQoOipXIH51wpBE1DdQCJ8T\nChqbeQJBAM8W3RAM4ddElVtkwmkmiilOf1VNYUsfJlUFmFriasT5o0Jb/biQMslO\nL4trk4jctZw+mJkGsYLZE4t4CJ64vu0CQQCJpOy+hI/WQ9k0GT9DWqRWC8SPvfdv\nwDG2dNprSEIvel9w1mMfreTRaEUPgbUzEYCX7DrO6ZPcm4d+VgK6O7aJAkEA3Byh\nwb0A4O9UJL0YBEIl4B885TC6RadkC44b49vzER96n8U3df8N++WZ/hkDy/DRA/2Z\nbo0H4LD3QxkZ7uP+OA==\n-----END PRIVATE KEY-----\n"
+   },
+   "k3.pem": {
+    "type": "file",
+    "mode": 384,
+    "content": "-----BEGIN PRIVATE KEY-----\nMIICeQIBADANBgkqhkiG9w0BAQEFAASCAmMwggJfAgEAAoGBAN11ib/q+UDGuf8f\nRO98Ydo42zomZtxJV56LB4cxu8/6l41i6wpEY3kbA8//7eAtI8qcBE2SEJk99271\nduxwPUjMBfFdOHp+8lrtDYK595mCHl28hor3GrRizFOItcH+SF7JNGj+ds0QAm6x\nPIiHMZfuZmaJ7amA+1j270vt8So9AgMBAAECgYEA24vpyvycrA4XWIfcZHtv2tJg\n6+4kLSD8ny1/ghTY95+b3UwCbYRNBUO17N/xKDw37mXrkidLE1CuWy83/cBrz0Ya\nLZlHf7qA1PgHMzGN4zZPHPyKDu6IBQYHJ4EqoQNxUmXsfA4o4UgY2tJZSo/sE1cL\nRLogjGnhOd/JOVjA+6ECQQD3XK2VGKYpAVnxbKu/rAfRt9KXWny4TWKHctsU37TI\ntQkE306SCkCg9PqGb+QZs1VUFXd8RWIkwDS59ZOzSA/lAkEA5TFMT319CUQ4K5F5\n2QABJjM0i2ObYLIsY5wFzXrDjfII7oJONRFw6ldrfnQoOipXIH51wpBE1DdQCJ8T\nChqbeQJBAM8W3RAM4ddElVtkwmkmiilOf1VNYUsfJlUFmFriasT5o0Jb/biQMslO\nL4trk4jctZw+mJkGsYLZE4t4CJ64vu0CQQCJpOy+hI/WQ9k0GT9DWqRWC8SPvfdv\nwDG2dNprSEIvel9w1mMfreTRaEUPgbUzEYCX7DrO6ZPcm4d+VgK6O7aJAkEA3Byh\nwb0A4O9UJL0YBEIl4B885TC6RadkC44b49vzER96n8U3df8N++WZ/hkDy/DRA/2Z\nbo0H4LD3QxkZ7uP+OA==\n-----END PRIVATE KEY-----\n"
+   },
+   "p.pem": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PUBLIC KEY-----\nMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDddYm/6vlAxrn/H0TvfGHaONs6\nJmbcSVeeiweHMbvP+peNYusKRGN5GwPP/+3gLSPKnARNkhCZPfdu9XbscD1IzAXx\nXTh6fvJa7Q2CufeZgh5dvIaK9xq0YsxTiLXB/kheyTRo/nbNEAJusTyIhzGX7mZm\nie2pgPtY9u9L7fEqPQIDAQAB\n-----END PUBLIC KEY-----\n"
+   }
+  }
+ },
+ "openssl-locked-key": {
+  "out": "Modulus=AFD083F89E000789C6AB30C3C6550D12267E1392B29E187B5F3E470E2C5459E9D2E0932EE8D7BCD51FE9628C9C7BB4A2246F65DC96D16D6E553807469738F19B00AA0E8F8CD29B0DDBC09029B221AA598A96E77A6885C61C8E236B7FF4E9F33898592CCB48BCB92638096FC7DE5DD29167349CB0977BFDA062BCA589FB337E29\n1\n-----BEGIN PUBLIC KEY-----\nMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCv0IP4ngAHicarMMPGVQ0SJn4T\nkrKeGHtfPkcOLFRZ6dLgky7o17zVH+lijJx7tKIkb2XcltFtblU4B0aXOPGbAKoO\nj4zSmw3bwJApsiGqWYqW53pohcYcjiNrf/Tp8ziYWSzLSLy5JjgJb8feXdKRZzSc\nsJd7/aBivKWJ+zN+KQIDAQAB\n-----END PUBLIC KEY-----\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "e.pem": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN ENCRYPTED PRIVATE KEY-----\nMIIC3TBXBgkqhkiG9w0BBQ0wSjApBgkqhkiG9w0BBQwwHAQISl3ycdxur5cCAggA\nMAwGCCqGSIb3DQIJBQAwHQYJYIZIAWUDBAEqBBBhsK19OI4hRsMIczoMiobJBIIC\ngIYEEqoES1JYD8D2t9sU8ct1R8foelKdtiCnnQnZHEgj+1FrxqHLhfbGi9849a1y\n3tf4buVELWDnWlZoA49sUsYNQCnPEaH60/YW0AZAtA31YmtuD1XOuR+jbsn0Eqtp\nldbOpMHhe9+4aCZET2q+svtRcu4mbR6SNhPmZvMO078m1fqruisCdJabgNQPzBZ5\nnO9vdKNVV1RGIZJkDosc0gx8B+6RaiIYcTn8GAVHUIrFMZq8NAS43OWp+C5IpAW/\nty/oRID1ON82XQZei1ETiICSD5o3EeUmSEyVNFKbgwUh0uHpK1117z4P5wrzzS7k\nsZOe8mTQbF8TOwKDkAJZJVll/S6mqc4hKUW5DLG3KCT/y99tH+viNEWucsh/3K0X\n9L14MPaNm4sx508Z7QAf8KCgF1SWMVzexOFU3GRGpi/8/5168bBYlqk3xQJ7jBKF\ndioJS+kkSG2rA1/w+r6ZYEpguDwfoTnGAJTnWIwUPfLHOY4ZAzWSn3Y2DuLT1CZ3\n7KJbOeKZleZVuw0kTCWW8HS19TZRIpqnjYHRULFmiDyT7k3U25+Igco89hy579ft\nLCZ7HNhY16eRwQ5hu9awjgWZhRg8MpTUzM1gWb8BDh88YYBRJa1t5fDM7YcJxeMe\ncA31IoLJeMhYWGpK4fSzrz0P0fb0Pro+T3An2i6qhWYckmgF6u+/PI99rrEzWCod\njXZW4Gsvy8PfA5bkIfN/8MmTJKpZUFvhYTHXOYTZYkn744eSSqQ3ATVPgyM/Lgko\nrC2zdNJ31jwrM2SFXesiUpRsRhkWds6AZBU75/FWBXFmXgGfEaaWmkV7ZpBM7iOC\n5YhFahREMXJuhtQ0HdLqKhw=\n-----END ENCRYPTED PRIVATE KEY-----\n"
+   }
+  }
+ },
+ "openssl-new-keys": {
+  "out": "0\n-----BEGIN PRIVATE KEY-----\nRSA key ok\n-----BEGIN ENCRYPTED PRIVATE KEY-----\n600\n600\nRSA key ok\n600\n644\ns.crt: OK\n-----BEGIN ENCRYPTED PRIVATE KEY-----\n",
+  "err": "",
+  "code": 0,
+  "tree": {}
+ },
+ "openssl-certificate": {
+  "out": "Certificate:\n    Data:\n        Version: 3 (0x2)\n        Serial Number:\n            19:39:e7:08:c3:74:85:98:5a:ac:7f:59:40:cb:85:99:0e:e4:58:9f\n        Signature Algorithm: sha256WithRSAEncryption\n        Issuer: C = RS, L = Ni\\C3\\85\\C2\\A1, O = \"\\C3\\85\\C2\\A0kola, IT\", CN = Lab CA\n        Validity\n            Not Before: Dec  4 23:13:00 2026 GMT\n            Not After : Dec  1 23:13:00 2036 GMT\n        Subject: C = RS, L = Ni\\C3\\85\\C2\\A1, O = \"\\C3\\85\\C2\\A0kola, IT\", CN = Lab CA\n        Subject Public Key Info:\n            Public Key Algorithm: rsaEncryption\n                Public-Key: (1024 bit)\n                Modulus:\n                    00:dd:75:89:bf:ea:f9:40:c6:b9:ff:1f:44:ef:7c:\n                    61:da:38:db:3a:26:66:dc:49:57:9e:8b:07:87:31:\n                    bb:cf:fa:97:8d:62:eb:0a:44:63:79:1b:03:cf:ff:\n                    ed:e0:2d:23:ca:9c:04:4d:92:10:99:3d:f7:6e:f5:\n                    76:ec:70:3d:48:cc:05:f1:5d:38:7a:7e:f2:5a:ed:\n                    0d:82:b9:f7:99:82:1e:5d:bc:86:8a:f7:1a:b4:62:\n                    cc:53:88:b5:c1:fe:48:5e:c9:34:68:fe:76:cd:10:\n                    02:6e:b1:3c:88:87:31:97:ee:66:66:89:ed:a9:80:\n                    fb:58:f6:ef:4b:ed:f1:2a:3d\n                Exponent: 65537 (0x10001)\n        X509v3 extensions:\n            X509v3 Subject Key Identifier: \n                2E:F8:44:B4:D8:B9:2B:A6:AE:AE:5B:67:25:55:29:77:9E:5D:B2:60\n            X509v3 Authority Key Identifier: \n                2E:F8:44:B4:D8:B9:2B:A6:AE:AE:5B:67:25:55:29:77:9E:5D:B2:60\n            X509v3 Basic Constraints: critical\n                CA:TRUE\n    Signature Algorithm: sha256WithRSAEncryption\n    Signature Value:\n        a5:61:75:fe:a2:a6:c8:3c:7c:f3:6f:1b:80:9f:16:61:01:5b:\n        2d:04:a6:b3:de:59:26:a2:39:7a:91:c4:d3:37:e1:4a:06:9b:\n        45:c7:a3:28:53:73:1d:ff:d9:80:ea:05:56:68:9c:25:60:99:\n        a1:2a:d5:cb:a7:8a:f0:99:e2:93:ce:a7:9b:ee:eb:58:c2:e1:\n        72:76:9b:91:64:2e:a0:d2:d2:91:78:72:cd:8b:93:fe:f3:0a:\n        24:fd:6e:0d:11:60:9b:d3:b5:22:cb:b3:7a:42:41:56:70:ea:\n        f2:3e:f0:2b:c4:91:a9:09:4c:39:67:35:82:6b:cb:89:84:05:\n        fc:38\nCertificate:\n    Data:\n        Version: 3 (0x2)\n        Serial Number: 4097 (0x1001)\n        Signature Algorithm: sha256WithRSAEncryption\n        Issuer: C = RS, L = Ni\\C3\\85\\C2\\A1, O = \"\\C3\\85\\C2\\A0kola, IT\", CN = Lab CA\n        Validity\n            Not Before: Dec  4 23:13:00 2026 GMT\n            Not After : Feb 20 23:13:00 2035 GMT\n        Subject: CN = www.lab.local, O = Web\n        Subject Public Key Info:\n            Public Key Algorithm: rsaEncryption\n                Public-Key: (1024 bit)\n                Modulus:\n                    00:d2:4a:71:77:fc:b6:e8:df:c6:2d:39:73:90:f0:\n                    c5:2e:0e:39:18:9e:20:c8:37:cc:98:65:9d:d0:bc:\n                    c6:70:b5:f4:a1:f1:a8:ee:c5:9a:ab:71:89:2c:a3:\n                    d5:27:49:85:78:b4:02:69:13:52:22:08:59:55:47:\n                    64:76:de:96:0a:9a:4f:f4:78:9e:8f:cc:8b:24:8c:\n                    34:ad:49:d3:3d:e6:e8:57:c3:8d:cf:9f:22:d8:df:\n                    13:5e:77:37:99:2b:63:33:5a:b5:92:5d:b5:e4:5f:\n                    04:e8:e8:29:83:c7:80:87:21:3d:5c:1a:16:72:cb:\n                    a0:31:ba:8e:75:d2:a2:77:e1\n                Exponent: 65537 (0x10001)\n        X509v3 extensions:\n            X509v3 Subject Alternative Name: \n                DNS:www.lab.local\n            X509v3 Basic Constraints: \n                CA:FALSE\n            X509v3 Key Usage: critical\n                Digital Signature, Key Encipherment\n            X509v3 Subject Key Identifier: \n                83:D1:E0:55:23:C3:F4:31:82:46:D2:41:41:06:76:1F:CF:BF:5E:E4\n            X509v3 Authority Key Identifier: \n                2E:F8:44:B4:D8:B9:2B:A6:AE:AE:5B:67:25:55:29:77:9E:5D:B2:60\n    Signature Algorithm: sha256WithRSAEncryption\n    Signature Value:\n        28:89:67:e4:9b:93:8c:25:39:4f:79:d2:4e:76:9e:1b:da:cb:\n        38:76:d3:3b:be:ad:f5:3f:c4:55:2c:50:c4:39:4a:1e:06:a6:\n        57:b3:be:1c:36:b5:56:01:24:2a:57:d2:90:f0:5c:58:2a:9f:\n        2b:e0:e3:b7:01:ce:d7:f6:4f:04:b0:7a:25:e1:b7:7b:35:b8:\n        ff:a4:2b:f0:ea:47:8f:5f:88:57:97:33:37:83:4e:fc:76:b2:\n        db:8c:de:c6:8e:95:c6:ae:c4:d9:4b:5e:62:9b:0b:cb:ba:cb:\n        9c:72:f6:7f:f7:ee:33:74:ed:2d:ab:32:91:c6:f1:ae:c9:e3:\n        a1:c1\nsubject=C = RS, L = Ni\\C3\\85\\C2\\A1, O = \"\\C3\\85\\C2\\A0kola, IT\", CN = Lab CA\nissuer=C = RS, L = Ni\\C3\\85\\C2\\A1, O = \"\\C3\\85\\C2\\A0kola, IT\", CN = Lab CA\nnotBefore=Dec  4 23:13:00 2026 GMT\nnotAfter=Dec  1 23:13:00 2036 GMT\nserial=1939E708C37485985AAC7F5940CB85990EE4589F\nsubject=CN=Lab CA,O=\\C3\\85\\C2\\A0kola\\, IT,L=Ni\\C3\\85\\C2\\A1,C=RS\nnotAfter=Feb 20 23:13:00 2035 GMT\nnotBefore=Dec  4 23:13:00 2026 GMT\nserial=1001\nSHA1 Fingerprint=13:83:11:5C:A4:51:CC:33:43:6B:77:F8:E3:E3:31:CD:C2:54:73:32\nsha256 Fingerprint=54:B3:2D:56:4D:57:84:B7:AA:87:5B:44:DE:04:29:B0:7A:96:02:4B:B1:2D:15:1C:3A:FE:10:C6:B6:FB:6F:49\n-----BEGIN PUBLIC KEY-----\nMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDSSnF3/Lbo38YtOXOQ8MUuDjkY\nniDIN8yYZZ3QvMZwtfSh8ajuxZqrcYkso9UnSYV4tAJpE1IiCFlVR2R23pYKmk/0\neJ6PzIskjDStSdM95uhXw43PnyLY3xNedzeZK2MzWrWSXbXkXwTo6CmDx4CHIT1c\nGhZyy6Axuo510qJ34QIDAQAB\n-----END PUBLIC KEY-----\nModulus=D24A7177FCB6E8DFC62D397390F0C52E0E39189E20C837CC98659DD0BCC670B5F4A1F1A8EEC59AAB71892CA3D527498578B40269135222085955476476DE960A9A4FF4789E8FCC8B248C34AD49D33DE6E857C38DCF9F22D8DF135E7737992B63335AB5925DB5E45F04E8E82983C78087213D5C1A1672CBA031BA8E75D2A277E1\nX509v3 Subject Alternative Name: \n    DNS:www.lab.local\nX509v3 Basic Constraints: \n    CA:FALSE\nX509v3 Key Usage: critical\n    Digital Signature, Key Encipherment\n91ca1b8c1d321080be17644aa83ce035  -\nCertificate will not expire\n0\nCertificate will expire\n1\n1\n",
+  "err": "",
+  "code": 0,
+  "tree": {
+   "a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "no\n"
+   },
+   "ca.crt": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN CERTIFICATE-----\nMIICaDCCAdGgAwIBAgIUGTnnCMN0hZharH9ZQMuFmQ7kWJ8wDQYJKoZIhvcNAQEL\nBQAwRjELMAkGA1UEBhMCUlMxDzANBgNVBAcMBk5pw4XCoTEVMBMGA1UECgwMw4XC\noGtvbGEsIElUMQ8wDQYDVQQDDAZMYWIgQ0EwHhcNMjYxMjA0MjMxMzAwWhcNMzYx\nMjAxMjMxMzAwWjBGMQswCQYDVQQGEwJSUzEPMA0GA1UEBwwGTmnDhcKhMRUwEwYD\nVQQKDAzDhcKga29sYSwgSVQxDzANBgNVBAMMBkxhYiBDQTCBnzANBgkqhkiG9w0B\nAQEFAAOBjQAwgYkCgYEA3XWJv+r5QMa5/x9E73xh2jjbOiZm3ElXnosHhzG7z/qX\njWLrCkRjeRsDz//t4C0jypwETZIQmT33bvV27HA9SMwF8V04en7yWu0Ngrn3mYIe\nXbyGivcatGLMU4i1wf5IXsk0aP52zRACbrE8iIcxl+5mZontqYD7WPbvS+3xKj0C\nAwEAAaNTMFEwHQYDVR0OBBYEFC74RLTYuSumrq5bZyVVKXeeXbJgMB8GA1UdIwQY\nMBaAFC74RLTYuSumrq5bZyVVKXeeXbJgMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZI\nhvcNAQELBQADgYEApWF1/qKmyDx8828bgJ8WYQFbLQSms95ZJqI5epHE0zfhSgab\nRcejKFNzHf/ZgOoFVmicJWCZoSrVy6eK8Jnik86nm+7rWMLhcnabkWQuoNLSkXhy\nzYuT/vMKJP1uDRFgm9O1IsuzekJBVnDq8j7wK8SRqQlMOWc1gmvLiYQF/Dg=\n-----END CERTIFICATE-----\n"
+   },
+   "web.crt": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN CERTIFICATE-----\nMIICWjCCAcOgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwRjELMAkGA1UEBhMCUlMx\nDzANBgNVBAcMBk5pw4XCoTEVMBMGA1UECgwMw4XCoGtvbGEsIElUMQ8wDQYDVQQD\nDAZMYWIgQ0EwHhcNMjYxMjA0MjMxMzAwWhcNMzUwMjIwMjMxMzAwWjAmMRYwFAYD\nVQQDDA13d3cubGFiLmxvY2FsMQwwCgYDVQQKDANXZWIwgZ8wDQYJKoZIhvcNAQEB\nBQADgY0AMIGJAoGBANJKcXf8tujfxi05c5DwxS4OORieIMg3zJhlndC8xnC19KHx\nqO7FmqtxiSyj1SdJhXi0AmkTUiIIWVVHZHbelgqaT/R4no/MiySMNK1J0z3m6FfD\njc+fItjfE153N5krYzNatZJdteRfBOjoKYPHgIchPVwaFnLLoDG6jnXSonfhAgMB\nAAGjdzB1MBgGA1UdEQQRMA+CDXd3dy5sYWIubG9jYWwwCQYDVR0TBAIwADAOBgNV\nHQ8BAf8EBAMCBaAwHQYDVR0OBBYEFIPR4FUjw/QxgkbSQUEGdh/Pv17kMB8GA1Ud\nIwQYMBaAFC74RLTYuSumrq5bZyVVKXeeXbJgMA0GCSqGSIb3DQEBCwUAA4GBACiJ\nZ+Sbk4wlOU950k52nhvayzh20zu+rfU/xFUsUMQ5Sh4Gplezvhw2tVYBJCpX0pDw\nXFgqnyvg47cBztf2TwSweiXht3s1uP+kK/DqR49fiFeXMzeDTvx2stuM3saOlcau\nxNlLXmKbC8u6y5xy9n/37jN07S2rMpHG8a7J46HB\n-----END CERTIFICATE-----\n"
+   }
+  }
+ },
+ "openssl-verify": {
+  "out": "web.crt: OK\nca.crt: OK\n2\n2\n2\n2\n2\n2\nweb.crt: OK\n",
+  "err": "CN = www.lab.local, O = Web\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror web.crt: verification failed\nC = RS, L = Ni\\C3\\85\\C2\\A1, O = \"\\C3\\85\\C2\\A0kola, IT\", CN = Lab CA\nerror 18 at 0 depth lookup: self-signed certificate\nerror ca.crt: verification failed\nCN = www.lab.local, O = Web\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror web.crt: verification failed\nC = RS, L = Ni\\C3\\85\\C2\\A1, O = \"\\C3\\85\\C2\\A0kola, IT\", CN = Lab CA\nerror 10 at 1 depth lookup: certificate has expired\nCN = www.lab.local, O = Web\nerror 10 at 0 depth lookup: certificate has expired\nerror web.crt: verification failed\nC = RS, L = Ni\\C3\\85\\C2\\A1, O = \"\\C3\\85\\C2\\A0kola, IT\", CN = Lab CA\nerror 9 at 1 depth lookup: certificate is not yet valid\nerror web.crt: verification failed\nC = RS, L = Ni\\C3\\85\\C2\\A1, O = \"\\C3\\85\\C2\\A0kola, IT\", CN = Lab CA\nerror 19 at 1 depth lookup: self-signed certificate in certificate chain\nerror web.crt: verification failed\n",
+  "code": 0,
+  "tree": {
+   "both.crt": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN CERTIFICATE-----\nMIICaDCCAdGgAwIBAgIUGTnnCMN0hZharH9ZQMuFmQ7kWJ8wDQYJKoZIhvcNAQEL\nBQAwRjELMAkGA1UEBhMCUlMxDzANBgNVBAcMBk5pw4XCoTEVMBMGA1UECgwMw4XC\noGtvbGEsIElUMQ8wDQYDVQQDDAZMYWIgQ0EwHhcNMjYxMjA0MjMxMzAwWhcNMzYx\nMjAxMjMxMzAwWjBGMQswCQYDVQQGEwJSUzEPMA0GA1UEBwwGTmnDhcKhMRUwEwYD\nVQQKDAzDhcKga29sYSwgSVQxDzANBgNVBAMMBkxhYiBDQTCBnzANBgkqhkiG9w0B\nAQEFAAOBjQAwgYkCgYEA3XWJv+r5QMa5/x9E73xh2jjbOiZm3ElXnosHhzG7z/qX\njWLrCkRjeRsDz//t4C0jypwETZIQmT33bvV27HA9SMwF8V04en7yWu0Ngrn3mYIe\nXbyGivcatGLMU4i1wf5IXsk0aP52zRACbrE8iIcxl+5mZontqYD7WPbvS+3xKj0C\nAwEAAaNTMFEwHQYDVR0OBBYEFC74RLTYuSumrq5bZyVVKXeeXbJgMB8GA1UdIwQY\nMBaAFC74RLTYuSumrq5bZyVVKXeeXbJgMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZI\nhvcNAQELBQADgYEApWF1/qKmyDx8828bgJ8WYQFbLQSms95ZJqI5epHE0zfhSgab\nRcejKFNzHf/ZgOoFVmicJWCZoSrVy6eK8Jnik86nm+7rWMLhcnabkWQuoNLSkXhy\nzYuT/vMKJP1uDRFgm9O1IsuzekJBVnDq8j7wK8SRqQlMOWc1gmvLiYQF/Dg=\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIICWjCCAcOgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwRjELMAkGA1UEBhMCUlMx\nDzANBgNVBAcMBk5pw4XCoTEVMBMGA1UECgwMw4XCoGtvbGEsIElUMQ8wDQYDVQQD\nDAZMYWIgQ0EwHhcNMjYxMjA0MjMxMzAwWhcNMzUwMjIwMjMxMzAwWjAmMRYwFAYD\nVQQDDA13d3cubGFiLmxvY2FsMQwwCgYDVQQKDANXZWIwgZ8wDQYJKoZIhvcNAQEB\nBQADgY0AMIGJAoGBANJKcXf8tujfxi05c5DwxS4OORieIMg3zJhlndC8xnC19KHx\nqO7FmqtxiSyj1SdJhXi0AmkTUiIIWVVHZHbelgqaT/R4no/MiySMNK1J0z3m6FfD\njc+fItjfE153N5krYzNatZJdteRfBOjoKYPHgIchPVwaFnLLoDG6jnXSonfhAgMB\nAAGjdzB1MBgGA1UdEQQRMA+CDXd3dy5sYWIubG9jYWwwCQYDVR0TBAIwADAOBgNV\nHQ8BAf8EBAMCBaAwHQYDVR0OBBYEFIPR4FUjw/QxgkbSQUEGdh/Pv17kMB8GA1Ud\nIwQYMBaAFC74RLTYuSumrq5bZyVVKXeeXbJgMA0GCSqGSIb3DQEBCwUAA4GBACiJ\nZ+Sbk4wlOU950k52nhvayzh20zu+rfU/xFUsUMQ5Sh4Gplezvhw2tVYBJCpX0pDw\nXFgqnyvg47cBztf2TwSweiXht3s1uP+kK/DqR49fiFeXMzeDTvx2stuM3saOlcau\nxNlLXmKbC8u6y5xy9n/37jN07S2rMpHG8a7J46HB\n-----END CERTIFICATE-----\n"
+   },
+   "ca.crt": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN CERTIFICATE-----\nMIICaDCCAdGgAwIBAgIUGTnnCMN0hZharH9ZQMuFmQ7kWJ8wDQYJKoZIhvcNAQEL\nBQAwRjELMAkGA1UEBhMCUlMxDzANBgNVBAcMBk5pw4XCoTEVMBMGA1UECgwMw4XC\noGtvbGEsIElUMQ8wDQYDVQQDDAZMYWIgQ0EwHhcNMjYxMjA0MjMxMzAwWhcNMzYx\nMjAxMjMxMzAwWjBGMQswCQYDVQQGEwJSUzEPMA0GA1UEBwwGTmnDhcKhMRUwEwYD\nVQQKDAzDhcKga29sYSwgSVQxDzANBgNVBAMMBkxhYiBDQTCBnzANBgkqhkiG9w0B\nAQEFAAOBjQAwgYkCgYEA3XWJv+r5QMa5/x9E73xh2jjbOiZm3ElXnosHhzG7z/qX\njWLrCkRjeRsDz//t4C0jypwETZIQmT33bvV27HA9SMwF8V04en7yWu0Ngrn3mYIe\nXbyGivcatGLMU4i1wf5IXsk0aP52zRACbrE8iIcxl+5mZontqYD7WPbvS+3xKj0C\nAwEAAaNTMFEwHQYDVR0OBBYEFC74RLTYuSumrq5bZyVVKXeeXbJgMB8GA1UdIwQY\nMBaAFC74RLTYuSumrq5bZyVVKXeeXbJgMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZI\nhvcNAQELBQADgYEApWF1/qKmyDx8828bgJ8WYQFbLQSms95ZJqI5epHE0zfhSgab\nRcejKFNzHf/ZgOoFVmicJWCZoSrVy6eK8Jnik86nm+7rWMLhcnabkWQuoNLSkXhy\nzYuT/vMKJP1uDRFgm9O1IsuzekJBVnDq8j7wK8SRqQlMOWc1gmvLiYQF/Dg=\n-----END CERTIFICATE-----\n"
+   },
+   "web.crt": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN CERTIFICATE-----\nMIICWjCCAcOgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwRjELMAkGA1UEBhMCUlMx\nDzANBgNVBAcMBk5pw4XCoTEVMBMGA1UECgwMw4XCoGtvbGEsIElUMQ8wDQYDVQQD\nDAZMYWIgQ0EwHhcNMjYxMjA0MjMxMzAwWhcNMzUwMjIwMjMxMzAwWjAmMRYwFAYD\nVQQDDA13d3cubGFiLmxvY2FsMQwwCgYDVQQKDANXZWIwgZ8wDQYJKoZIhvcNAQEB\nBQADgY0AMIGJAoGBANJKcXf8tujfxi05c5DwxS4OORieIMg3zJhlndC8xnC19KHx\nqO7FmqtxiSyj1SdJhXi0AmkTUiIIWVVHZHbelgqaT/R4no/MiySMNK1J0z3m6FfD\njc+fItjfE153N5krYzNatZJdteRfBOjoKYPHgIchPVwaFnLLoDG6jnXSonfhAgMB\nAAGjdzB1MBgGA1UdEQQRMA+CDXd3dy5sYWIubG9jYWwwCQYDVR0TBAIwADAOBgNV\nHQ8BAf8EBAMCBaAwHQYDVR0OBBYEFIPR4FUjw/QxgkbSQUEGdh/Pv17kMB8GA1Ud\nIwQYMBaAFC74RLTYuSumrq5bZyVVKXeeXbJgMA0GCSqGSIb3DQEBCwUAA4GBACiJ\nZ+Sbk4wlOU950k52nhvayzh20zu+rfU/xFUsUMQ5Sh4Gplezvhw2tVYBJCpX0pDw\nXFgqnyvg47cBztf2TwSweiXht3s1uP+kK/DqR49fiFeXMzeDTvx2stuM3saOlcau\nxNlLXmKbC8u6y5xy9n/37jN07S2rMpHG8a7J46HB\n-----END CERTIFICATE-----\n"
+   }
+  }
+ },
+ "openssl-request": {
+  "out": "Certificate Request:\n    Data:\n        Version: 1 (0x0)\n        Subject: CN = www.lab.local, O = Web\n        Subject Public Key Info:\n            Public Key Algorithm: rsaEncryption\n                Public-Key: (1024 bit)\n                Modulus:\n                    00:d2:4a:71:77:fc:b6:e8:df:c6:2d:39:73:90:f0:\n                    c5:2e:0e:39:18:9e:20:c8:37:cc:98:65:9d:d0:bc:\n                    c6:70:b5:f4:a1:f1:a8:ee:c5:9a:ab:71:89:2c:a3:\n                    d5:27:49:85:78:b4:02:69:13:52:22:08:59:55:47:\n                    64:76:de:96:0a:9a:4f:f4:78:9e:8f:cc:8b:24:8c:\n                    34:ad:49:d3:3d:e6:e8:57:c3:8d:cf:9f:22:d8:df:\n                    13:5e:77:37:99:2b:63:33:5a:b5:92:5d:b5:e4:5f:\n                    04:e8:e8:29:83:c7:80:87:21:3d:5c:1a:16:72:cb:\n                    a0:31:ba:8e:75:d2:a2:77:e1\n                Exponent: 65537 (0x10001)\n        Attributes:\n            Requested Extensions:\n                X509v3 Subject Alternative Name: \n                    DNS:www.lab.local, IP Address:10.0.0.5\n    Signature Algorithm: sha256WithRSAEncryption\n    Signature Value:\n        91:07:90:17:d3:47:74:50:70:5e:20:3d:ce:17:85:d7:1f:52:\n        a5:93:a9:45:63:83:a3:b2:0c:bc:9e:92:a3:7b:17:df:ba:9f:\n        17:df:25:15:d1:6a:38:e6:54:5f:fa:75:24:7a:4f:d3:0b:77:\n        73:fc:a6:b3:33:71:e1:9e:7e:f3:a4:12:ac:7c:c5:f0:99:4b:\n        72:1a:d4:eb:6c:43:af:cd:45:29:0f:43:1c:6a:4f:e6:8b:49:\n        0e:79:85:5a:e6:83:e7:91:4a:02:fa:5a:11:20:ac:18:ef:56:\n        3b:d6:32:b5:f8:87:d5:f4:f2:06:19:ff:d8:42:6d:45:3b:78:\n        ed:26\nsubject=CN = www.lab.local, O = Web\n-----BEGIN CERTIFICATE REQUEST-----\nMIIBWjCBxAIBADAbMQwwCgYDVQQDDAN3ZWIxCzAJBgNVBAYTAlJTMIGfMA0GCSqG\nSIb3DQEBAQUAA4GNADCBiQKBgQDSSnF3/Lbo38YtOXOQ8MUuDjkYniDIN8yYZZ3Q\nvMZwtfSh8ajuxZqrcYkso9UnSYV4tAJpE1IiCFlVR2R23pYKmk/0eJ6PzIskjDSt\nSdM95uhXw43PnyLY3xNedzeZK2MzWrWSXbXkXwTo6CmDx4CHIT1cGhZyy6Axuo51\n0qJ34QIDAQABoAAwDQYJKoZIhvcNAQELBQADgYEAheRWRFEoXlrQLoIAxuJAjmRw\n2vQfDNx8QMTsohrZB72GfhusA1zPaDgjj/uwMqg21fExxiMvqEH1Fof1Jot7NDM8\nj9ZXVre89bhsFkSAEpUk4g7pY+M39ei0NgyqzYBy5iinNt0uxgNaQHhF9F2xqxGb\n6wQpjJxzQor5kvYTR8I=\n-----END CERTIFICATE REQUEST-----\nCertificate Request:\n    Data:\n        Version: 1 (0x0)\n        Subject: CN = web, C = RS\n        Subject Public Key Info:\n            Public Key Algorithm: rsaEncryption\n                Public-Key: (1024 bit)\n                Modulus:\n                    00:d2:4a:71:77:fc:b6:e8:df:c6:2d:39:73:90:f0:\n                    c5:2e:0e:39:18:9e:20:c8:37:cc:98:65:9d:d0:bc:\n                    c6:70:b5:f4:a1:f1:a8:ee:c5:9a:ab:71:89:2c:a3:\n                    d5:27:49:85:78:b4:02:69:13:52:22:08:59:55:47:\n                    64:76:de:96:0a:9a:4f:f4:78:9e:8f:cc:8b:24:8c:\n                    34:ad:49:d3:3d:e6:e8:57:c3:8d:cf:9f:22:d8:df:\n                    13:5e:77:37:99:2b:63:33:5a:b5:92:5d:b5:e4:5f:\n                    04:e8:e8:29:83:c7:80:87:21:3d:5c:1a:16:72:cb:\n                    a0:31:ba:8e:75:d2:a2:77:e1\n                Exponent: 65537 (0x10001)\n        Attributes:\n            (none)\n            Requested Extensions:\n    Signature Algorithm: sha256WithRSAEncryption\n    Signature Value:\n        85:e4:56:44:51:28:5e:5a:d0:2e:82:00:c6:e2:40:8e:64:70:\n        da:f4:1f:0c:dc:7c:40:c4:ec:a2:1a:d9:07:bd:86:7e:1b:ac:\n        03:5c:cf:68:38:23:8f:fb:b0:32:a8:36:d5:f1:31:c6:23:2f:\n        a8:41:f5:16:87:f5:26:8b:7b:34:33:3c:8f:d6:57:56:b7:bc:\n        f5:b8:6c:16:44:80:12:95:24:e2:0e:e9:63:e3:37:f5:e8:b4:\n        36:0c:aa:cd:80:72:e6:28:a7:36:dd:2e:c6:03:5a:40:78:45:\n        f4:5d:b1:ab:11:9b:eb:04:29:8c:9c:73:42:8a:f9:92:f6:13:\n        47:c2\n1\nCertificate Request:\n    Data:\n        Version: 1 (0x0)\n        Subject: CN = a\n        Subject Public Key Info:\n            Public Key Algorithm: rsaEncryption\n                Public-Key: (1024 bit)\n                Modulus:\n                    00:dd:75:89:bf:ea:f9:40:c6:b9:ff:1f:44:ef:7c:\n                    61:da:38:db:3a:26:66:dc:49:57:9e:8b:07:87:31:\n                    bb:cf:fa:97:8d:62:eb:0a:44:63:79:1b:03:cf:ff:\n                    ed:e0:2d:23:ca:9c:04:4d:92:10:99:3d:f7:6e:f5:\n                    76:ec:70:3d:48:cc:05:f1:5d:38:7a:7e:f2:5a:ed:\n                    0d:82:b9:f7:99:82:1e:5d:bc:86:8a:f7:1a:b4:62:\n                    cc:53:88:b5:c1:fe:48:5e:c9:34:68:fe:76:cd:10:\n                    02:6e:b1:3c:88:87:31:97:ee:66:66:89:ed:a9:80:\n                    fb:58:f6:ef:4b:ed:f1:2a:3d\n                Exponent: 65537 (0x10001)\n        Attributes:\n            Requested Extensions:\n                X509v3 Subject Alternative Name: \n                    DNS:a, DNS:b\n    Signature Algorithm: sha256WithRSAEncryption\n    Signature Value:\n        cb:52:eb:7c:e5:75:a6:4c:62:df:22:f0:3a:18:7d:bd:ce:cd:\n        ec:6c:9c:8e:af:ce:4a:5a:5d:ff:4f:3e:fb:5a:76:01:71:09:\n        76:1c:83:45:9a:fa:e7:6d:2e:2b:62:af:f0:60:8b:ba:ec:20:\n        21:e9:88:ff:b3:22:48:82:9e:49:b0:b1:88:8b:2f:d4:a7:e7:\n        d8:a0:b1:be:83:84:5d:d0:44:f9:f8:d4:a2:0b:56:2d:1a:e8:\n        28:54:aa:73:32:a1:6e:bb:81:fa:05:0d:e5:dd:48:7a:42:9a:\n",
+  "err": "Certificate request self-signature verify OK\n",
+  "code": 0,
+  "tree": {
+   "k.pem": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PRIVATE KEY-----\nMIICeQIBADANBgkqhkiG9w0BAQEFAASCAmMwggJfAgEAAoGBAN11ib/q+UDGuf8f\nRO98Ydo42zomZtxJV56LB4cxu8/6l41i6wpEY3kbA8//7eAtI8qcBE2SEJk99271\nduxwPUjMBfFdOHp+8lrtDYK595mCHl28hor3GrRizFOItcH+SF7JNGj+ds0QAm6x\nPIiHMZfuZmaJ7amA+1j270vt8So9AgMBAAECgYEA24vpyvycrA4XWIfcZHtv2tJg\n6+4kLSD8ny1/ghTY95+b3UwCbYRNBUO17N/xKDw37mXrkidLE1CuWy83/cBrz0Ya\nLZlHf7qA1PgHMzGN4zZPHPyKDu6IBQYHJ4EqoQNxUmXsfA4o4UgY2tJZSo/sE1cL\nRLogjGnhOd/JOVjA+6ECQQD3XK2VGKYpAVnxbKu/rAfRt9KXWny4TWKHctsU37TI\ntQkE306SCkCg9PqGb+QZs1VUFXd8RWIkwDS59ZOzSA/lAkEA5TFMT319CUQ4K5F5\n2QABJjM0i2ObYLIsY5wFzXrDjfII7oJONRFw6ldrfnQoOipXIH51wpBE1DdQCJ8T\nChqbeQJBAM8W3RAM4ddElVtkwmkmiilOf1VNYUsfJlUFmFriasT5o0Jb/biQMslO\nL4trk4jctZw+mJkGsYLZE4t4CJ64vu0CQQCJpOy+hI/WQ9k0GT9DWqRWC8SPvfdv\nwDG2dNprSEIvel9w1mMfreTRaEUPgbUzEYCX7DrO6ZPcm4d+VgK6O7aJAkEA3Byh\nwb0A4O9UJL0YBEIl4B885TC6RadkC44b49vzER96n8U3df8N++WZ/hkDy/DRA/2Z\nbo0H4LD3QxkZ7uP+OA==\n-----END PRIVATE KEY-----\n"
+   },
+   "k2.pem": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PRIVATE KEY-----\nMIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBANJKcXf8tujfxi05\nc5DwxS4OORieIMg3zJhlndC8xnC19KHxqO7FmqtxiSyj1SdJhXi0AmkTUiIIWVVH\nZHbelgqaT/R4no/MiySMNK1J0z3m6FfDjc+fItjfE153N5krYzNatZJdteRfBOjo\nKYPHgIchPVwaFnLLoDG6jnXSonfhAgMBAAECgYEArbBS/Bm9MabyVpQnQcW79whE\nXHLu/LApyo3TxX7GIH4JKmEheOW5lHVYKYjAG4z8Mu/rNcKBih5/OpKXBh9eqK90\n4/7L3SAFYBqLJsWtVAtPUc/mcxp8AWRk0fIQm8qgE2DYcFDh970fhIJNMQu9uqwW\ngEBLNQPUHoDeqQU+SgECQQD0Uii4EkJggPSbAr5S3cqWal7DqGumTMz0Lftl8OGU\nzqp/sIrL5nD4Wi6rswAfYwCuLvm/kOYV5zFXWTKIDjKRAkEA3FfYbaSj2zSllwnD\n+vpvvtck4dqcv4yGSt9hDHCyEWSKhBN3r9clsUy1qyGbRUvopCQvVsm9ooaMFBvb\ndqj4UQJBAM+8B6kyxUNeghxGweKdeEJaYQbFbfpxNJatfiLYJEWtTuTRC8KAxi80\nJpiQ0xrcx9hSUsHiBvA6qgZV7hQm1jECQDg895FsfyHYuxbkuC+bsd+8m75FhNJi\n9Hexsdxx+xDzX2M8cMThnc417PxDtJSoPjV+wtJc5VjRDHmpbodHszECQBw8B7BS\ndYwH2TjXNLYTQfNDH03CtKxA9jut9WBKvkBg4IJCuNsdFyV3Lf+sMnKedEFHhWQv\nmYc3/sVrJxxJ9HY=\n-----END PRIVATE KEY-----\n"
+   },
+   "r.csr": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN CERTIFICATE REQUEST-----\nMIIBWjCBxAIBADAbMQwwCgYDVQQDDAN3ZWIxCzAJBgNVBAYTAlJTMIGfMA0GCSqG\nSIb3DQEBAQUAA4GNADCBiQKBgQDSSnF3/Lbo38YtOXOQ8MUuDjkYniDIN8yYZZ3Q\nvMZwtfSh8ajuxZqrcYkso9UnSYV4tAJpE1IiCFlVR2R23pYKmk/0eJ6PzIskjDSt\nSdM95uhXw43PnyLY3xNedzeZK2MzWrWSXbXkXwTo6CmDx4CHIT1cGhZyy6Axuo51\n0qJ34QIDAQABoAAwDQYJKoZIhvcNAQELBQADgYEAheRWRFEoXlrQLoIAxuJAjmRw\n2vQfDNx8QMTsohrZB72GfhusA1zPaDgjj/uwMqg21fExxiMvqEH1Fof1Jot7NDM8\nj9ZXVre89bhsFkSAEpUk4g7pY+M39ei0NgyqzYBy5iinNt0uxgNaQHhF9F2xqxGb\n6wQpjJxzQor5kvYTR8I=\n-----END CERTIFICATE REQUEST-----\n"
+   },
+   "web.csr": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN CERTIFICATE REQUEST-----\nMIIBlzCCAQACAQAwJjEWMBQGA1UEAwwNd3d3LmxhYi5sb2NhbDEMMAoGA1UECgwD\nV2ViMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDSSnF3/Lbo38YtOXOQ8MUu\nDjkYniDIN8yYZZ3QvMZwtfSh8ajuxZqrcYkso9UnSYV4tAJpE1IiCFlVR2R23pYK\nmk/0eJ6PzIskjDStSdM95uhXw43PnyLY3xNedzeZK2MzWrWSXbXkXwTo6CmDx4CH\nIT1cGhZyy6Axuo510qJ34QIDAQABoDEwLwYJKoZIhvcNAQkOMSIwIDAeBgNVHREE\nFzAVgg13d3cubGFiLmxvY2FshwQKAAAFMA0GCSqGSIb3DQEBCwUAA4GBAJEHkBfT\nR3RQcF4gPc4XhdcfUqWTqUVjg6OyDLyekqN7F9+6nxffJRXRajjmVF/6dSR6T9ML\nd3P8prMzceGefvOkEqx8xfCZS3Ia1OtsQ6/NRSkPQxxqT+aLSQ55hVrmg+eRSgL6\nWhEgrBjvVjvWMrX4h9X08gYZ/9hCbUU7eO0m\n-----END CERTIFICATE REQUEST-----\n"
+   }
+  }
+ },
+ "openssl-sign-request": {
+  "out": "1\nsubject=CN = www.lab.local, O = Web\nissuer=C = RS, L = Ni\\C3\\85\\C2\\A1, O = \"\\C3\\85\\C2\\A0kola, IT\", CN = Lab CA\n0\nw.crt: OK\n0B\nserial=0B\nCertificate:\n    Data:\n        Version: 3 (0x2)\n        Serial Number: 5 (0x5)\n        Signature Algorithm: sha256WithRSAEncryption\n        Issuer: C = RS, L = Ni\\C3\\85\\C2\\A1, O = \"\\C3\\85\\C2\\A0kola, IT\", CN = Lab CA\n        Validity\n        Subject: CN = www.lab.local, O = Web\n        Subject Public Key Info:\n        X509v3 extensions:\n    Signature Algorithm: sha256WithRSAEncryption\n    Signature Value:\nself.crt: OK\n1\n",
+  "err": "Certificate request self-signature ok\nsubject=CN = www.lab.local, O = Web\n",
+  "code": 0,
+  "tree": {
+   "ca.crt": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN CERTIFICATE-----\nMIICaDCCAdGgAwIBAgIUGTnnCMN0hZharH9ZQMuFmQ7kWJ8wDQYJKoZIhvcNAQEL\nBQAwRjELMAkGA1UEBhMCUlMxDzANBgNVBAcMBk5pw4XCoTEVMBMGA1UECgwMw4XC\noGtvbGEsIElUMQ8wDQYDVQQDDAZMYWIgQ0EwHhcNMjYxMjA0MjMxMzAwWhcNMzYx\nMjAxMjMxMzAwWjBGMQswCQYDVQQGEwJSUzEPMA0GA1UEBwwGTmnDhcKhMRUwEwYD\nVQQKDAzDhcKga29sYSwgSVQxDzANBgNVBAMMBkxhYiBDQTCBnzANBgkqhkiG9w0B\nAQEFAAOBjQAwgYkCgYEA3XWJv+r5QMa5/x9E73xh2jjbOiZm3ElXnosHhzG7z/qX\njWLrCkRjeRsDz//t4C0jypwETZIQmT33bvV27HA9SMwF8V04en7yWu0Ngrn3mYIe\nXbyGivcatGLMU4i1wf5IXsk0aP52zRACbrE8iIcxl+5mZontqYD7WPbvS+3xKj0C\nAwEAAaNTMFEwHQYDVR0OBBYEFC74RLTYuSumrq5bZyVVKXeeXbJgMB8GA1UdIwQY\nMBaAFC74RLTYuSumrq5bZyVVKXeeXbJgMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZI\nhvcNAQELBQADgYEApWF1/qKmyDx8828bgJ8WYQFbLQSms95ZJqI5epHE0zfhSgab\nRcejKFNzHf/ZgOoFVmicJWCZoSrVy6eK8Jnik86nm+7rWMLhcnabkWQuoNLSkXhy\nzYuT/vMKJP1uDRFgm9O1IsuzekJBVnDq8j7wK8SRqQlMOWc1gmvLiYQF/Dg=\n-----END CERTIFICATE-----\n"
+   },
+   "ext": {
+    "type": "file",
+    "mode": 420,
+    "content": "subjectAltName=DNS:web\n"
+   },
+   "k.pem": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PRIVATE KEY-----\nMIICeQIBADANBgkqhkiG9w0BAQEFAASCAmMwggJfAgEAAoGBAN11ib/q+UDGuf8f\nRO98Ydo42zomZtxJV56LB4cxu8/6l41i6wpEY3kbA8//7eAtI8qcBE2SEJk99271\nduxwPUjMBfFdOHp+8lrtDYK595mCHl28hor3GrRizFOItcH+SF7JNGj+ds0QAm6x\nPIiHMZfuZmaJ7amA+1j270vt8So9AgMBAAECgYEA24vpyvycrA4XWIfcZHtv2tJg\n6+4kLSD8ny1/ghTY95+b3UwCbYRNBUO17N/xKDw37mXrkidLE1CuWy83/cBrz0Ya\nLZlHf7qA1PgHMzGN4zZPHPyKDu6IBQYHJ4EqoQNxUmXsfA4o4UgY2tJZSo/sE1cL\nRLogjGnhOd/JOVjA+6ECQQD3XK2VGKYpAVnxbKu/rAfRt9KXWny4TWKHctsU37TI\ntQkE306SCkCg9PqGb+QZs1VUFXd8RWIkwDS59ZOzSA/lAkEA5TFMT319CUQ4K5F5\n2QABJjM0i2ObYLIsY5wFzXrDjfII7oJONRFw6ldrfnQoOipXIH51wpBE1DdQCJ8T\nChqbeQJBAM8W3RAM4ddElVtkwmkmiilOf1VNYUsfJlUFmFriasT5o0Jb/biQMslO\nL4trk4jctZw+mJkGsYLZE4t4CJ64vu0CQQCJpOy+hI/WQ9k0GT9DWqRWC8SPvfdv\nwDG2dNprSEIvel9w1mMfreTRaEUPgbUzEYCX7DrO6ZPcm4d+VgK6O7aJAkEA3Byh\nwb0A4O9UJL0YBEIl4B885TC6RadkC44b49vzER96n8U3df8N++WZ/hkDy/DRA/2Z\nbo0H4LD3QxkZ7uP+OA==\n-----END PRIVATE KEY-----\n"
+   },
+   "k2.pem": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PRIVATE KEY-----\nMIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBANJKcXf8tujfxi05\nc5DwxS4OORieIMg3zJhlndC8xnC19KHxqO7FmqtxiSyj1SdJhXi0AmkTUiIIWVVH\nZHbelgqaT/R4no/MiySMNK1J0z3m6FfDjc+fItjfE153N5krYzNatZJdteRfBOjo\nKYPHgIchPVwaFnLLoDG6jnXSonfhAgMBAAECgYEArbBS/Bm9MabyVpQnQcW79whE\nXHLu/LApyo3TxX7GIH4JKmEheOW5lHVYKYjAG4z8Mu/rNcKBih5/OpKXBh9eqK90\n4/7L3SAFYBqLJsWtVAtPUc/mcxp8AWRk0fIQm8qgE2DYcFDh970fhIJNMQu9uqwW\ngEBLNQPUHoDeqQU+SgECQQD0Uii4EkJggPSbAr5S3cqWal7DqGumTMz0Lftl8OGU\nzqp/sIrL5nD4Wi6rswAfYwCuLvm/kOYV5zFXWTKIDjKRAkEA3FfYbaSj2zSllwnD\n+vpvvtck4dqcv4yGSt9hDHCyEWSKhBN3r9clsUy1qyGbRUvopCQvVsm9ooaMFBvb\ndqj4UQJBAM+8B6kyxUNeghxGweKdeEJaYQbFbfpxNJatfiLYJEWtTuTRC8KAxi80\nJpiQ0xrcx9hSUsHiBvA6qgZV7hQm1jECQDg895FsfyHYuxbkuC+bsd+8m75FhNJi\n9Hexsdxx+xDzX2M8cMThnc417PxDtJSoPjV+wtJc5VjRDHmpbodHszECQBw8B7BS\ndYwH2TjXNLYTQfNDH03CtKxA9jut9WBKvkBg4IJCuNsdFyV3Lf+sMnKedEFHhWQv\nmYc3/sVrJxxJ9HY=\n-----END PRIVATE KEY-----\n"
+   },
+   "web.csr": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN CERTIFICATE REQUEST-----\nMIIBlzCCAQACAQAwJjEWMBQGA1UEAwwNd3d3LmxhYi5sb2NhbDEMMAoGA1UECgwD\nV2ViMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDSSnF3/Lbo38YtOXOQ8MUu\nDjkYniDIN8yYZZ3QvMZwtfSh8ajuxZqrcYkso9UnSYV4tAJpE1IiCFlVR2R23pYK\nmk/0eJ6PzIskjDStSdM95uhXw43PnyLY3xNedzeZK2MzWrWSXbXkXwTo6CmDx4CH\nIT1cGhZyy6Axuo510qJ34QIDAQABoDEwLwYJKoZIhvcNAQkOMSIwIDAeBgNVHREE\nFzAVgg13d3cubGFiLmxvY2FshwQKAAAFMA0GCSqGSIb3DQEBCwUAA4GBAJEHkBfT\nR3RQcF4gPc4XhdcfUqWTqUVjg6OyDLyekqN7F9+6nxffJRXRajjmVF/6dSR6T9ML\nd3P8prMzceGefvOkEqx8xfCZS3Ia1OtsQ6/NRSkPQxxqT+aLSQ55hVrmg+eRSgL6\nWhEgrBjvVjvWMrX4h9X08gYZ/9hCbUU7eO0m\n-----END CERTIFICATE REQUEST-----\n"
+   }
+  }
+ },
+ "openssl-questions": {
+  "out": "subject=C = AU, ST = Some-State, O = Internet Widgits Pty Ltd, CN = lab\nsubject=C = RS, L = Nis, O = Internet Widgits Pty Ltd, CN = lab\n",
+  "err": "You are about to be asked to enter information that will be incorporated\ninto your certificate request.\nWhat you are about to enter is what is called a Distinguished Name or a DN.\nThere are quite a few fields but you can leave some blank\nFor some fields there will be a default value,\nIf you enter '.', the field will be left blank.\n-----\nCountry Name (2 letter code) [AU]:State or Province Name (full name) [Some-State]:Locality Name (eg, city) []:Organization Name (eg, company) [Internet Widgits Pty Ltd]:Organizational Unit Name (eg, section) []:Common Name (e.g. server FQDN or YOUR name) []:Email Address []:\nPlease enter the following 'extra' attributes\nto be sent with your certificate request\nA challenge password []:An optional company name []:",
+  "code": 0,
+  "tree": {
+   "i.csr": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN CERTIFICATE REQUEST-----\nMIIBizCB9QIBADBMMQswCQYDVQQGEwJSUzEMMAoGA1UEBwwDTmlzMSEwHwYDVQQK\nDBhJbnRlcm5ldCBXaWRnaXRzIFB0eSBMdGQxDDAKBgNVBAMMA2xhYjCBnzANBgkq\nhkiG9w0BAQEFAAOBjQAwgYkCgYEA3XWJv+r5QMa5/x9E73xh2jjbOiZm3ElXnosH\nhzG7z/qXjWLrCkRjeRsDz//t4C0jypwETZIQmT33bvV27HA9SMwF8V04en7yWu0N\ngrn3mYIeXbyGivcatGLMU4i1wf5IXsk0aP52zRACbrE8iIcxl+5mZontqYD7WPbv\nS+3xKj0CAwEAAaAAMA0GCSqGSIb3DQEBCwUAA4GBALarhkB8cjO6jrOXF8ajarwf\n3drDcj6vbiKZS1gaxe2a9O9LMEbTJ4MgaQTSVbVpLvtVqsAXwmG4Mqmo6EIhr1ud\nZ/IrWnmcUt4Rlq0dEiNNPzF10TXnIVclRDOxQAbjoRy3KRUI1ppz+Q3VXA1XYrMN\nrKft2LA0uNiw18C/m/MR\n-----END CERTIFICATE REQUEST-----\n"
+   },
+   "k.pem": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PRIVATE KEY-----\nMIICeQIBADANBgkqhkiG9w0BAQEFAASCAmMwggJfAgEAAoGBAN11ib/q+UDGuf8f\nRO98Ydo42zomZtxJV56LB4cxu8/6l41i6wpEY3kbA8//7eAtI8qcBE2SEJk99271\nduxwPUjMBfFdOHp+8lrtDYK595mCHl28hor3GrRizFOItcH+SF7JNGj+ds0QAm6x\nPIiHMZfuZmaJ7amA+1j270vt8So9AgMBAAECgYEA24vpyvycrA4XWIfcZHtv2tJg\n6+4kLSD8ny1/ghTY95+b3UwCbYRNBUO17N/xKDw37mXrkidLE1CuWy83/cBrz0Ya\nLZlHf7qA1PgHMzGN4zZPHPyKDu6IBQYHJ4EqoQNxUmXsfA4o4UgY2tJZSo/sE1cL\nRLogjGnhOd/JOVjA+6ECQQD3XK2VGKYpAVnxbKu/rAfRt9KXWny4TWKHctsU37TI\ntQkE306SCkCg9PqGb+QZs1VUFXd8RWIkwDS59ZOzSA/lAkEA5TFMT319CUQ4K5F5\n2QABJjM0i2ObYLIsY5wFzXrDjfII7oJONRFw6ldrfnQoOipXIH51wpBE1DdQCJ8T\nChqbeQJBAM8W3RAM4ddElVtkwmkmiilOf1VNYUsfJlUFmFriasT5o0Jb/biQMslO\nL4trk4jctZw+mJkGsYLZE4t4CJ64vu0CQQCJpOy+hI/WQ9k0GT9DWqRWC8SPvfdv\nwDG2dNprSEIvel9w1mMfreTRaEUPgbUzEYCX7DrO6ZPcm4d+VgK6O7aJAkEA3Byh\nwb0A4O9UJL0YBEIl4B885TC6RadkC44b49vzER96n8U3df8N++WZ/hkDy/DRA/2Z\nbo0H4LD3QxkZ7uP+OA==\n-----END PRIVATE KEY-----\n"
+   }
+  }
  }
 }

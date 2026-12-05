@@ -16,8 +16,6 @@
 /**
  * md5sum, sha1sum, sha256sum and base64 of GNU coreutils 9.4.
  *
- * File contents of the engine are text: bytes that base64 -d produces and that are not UTF-8 become U+FFFD.
- *
  * @module     filter_shelllab/engine/builtins_hash
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -25,7 +23,7 @@
 
 /* eslint-disable no-bitwise */
 
-import {sha1, utf8} from './sha1';
+import {sha1, utf8, bytesToText} from './sha1';
 import {md5, sha256} from './digest';
 import {getopt, badOption, qc} from './common';
 import {readAll, plainLines} from './builtins_text2';
@@ -236,7 +234,7 @@ const base64 = (ctx) => {
     if (opts.d) {
         const text = input.text.replace(opts.i ? /[^A-Za-z0-9+/=]/g : /\n/g, '');
         const {bytes, ok} = decodeBase64(text);
-        ctx.out(new TextDecoder().decode(new Uint8Array(bytes)));
+        ctx.out(bytesToText(new Uint8Array(bytes)));
         if (!ok) {
             ctx.err('base64: invalid input\n');
             return 1;
