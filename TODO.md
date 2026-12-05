@@ -9,7 +9,7 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 razred** (70 V) i komandna linija iz **Zaštite informacionih sistema, IV razred** (plan na početku proverava rad iz
 komandne linije Linux-a i koristi Kali).
 
-Stanje: `filter_shelllab` 0.4.0 (oko 100 Linux komandi, ceo Git tok, 50 preseta, 351 diferencijalni test prema
+Stanje: `filter_shelllab` 0.5.0 (oko 100 Linux komandi, ceo Git tok, 52 preseta, 356 diferencijalnih testova prema
 pravim alatima), `tiny_shelllab` 0.3.0, `qtype_shelllab` 0.4.0.
 
 Pravilo ostaje: svaka nova komanda dobija diferencijalne testove prema pravom alatu (`tests/differential/`,

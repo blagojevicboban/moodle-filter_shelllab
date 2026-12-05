@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0 (2026120600), 2026-12-06
+
+- `gpg` as GnuPG 2.4: key generation, listing, export, import and deleting, signing and verifying, encryption and
+  decryption, also symmetric. Ed25519 and cv25519 keys only; no compressed or AEAD data and no key signing. Keys are
+  for exercises only.
+- `openssl s_client` against the simulated nginx, whose `listen ... ssl` servers present their certificates. The TLS
+  session itself is not simulated.
+- `w` and `last`; `who` with `-H`, `-b`, `-q` and `who am i`. The only login of the made-up machine is the student's.
+- System crontabs: cron runs the jobs of `/etc/crontab` and `/etc/cron.d` as the user named in the line. `run-parts` and
+  `/etc/cron.daily` and its siblings are not simulated.
+- 2 new ready exercises: `gpg-sign-pair` and `openssl-tls-check`; 52 in all (41 Linux and 11 Git).
+- Differential tests: 356 command sequences, now also against GnuPG 2.4.4. `w` and `s_client` are tested by unit tests
+  only.
+
 ## 0.4.0 (2026120500), 2026-12-05
 
 - Ignore rules in Git: `.gitignore` in every directory, `.git/info/exclude` and `core.excludesFile`; `status
