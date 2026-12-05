@@ -78,7 +78,7 @@ export const SYNOPSIS = {
     uname: 'uname [-asnrvm]', uniq: 'uniq [-c] [-d] [-u] [-i] [INPUT [OUTPUT]]', unset: 'unset [-f] [-v] name ...',
     useradd: 'useradd [-m] [-s SHELL] [-G GROUP[,GROUP...]] [-d HOME] USER', userdel: 'userdel [-r] USER',
     usermod: 'usermod [-a] [-G GROUP[,GROUP...]] [-s SHELL] USER', wc: 'wc [-lwcm] [FILE]...', which: 'which COMMAND...',
-    whoami: 'whoami',
+    whoami: 'whoami', who: 'who [-H] [-b] [-q]', w: 'w [-h] [USER]', last: 'last [-n N] [NAME|TTY]...',
 };
 // The name export is a reserved word, so it is added outside the literal.
 SYNOPSIS.export = 'export [-n] [name[=value] ...]';

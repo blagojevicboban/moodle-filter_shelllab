@@ -33,3 +33,25 @@ test('ping: only the machine and the gateway answer', () => {
     assert.equal(sh.run('ping -c 1 8.8.8.8').err, 'ping: connect: Network is unreachable\n');
     assert.equal(sh.run('ping example.org').code, 2);
 });
+
+test('who, w and last show the login of the student', () => {
+    // The first two lines of each as who and last (util-linux 2.39) print them from a login file with these records.
+    assert.equal(sh.run('who').out, 'student  pts/0        2026-01-01 00:00\n');
+    assert.equal(sh.run('who am i').out, sh.run('who').out);
+    assert.equal(sh.run('who -H').out.split('\n')[0], 'NAME     LINE         TIME             COMMENT');
+    assert.equal(sh.run('who -b').out, '         system boot  2026-01-01 00:00\n');
+    assert.equal(sh.run('who -q').out, 'student\n# users=1\n');
+    assert.equal(sh.run('who -z').code, 1);
+    assert.equal(sh.run('last').out,
+        'student  pts/0                         Thu Jan  1 00:00   still logged in\n' +
+        'reboot   system boot  6.8.0-shelllab   Thu Jan  1 00:00   still running\n' +
+        '\nwtmp begins Thu Jan  1 00:00:00 2026\n');
+    assert.match(sh.run('last -n 1').out, /^student [^\n]*\n\nwtmp begins/);
+    assert.match(sh.run('last -1 reboot').out, /^reboot [^\n]*\n\nwtmp begins/);
+    assert.equal(sh.run('last ana').out, '\nwtmp begins Thu Jan  1 00:00:00 2026\n');
+    const w = sh.run('w').out.split('\n');
+    assert.match(w[0], /^ \d\d:\d\d:00 up \d+ min, {2}1 user,/);
+    assert.equal(w[2].indexOf('00:00'), w[1].indexOf('LOGIN@'));
+    assert.match(sh.run('w -h student').out, /^student {2}pts\/0 /);
+    assert.equal(sh.run('w -h ana').out, '');
+});

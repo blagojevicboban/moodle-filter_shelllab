@@ -89,10 +89,10 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
 - **Diskovi** (urađeni, preseti `disk-partition` i `mount-fstab`): ostaju proširene i logičke particije, GPT i swap.
 - **Deljeni direktorijum**: grupa + `chmod g+s` + sticky bit (postoji `shared-folder`; dopuniti ACL varijantom).
 - **Paketi** (urađeni, preset `package-install`): ostaju fajlovi paketa u VFS-u i paket `nginx` povezan sa servisima.
-- **Rezervne kopije i oporavak** (`rsync`, `tar --listed-incremental` i `crontab` su urađeni, preseti `backup-restore`,
-  `tar-incremental`, `cron-backup`): ostaje `/etc/crontab` i `/etc/cron.d`.
-- **`bc`, `free`, `uptime`, `who`, `lscpu`, `ip`, `ping`** su urađeni (mreža je izmišljena: odgovaraju samo mašina i
-  mrežni prolaz); ostaju `w` i `last`.
+- **`bc`, `free`, `uptime`, `who`, `w`, `last`, `lscpu`, `ip`, `ping`** su urađeni (mreža je izmišljena: odgovaraju samo
+  mašina i mrežni prolaz; jedina prijava je prijava učenika).
+- **Rezervne kopije i oporavak** (`rsync`, `tar --listed-incremental`, `crontab`, `/etc/crontab` i `/etc/cron.d`) su
+  urađeni, preseti `backup-restore`, `tar-incremental`, `cron-backup`.
 - **Preseti „Računarski sistemi II“** (`number-systems`, `user-quota`, `acl-project`, `least-privilege`,
   `service-manage`, `package-install`) su urađeni.
 

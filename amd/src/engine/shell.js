@@ -46,7 +46,7 @@ import {rsync} from './rsync';
 import {Services, serviceCommands} from './services';
 import {Disks, diskCommands} from './disks';
 import {Packages, aptCommands} from './apt';
-import {crontabError, cronCommands, runDueJobs} from './cron';
+import {crontabError, cronCommands, runDueJobs, setupCron} from './cron';
 import {machineCommands} from './builtins_machine';
 import {userCommands, syncAccounts} from './builtins_users';
 import {sysCommands} from './builtins_sys';
@@ -303,6 +303,9 @@ export class Shell {
         }
         syncAccounts(this);
         setupSudoers(this);
+        setupCron(this);
+        /** The versions of the system crontabs whose errors are already in the journal. */
+        this.cronReported = new Map();
         this.becomeUser(this.user);
         this.services = new Services(this);
         this.disks = new Disks(this);

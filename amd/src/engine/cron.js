@@ -28,6 +28,8 @@
 import {FsError, ERRORS} from './vfs';
 
 export const CRON_DIR = '/var/spool/cron/crontabs';
+export const SYSTEM_CRONTAB = '/etc/crontab';
+export const SYSTEM_CRON_DIR = '/etc/cron.d';
 /** Largest number of jobs started in one minute. */
 const MAX_JOBS = 20;
 
@@ -46,6 +48,14 @@ const SHORTCUTS = {'@yearly': '0 0 1 1 *', '@annually': '0 0 1 1 *', '@monthly':
 const TEMPLATE = '# Edit this file to introduce tasks to be run by cron.\n' +
     '#\n' +
     '# m h  dom mon dow   command\n';
+
+const SYSTEM_TEMPLATE = '# /etc/crontab: system-wide crontab\n' +
+    '# Unlike a crontab of a user, every line here and in the files of /etc/cron.d\n' +
+    '# names the user that runs the command.\n' +
+    '\n' +
+    'SHELL=/bin/sh\n' +
+    '\n' +
+    '# m h dom mon dow user  command\n';
 
 /**
  * The values of one schedule field.
@@ -100,10 +110,11 @@ const splitCommand = (text) => {
  * Read a crontab.
  *
  * @param {string} text
+ * @param {boolean} [system=false] a system crontab: the user name stands between the schedule and the command
  * @returns {{jobs: Object[], env: Object, error: {line: number, message: string}|null}} wrong lines are left out of jobs,
  *     error describes the first of them
  */
-export const parseCrontab = (text) => {
+export const parseCrontab = (text, system = false) => {
     const jobs = [];
     const env = {};
     let error = null;
@@ -143,15 +154,20 @@ export const parseCrontab = (text) => {
             }
             sets.push(set);
         }
-        if (!words || !words[6]) {
+        let command = words ? words[6] : undefined;
+        let user = null;
+        if (system && command) {
+            [, user, command] = /^(\S+)(?:\s+(.*))?$/.exec(command);
+        }
+        if (!command) {
             fail('bad command');
             return;
         }
         if (sets[4].has(7)) {
             sets[4].add(0);
         }
-        jobs.push(Object.assign({sets, anyDay: parts[2].startsWith('*'), anyWeekday: parts[4].startsWith('*'), text: words[6]},
-            splitCommand(words[6])));
+        jobs.push(Object.assign({sets, user, anyDay: parts[2].startsWith('*'), anyWeekday: parts[4].startsWith('*'), text: command},
+            splitCommand(command)));
     });
     return {jobs, env, error};
 };
@@ -273,6 +289,71 @@ const start = (sh, user, job, env) => {
 };
 
 /**
+ * Create /etc/crontab and /etc/cron.d (as root).
+ *
+ * @param {Object} sh
+ */
+export const setupCron = (sh) => asRoot(sh, () => {
+    if (!sh.vfs.exists(SYSTEM_CRON_DIR, '/')) {
+        sh.vfs.mkdir(SYSTEM_CRON_DIR, '/', 0o755);
+    }
+    if (!sh.vfs.exists(SYSTEM_CRONTAB, '/')) {
+        const node = sh.vfs.writeFile(SYSTEM_CRONTAB, '/', '');
+        node.mode = 0o644;
+        sh.vfs.setSystemContent(node, SYSTEM_TEMPLATE);
+    }
+});
+
+/**
+ * The system crontabs that cron reads. As Debian's cron, a file of /etc/cron.d counts only when its name has no other
+ * characters than letters, digits, "_" and "-"; every file must belong to root and be writable by nobody else.
+ *
+ * @param {Object} sh
+ * @returns {{path: string, text: string}[]}
+ */
+const systemTables = (sh) => asRoot(sh, () => {
+    const paths = [SYSTEM_CRONTAB];
+    if (sh.vfs.exists(SYSTEM_CRON_DIR, '/') && sh.vfs.get(SYSTEM_CRON_DIR, '/').type === 'dir') {
+        const names = sh.vfs.entries(sh.vfs.get(SYSTEM_CRON_DIR, '/')).map(([n]) => n).filter((n) => /^[A-Za-z0-9_-]+$/.test(n));
+        paths.push(...names.map((n) => `${SYSTEM_CRON_DIR}/${n}`));
+    }
+    return paths.filter((path) => sh.vfs.exists(path, '/')).map((path) => ({path, node: sh.vfs.get(path, '/')}))
+        // Digits 2, 3, 6 and 7 allow writing: the group is the second digit from the end, others the last one.
+        .filter(({node}) => node.type === 'file' && node.uid === 0 && !/[2367].$|[2367]$/.test(node.mode.toString(8)))
+        .map(({path, node}) => ({path, text: node.content}));
+});
+
+/**
+ * The jobs of every crontab with the user that runs them. A wrong line of a system crontab is written to the journal,
+ * once for every version of the file.
+ *
+ * @param {Object} sh
+ * @returns {{user: string, job: Object, env: Object}[]}
+ */
+const allJobs = (sh) => {
+    const list = [];
+    for (const user of Object.keys(sh.users).sort()) {
+        const text = read(sh, user);
+        if (text !== null) {
+            const {jobs, env} = parseCrontab(text);
+            jobs.forEach((job) => list.push({user, job, env}));
+        }
+    }
+    for (const {path, text} of systemTables(sh)) {
+        const {jobs, env, error} = parseCrontab(text, true);
+        const unknown = jobs.find((job) => !sh.users[job.user]);
+        const problem = error ? `${error.message} in ${path}, line ${error.line}`
+            : unknown && `unknown user ${unknown.user} in ${path}`;
+        if (problem && sh.cronReported.get(path) !== text) {
+            sh.cronReported.set(path, text);
+            sh.services.log('cron', `(*system*) ERROR (${problem})`, {ident: 'cron', pid: sh.services.nextPid()});
+        }
+        jobs.filter((job) => sh.users[job.user]).forEach((job) => list.push({user: job.user, job, env}));
+    }
+    return list;
+};
+
+/**
  * Start the jobs of the current minute.
  *
  * @param {Object} sh
@@ -282,19 +363,8 @@ export const runDueJobs = (sh) => {
         return;
     }
     const interactive = sh.interactive;
-    let count = 0;
-    for (const user of Object.keys(sh.users).sort()) {
-        const text = read(sh, user);
-        if (text === null) {
-            continue;
-        }
-        const {jobs, env} = parseCrontab(text);
-        for (const job of jobs.filter((j) => isDue(j, sh.clock))) {
-            if (++count > MAX_JOBS) {
-                break;
-            }
-            start(sh, user, job, env);
-        }
+    for (const {user, job, env} of allJobs(sh).filter((e) => isDue(e.job, sh.clock)).slice(0, MAX_JOBS)) {
+        start(sh, user, job, env);
     }
     sh.interactive = interactive;
 };

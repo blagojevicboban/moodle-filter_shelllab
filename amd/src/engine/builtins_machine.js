@@ -14,16 +14,20 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Commands that describe the machine and its network: free, lscpu, ip and ping. The machine is made up: 4 processors,
- * 4 GiB of memory, the network card enp0s3 at 192.168.1.10/24 with the gateway 192.168.1.1. No packet leaves the
- * browser: only the machine itself and the gateway answer.
+ * Commands that describe the machine, its logins and its network: free, lscpu, who, w, last, ip and ping. The machine is
+ * made up: 4 processors, 4 GiB of memory, the network card enp0s3 at 192.168.1.10/24 with the gateway 192.168.1.1. The
+ * only login is the one of the student, on pts/0 since the machine started. No packet leaves the browser: only the
+ * machine itself and the gateway answer.
  *
  * @module     filter_shelllab/engine/builtins_machine
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {BOOT_TIME, KERNEL, strftime, uptimeLine} from './builtins_sys';
+
 const ADDRESS = '192.168.1.10';
+const TTY = 'pts/0';
 const GATEWAY = '192.168.1.1';
 
 /** Memory in KiB: total, used, free, shared, buff/cache, available. */
@@ -77,6 +81,91 @@ const lscpu = (ctx) => {
         ['    Socket(s):', '1'], ['L1d cache:', '96 KiB (2 instances)'], ['L2 cache:', '2.5 MiB (2 instances)'],
         ['L3 cache:', '6 MiB (1 instance)']];
     ctx.out(rows.map(([name, value]) => `${name.padEnd(25)}${value}\n`).join(''));
+    return 0;
+};
+
+const who = (ctx) => {
+    const flags = new Set();
+    // "who am i" names the login of the terminal, which is the only one.
+    for (const a of ctx.args.filter((x) => x !== 'am' && x !== 'i')) {
+        const bad = /^-[Hbq]+$/.test(a) ? null : a.replace(/^-/, '')[0];
+        if (!a.startsWith('-')) {
+            ctx.err(`who: extra operand '${a}'\n`);
+            return 1;
+        }
+        if (bad) {
+            ctx.err(`who: invalid option -- '${bad}'\nTry 'who --help' for more information.\n`);
+            return 1;
+        }
+        a.slice(1).split('').forEach((f) => flags.add(f));
+    }
+    const user = ctx.shell.user;
+    const time = strftime(BOOT_TIME, '%Y-%m-%d %H:%M');
+    if (flags.has('q')) {
+        ctx.out(`${user}\n# users=1\n`);
+        return 0;
+    }
+    if (flags.has('H')) {
+        ctx.out('NAME     LINE         TIME             COMMENT\n');
+    }
+    ctx.out(flags.has('b') ? `         system boot  ${time}\n` : `${user.padEnd(8)} ${TTY.padEnd(12)} ${time}\n`);
+    return 0;
+};
+
+const w = (ctx) => {
+    let header = true;
+    let wanted = null;
+    for (const a of ctx.args) {
+        if (a === '-h' || a === '--no-header') {
+            header = false;
+        } else if (a.startsWith('-')) {
+            ctx.err(`w: invalid option -- '${a.replace(/^-+/, '')[0]}'\n`);
+            return 1;
+        } else {
+            wanted = a;
+        }
+    }
+    if (header) {
+        ctx.out(`${uptimeLine(ctx.shell.clock)}USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU  WHAT\n`);
+    }
+    const user = ctx.shell.user;
+    if (wanted === null || wanted === user) {
+        ctx.out(`${user.slice(0, 8).padEnd(9)}${TTY.padEnd(9)}${'-'.padEnd(17)}${strftime(BOOT_TIME, '%H:%M')}    ` +
+            '0.00s  0.01s  0.00s w\n');
+    }
+    return 0;
+};
+
+const last = (ctx) => {
+    let limit = Infinity;
+    const names = [];
+    for (let i = 0; i < ctx.args.length; i++) {
+        const a = ctx.args[i];
+        const m = /^-(?:n)?([0-9]*)$/.exec(a);
+        if (m && a !== '-') {
+            const value = m[1] || ctx.args[++i];
+            if (!/^[0-9]+$/.test(value ?? '')) {
+                ctx.err(`last: failed to parse number: '${value ?? ''}'\n`);
+                return 1;
+            }
+            // As last, "-n 0" shows everything.
+            limit = Number(value) || Infinity;
+        } else if (a.startsWith('-')) {
+            ctx.err(`last: invalid option -- '${a.replace(/^-+/, '')[0]}'\nTry 'last --help' for more information.\n`);
+            return 1;
+        } else {
+            names.push(a);
+        }
+    }
+    const since = strftime(BOOT_TIME, '%a %b %e %H:%M');
+    const row = (user, line, host, state) =>
+        `${user.slice(0, 8).padEnd(9)}${line.padEnd(13)}${host.padEnd(16)} ${since}   ${state}\n`;
+    const entries = [
+        {keys: [ctx.shell.user, TTY], text: row(ctx.shell.user, TTY, '', 'still logged in')},
+        {keys: ['reboot', 'system boot'], text: row('reboot', 'system boot', KERNEL, 'still running')},
+    ];
+    const shown = entries.filter((e) => !names.length || names.some((n) => e.keys.includes(n))).slice(0, limit);
+    ctx.out(`${shown.map((e) => e.text).join('')}\nwtmp begins ${strftime(BOOT_TIME, '%a %b %e %H:%M:%S %Y')}\n`);
     return 0;
 };
 
@@ -216,4 +305,4 @@ const ping = (ctx) => {
     return 0;
 };
 
-export const machineCommands = {free, lscpu, ip, ping};
+export const machineCommands = {free, lscpu, who, w, last, ip, ping};
