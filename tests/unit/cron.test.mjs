@@ -62,6 +62,32 @@ test('crontab -e opens the editor and refuses a wrong table', () => {
     assert.match(sh.run('crontab -l').out, /echo %first%/);
 });
 
+test('/etc/crontab and /etc/cron.d run jobs as the named user', () => {
+    const sh = shell();
+    assert.match(sh.run('cat /etc/crontab').out, /^# \/etc\/crontab: system-wide crontab/);
+    assert.equal(sh.run('echo x > /etc/cron.d/mine').code, 1);
+    sh.run('echo "* * * * * root whoami >> /tmp/root.txt" | sudo tee /etc/cron.d/as-root');
+    sh.run('echo "* * * * * student whoami >> /tmp/me.txt" | sudo tee -a /etc/crontab');
+    sh.run('true');
+    assert.match(sh.run('cat /tmp/root.txt').out, /^root\n/);
+    assert.match(sh.run('cat /tmp/me.txt').out, /^student\n/);
+    assert.match(sh.run('sudo journalctl -u cron').out, /CMD \(whoami >> \/tmp\/root\.txt\)/);
+});
+
+test('cron.d skips dotted names and files others may write, and reports wrong lines once', () => {
+    const sh = shell();
+    sh.run('echo "* * * * * root touch /tmp/dot" | sudo tee /etc/cron.d/job.sh');
+    sh.run('echo "* * * * * root touch /tmp/open" | sudo tee /etc/cron.d/open');
+    sh.run('sudo chmod 666 /etc/cron.d/open; sudo rm -f /tmp/open');
+    sh.run('echo "* * * * * nobodyhere true" | sudo tee /etc/cron.d/ghost');
+    sh.run('echo "99 * * * * root true" | sudo tee /etc/cron.d/wrong');
+    sh.run('true');
+    assert.equal(sh.run('ls /tmp/dot /tmp/open').code, 2);
+    const journal = sh.run('sudo journalctl -u cron').out;
+    assert.equal(journal.match(/unknown user nobodyhere in \/etc\/cron\.d\/ghost/g).length, 1);
+    assert.equal(journal.match(/bad minute in \/etc\/cron\.d\/wrong, line 1/g).length, 1);
+});
+
 test('an endless job does not stop the terminal', () => {
     const sh = shell();
     sh.run('echo "* * * * * while true; do :; done" | crontab -');

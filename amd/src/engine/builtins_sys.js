@@ -96,6 +96,19 @@ const groupsOf = (sh, name) => {
  */
 const currentUser = (sh) => sh.userName(sh.vfs.uid);
 
+export const KERNEL = '6.8.0-shelllab';
+/** The machine starts, and the student logs in, at this time (2026-01-01 00:00 UTC). */
+export const BOOT_TIME = 1767225600;
+
+/**
+ * The line of uptime, also the first line of w.
+ *
+ * @param {number} clock
+ * @returns {string}
+ */
+export const uptimeLine = (clock) => ` ${strftime(clock, '%T')} up ${Math.floor((clock - BOOT_TIME) / 60)} min,  ` +
+    '1 user,  load average: 0.00, 0.00, 0.00\n';
+
 export const sysCommands = {
     whoami: (ctx) => {
         ctx.out(`${currentUser(ctx.shell)}\n`);
@@ -202,7 +215,7 @@ export const sysCommands = {
             parts.push(ctx.shell.hostname);
         }
         if (f.a || f.r) {
-            parts.push('6.8.0-shelllab');
+            parts.push(KERNEL);
         }
         if (f.a || f.v) {
             parts.push('#1 SMP ShellLab');
@@ -390,13 +403,8 @@ export const sysCommands = {
         ctx.out(`${currentUser(ctx.shell)}\n`);
         return 0;
     },
-    who: (ctx) => {
-        ctx.out(`${ctx.shell.user.padEnd(8)} pts/0        2026-01-01 00:00\n`);
-        return 0;
-    },
     uptime: (ctx) => {
-        const s = ctx.shell.clock - 1767225600;
-        ctx.out(` ${strftime(ctx.shell.clock, '%T')} up ${Math.floor(s / 60)} min,  1 user,  load average: 0.00, 0.00, 0.00\n`);
+        ctx.out(uptimeLine(ctx.shell.clock));
         return 0;
     },
     getent: (ctx) => {
