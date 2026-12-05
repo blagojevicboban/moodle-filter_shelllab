@@ -127,19 +127,20 @@ Windows VM-ovima. Predlog: režim `mode: "windows"` sa `cmd` podskupom (`dir`, `
 
 Plan na početku proverava rad iz Linux komandne linije i koristi Kali. ShellLab može da pokrije bezbedni deo:
 
-- **GnuPG i OpenSSL podskup** (OpenSSL urađen: `dgst`, `enc`, `base64`, `rand`, `genrsa`, `genpkey`, `rsa`, `pkey`,
-  `req`, `x509`, `verify`; kripto je sinhroni JavaScript, jer je WebCrypto asinhron): ostaju `openssl s_client` (nad
-  simuliranim serverom) i `gpg --gen-key/--export/--import/--sign/--verify/--encrypt/--decrypt`. Povezano sa
-  `moodle-filter_cyberlab/TODO.md` C4 (pregled sertifikata).
+- **GnuPG i OpenSSL podskup** (urađeno: `openssl` sa `dgst`, `enc`, `base64`, `rand`, `genrsa`, `genpkey`, `rsa`,
+  `pkey`, `req`, `x509`, `verify`; `gpg` sa ključevima, potpisima i šifrovanjem (Ed25519/cv25519); kripto je sinhroni
+  JavaScript, jer je WebCrypto asinhron): ostaje `openssl s_client` (nad simuliranim serverom). U `gpg` nema potpisivanja
+  tuđih ključeva (`--sign-key`), RSA ključeva, kompresije i AEAD. Povezano sa `moodle-filter_cyberlab/TODO.md` C4
+  (pregled sertifikata).
 - **Najmanje privilegije** (urađeno: `/etc/sudoers`, `sudo -l`, `visudo`, provera `sudo_allowed`, preseti
   `sudo-least-privilege` i `privesc-find-fix`): ostaju `su` i lozinka za `sudo`.
 - Mrežni alati (`nmap`, `tcpdump`, `arpspoof`) idu u NetLab, ne ovde.
 
 ### S8: Bezbednosne komande (`0.5.0`, M)
 
-Heševi (`md5sum`, `sha1sum`, `sha256sum`), `base64`, `xxd`, `od`, `openssl` (sa diferencijalnim testovima) i preseti
-`hash-verify`, `base64-codec`, `openssl-encrypt`, `openssl-self-signed` su urađeni.
-Ostaje: `openssl s_client`, `gpg` sa diferencijalnim testovima gde je izlaz determinističan i preset `gpg-sign-pair`.
+Heševi (`md5sum`, `sha1sum`, `sha256sum`), `base64`, `xxd`, `od`, `openssl` i `gpg` (sa diferencijalnim testovima) i
+preseti `hash-verify`, `base64-codec`, `openssl-encrypt`, `openssl-self-signed`, `gpg-sign-pair` su urađeni.
+Ostaje: `openssl s_client`.
 
 ---
 

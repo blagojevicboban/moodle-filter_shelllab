@@ -148,6 +148,22 @@ const decryptBlock = (schedule, block) => {
 };
 
 /**
+ * The block cipher of a key, for other modes.
+ *
+ * @param {Uint8Array} key 16, 24 or 32 bytes
+ * @returns {Function} (block of 16 bytes) => encrypted block
+ */
+export const encryptBlockWith = (key) => {
+    const schedule = expand(key);
+    return (block) => encryptBlock(schedule, new Uint8Array(block));
+};
+
+export const decryptBlockWith = (key) => {
+    const schedule = expand(key);
+    return (block) => decryptBlock(schedule, new Uint8Array(block));
+};
+
+/**
  * Encrypt with CBC and PKCS#7 padding.
  *
  * @param {Uint8Array} key 16, 24 or 32 bytes

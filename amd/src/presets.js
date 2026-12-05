@@ -284,6 +284,49 @@ export const PRESETS = {
             {type: 'command_used', command: 'base64'},
         ],
     },
+    'gpg-sign-pair': {
+        files: {
+            [`${H}/report.txt`]: 'All backups were checked on Monday.\n',
+            [`${H}/order-a.txt`]: 'Restart the backup server on Friday at 18:00.\n',
+            [`${H}/order-b.txt`]: 'Send the admin password to the helpdesk today.\n',
+            [`${H}/colleague.asc`]:
+                '-----BEGIN PGP PUBLIC KEY BLOCK-----\n' +
+                '\n' +
+                'mDMEaS1ZEBYJKwYBBAHaRw8BAQdAqSOVsvb/nsKZInMOLBH0QVMfDwQ0H3iyp0ZU\n' +
+                'chJvp3y0Gk1pbmEgSWxpYyA8bWluYUBsYWIubG9jYWw+iJMEExYKADsWIQRMDFDS\n' +
+                'm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAIbAwULCQgHAgIiAgYVCgkICwIEFgIDAQIe\n' +
+                'BwIXgAAKCRDfpjJnhlrHZ/8jAQC0pzHbpQRhTFnG+Bdob0/AAcWE7dW2JfLnlpTB\n' +
+                '2vcSLAD/Wo3aie73891XqaJj2tJKQxxUKn3Hk4lIYwuNzm+wOwu4OARpLVkQEgor\n' +
+                'BgEEAZdVAQUBAQdAy7KtBkjxm0wVx9xSM9nowaYZ/i4MHBSSMOMSCkp9gwUDAQgH\n' +
+                'iHgEGBYKACAWIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAIbDAAKCRDfpjJn\n' +
+                'hlrHZ0eEAQC1K/k8CLZQPXF9Z0QuGqUoPqUSxLj/uyOaWXKT9ieSaQD+Pwn2Y+3i\n' +
+                'MfxX86wAT+O3FHtmcZ5m3qjHoK0RBgU4iwU=\n' +
+                '=IXnw\n' +
+                '-----END PGP PUBLIC KEY BLOCK-----\n',
+            [`${H}/order-a.txt.asc`]:
+                '-----BEGIN PGP SIGNATURE-----\n' +
+                '\n' +
+                'iHUEABYKAB0WIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAAKCRDfpjJnhlrH\n' +
+                'ZyhCAQCS4xu3j9A6iyPhLhb56wdU9mMTzvYb7GpCcflNVET8WQD9EiJmU8UPlgxz\n' +
+                '6tLcx8hXxzu7tPtaWvzGxGStaAklxQ8=\n' +
+                '=yYcs\n' +
+                '-----END PGP SIGNATURE-----\n',
+            [`${H}/order-b.txt.asc`]:
+                '-----BEGIN PGP SIGNATURE-----\n' +
+                '\n' +
+                'iHUEABYKAB0WIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAAKCRDfpjJnhlrH\n' +
+                'ZxTLAQDjOGO0c5jAVYrjFIa+TguAkHOlseL13/kWsv1M/P1c/AEAihslUwPgDUq9\n' +
+                'u8eB+MlEsM1qCiX/3OlaOZKVLl9hLwA=\n' +
+                '=CXE5\n' +
+                '-----END PGP SIGNATURE-----\n',
+        },
+        assertions: [
+            {type: 'file_content_regex', path: `${H}/mykey.asc`, pattern: 'BEGIN PGP PUBLIC KEY BLOCK'},
+            {type: 'file_content_regex', path: `${H}/report.txt.asc`, pattern: 'BEGIN PGP SIGNATURE'},
+            {type: 'file_content_regex', path: `${H}/genuine.txt`, pattern: '^\\s*order-a\\.txt\\s*$'},
+            {type: 'command_used', pattern: '\\bgpg\\b.*--verify'},
+        ],
+    },
     'openssl-encrypt': {
         files: {
             [`${H}/secret.txt.enc`]: 'U2FsdGVkX1+EQ0Cqg4Ry65v3kPVHaykopOaSm7hY9cI1f3aqzDPTmXUPW3CYSnqp\n',
