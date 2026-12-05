@@ -9,8 +9,8 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 razred** (70 V) i komandna linija iz **Zaštite informacionih sistema, IV razred** (plan na početku proverava rad iz
 komandne linije Linux-a i koristi Kali).
 
-Stanje: `filter_shelllab` 0.3.0 (oko 85 Linux komandi, ceo Git tok, 30 preseta, 271 diferencijalni test prema pravom
-bash-u i git-u), `tiny_shelllab` 0.3.0, `qtype_shelllab` 0.3.0, sva tri čista.
+Stanje: `filter_shelllab` 0.4.0 (oko 100 Linux komandi, ceo Git tok, 50 preseta, 351 diferencijalni test prema
+pravim alatima), `tiny_shelllab` 0.3.0, `qtype_shelllab` 0.4.0.
 
 Pravilo ostaje: svaka nova komanda dobija diferencijalne testove prema pravom alatu (`tests/differential/`,
 `devtools/shelllab-diff.mjs`) gde pravi alat postoji u WSL-u; simulirani alati (Docker, GitHub) dobijaju dokumentovanu
@@ -22,21 +22,10 @@ semantiku i jedinične testove. Stavke označene **[dizajn]** traže odobrenje m
 
 | Tema | Pokrivenost | Šta ima | Šta fali |
 |---|---|---|---|
-| III: Kontrola verzija i saradnja (22 V) | ~70 % | `init`, `clone`, `add`, `commit`, `status`, `remote`, `push`, `pull`, `branch`, `merge`, konflikti, `tag`, `log --graph`, živi graf | **`.gitignore`**, **`git rm --cached`** („brisanje keša“ iz plana), semantičko verzionisanje kao vežba, **GitHub sloj**: issues, pull request, review, **Actions sa YAML-om** |
+| III: Kontrola verzija i saradnja (22 V) | ~80 % | `init`, `clone`, `add`, `commit`, `status`, `remote`, `push`, `pull`, `branch`, `merge`, konflikti, `tag`, `log --graph`, živi graf, `.gitignore`, `git rm --cached`, semantičko verzionisanje | **GitHub sloj**: issues, pull request, review, **Actions sa YAML-om** |
 | III: Upravljanje projektom (16 V) + blok | ~10 % | – | kanban tabla povezana sa repo-om (issue ↔ commit „closes #3“), uloge u timu |
 | IV: Simulacija produkcionog okruženja (10 V) | 0 % | – | **Docker**: slike, kontejneri, slojevi, `Dockerfile`, **Docker Compose** sa YAML-om (plan: express + nginx kao reverzni proksi) |
 | IV: Mikroservisi, veb aplikacija | 0 % | – | isti Compose sa više servisa i mrežom (iz D2) |
-
-### S1: `.gitignore`, keš i sitnice u Git-u (`0.4.0`, S)
-
-- **`.gitignore`** (i `.git/info/exclude`, globalni `core.excludesFile`): obrasci sa `*`, `**`, `!`, `/` na početku i
-  kraju; poštuju ga `status`, `add`, `add -A`, `clean`. **`git check-ignore -v`**.
-- **`git rm --cached`** i `git rm -r --cached .` (praćeni fajl koji treba ignorisati), `git clean -n/-f/-d`.
-- **`git log --oneline --decorate`, `git describe`**, `git tag -a` sa porukom (postoji `tag`; proveriti anotirane) za
-  vežbu semantičkog verzionisanja (`v1.0.0-alpha`, `-beta`, `-rc.1`, `v1.0.0`).
-- **Preseti**: `git-ignore` (build fajlovi i `.env` ne smeju u commit), `git-untrack` (fajl već u repo-u, ukloniti iz
-  keša), `git-semver` (tagovi po pravilima semver-a).
-- Diferencijalni testovi za sve (pravi git 2.43 u WSL-u).
 
 ### S2: GitHub sloj: issues, PR, Actions (`0.5.0`, L) **[dizajn]**
 
@@ -90,18 +79,14 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
 
 | Tema (V) | Pokrivenost | Šta ima | Šta fali |
 |---|---|---|---|
-| Arhitektura i organizacija računara (10) | ~10 % | `printf` za konverziju | **`bc`** (`obase`, `ibase`), vežbe brojnih sistema; Fon Nojmanov model i prekidi (vizuelizacija, vidi S6) |
+| Arhitektura i organizacija računara (10) | ~30 % | `printf` i `bc` (`obase`, `ibase`), vežba brojnih sistema | Fon Nojmanov model i prekidi (vizuelizacija, vidi S6) |
 | Komponente i sklapanje računara (24) | 0 % | – | fizički hardver; od softvera: **`lscpu`, `lsblk`, `lspci`, `lsusb`, `free`, `dmidecode`** nad simuliranom mašinom, dijagnostika kvara iz `dmesg` |
 | Struktura i funkcije OS-a (10) | ~40 % | fajl sistem, dozvole, metapodaci (`stat`), `ps`, `kill` | **stanja procesa i raspoređivanje** (FCFS, RR, SJF, prioriteti), **upravljanje memorijom** (straničenje, zamena stranica), `top`, `jobs`, `&`, `nice`, drajveri (`lsmod`, `modprobe`, `dmesg`) |
-| Instaliranje i konfigurisanje OS-a (26) | ~35 % | korisnici i grupe (`useradd`, `usermod`, `groupadd`, `passwd`), dozvole, `tar`, kvote (interno) | **diskovi i particije** (`lsblk`, `fdisk`, `mkfs`, `mount`, `df`, `/etc/fstab`), **kvote kao komande** (`quota`, `setquota`), **ACL** (`getfacl`, `setfacl`), **paketi** (`apt`, `dpkg`), **rezervne kopije** (`rsync`, `tar` inkrementalno, `cron`), mreža na računaru (`ip`, `ping`); **Windows** (NTFS dozvole, Task Manager, `cmd`) |
+| Instaliranje i konfigurisanje OS-a (26) | ~70 % | korisnici i grupe, dozvole, ACL, kvote, `sudo`, `tar`, diskovi i particije, servisi i dnevnici, paketi, rezervne kopije (`rsync`, `tar`, `cron`), `ip`, `ping` | **Windows** (NTFS dozvole, Task Manager, `cmd`) |
 
-### S4: Sistemska administracija na Linux-u (`0.4.0`–`0.5.0`, M)
+### S4: Sistemska administracija na Linux-u (`0.5.0`, M)
 
 - **Diskovi** (urađeni, preseti `disk-partition` i `mount-fstab`): ostaju proširene i logičke particije, GPT i swap.
-- **Kvote**: `quota`, `setquota`, `repquota` nad postojećim kvotama virtuelnog FS-a. Plan: „konfiguriše kvote diska
-  za korisnički nalog“.
-- **ACL**: `getfacl`, `setfacl -m u:ana:rw`, maska, podrazumevani ACL direktorijuma; provera pristupa ih poštuje.
-  Paralela sa NTFS dozvolama.
 - **Deljeni direktorijum**: grupa + `chmod g+s` + sticky bit (postoji `shared-folder`; dopuniti ACL varijantom).
 - **Paketi** (urađeni, preset `package-install`): ostaju fajlovi paketa u VFS-u i paket `nginx` povezan sa servisima.
 - **Rezervne kopije i oporavak** (`rsync`, `tar --listed-incremental` i `crontab` su urađeni, preseti `backup-restore`,
@@ -162,7 +147,6 @@ Ostaje: `openssl s_client`, `gpg` sa diferencijalnim testovima gde je izlaz dete
 
 | Verzija | Faze | Zašto |
 |---|---|---|
-| `0.4.0` | S1, deo S4 (`bc`, kvote, ACL) | mali posao, direktne rupe iz plana |
 | `0.5.0` | S2, S8, ostatak S4 | GitHub i Actions su ishodi RSP III; bezbednosne komande za ZIS |
 | `0.6.0` | S3, S5 | Docker za RSP IV; procesi i memorija za RS II |
 | kasnije | S6, S7 | posle odluke maintainera |

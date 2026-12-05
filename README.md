@@ -4,11 +4,11 @@ ShellLab turns an embedded exercise into a live Linux terminal with a virtual fi
 the browser: no server, container or virtual machine per student, and nothing the student types can reach the real
 server.
 
-**Status: 0.3.0 alpha (phase 2).** Both the Linux set and the Git set are done: the shell language for scripts, about 85
+**Status: 0.4.0 alpha.** Both the Linux set and the Git set are done: the shell language for scripts, about 100
 Linux commands, the full Git workflow (`diff`, `show`, `log --graph`, `reset`, `restore`, `revert`, `tag`, `mv`, `rm`,
 `commit --amend`, `reflog`, bare remotes with `clone`/`remote`/`fetch`/`pull`/`push`, `cherry-pick`, `rebase`, `stash`,
 `.gitignore` with `check-ignore` and `clean`, `describe`), a terminal with colours, Tab completion and history search, a
-file tree, a live SVG Git commit graph, the nano editor and 46 ready exercises (35 Linux + 11 Git) with a Check button.
+file tree, a live SVG Git commit graph, the nano editor and 50 ready exercises (39 Linux + 11 Git) with a Check button.
 
 ## What it has
 
@@ -55,7 +55,7 @@ file tree, a live SVG Git commit graph, the nano editor and 46 ready exercises (
 
 ## Ready exercises
 
-A scenario with `"preset": "<id>"` loads one of 48 exercises (37 Linux and 11 Git) with its files, task text and checks;
+A scenario with `"preset": "<id>"` loads one of 50 exercises (39 Linux and 11 Git) with its files, task text and checks;
 the Check button shows which checks pass. Linux ids: `first-steps`, `navigate`, `organize`, `backup-copy`, `cleanup`,
 `make-executable`, `shared-folder`, `symlink`, `write-file`, `append-log`, `grep-errors`, `count-lines`, `sort-unique`,
 `top-visitor`, `cut-column`, `sed-config`, `awk-total`, `find-logs`, `script-greet`, `script-backup`, `users-groups`,

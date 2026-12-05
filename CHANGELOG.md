@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.4.0 (2026120500), 2026-12-05
+
+- Ignore rules in Git: `.gitignore` in every directory, `.git/info/exclude` and `core.excludesFile`; `status
+  --ignored`, `add -f`, `check-ignore`, `clean`, `ls-files`, `describe` and `tag -n`.
+- `bc` in the GNU bc 1.07 language: arbitrary precision, `ibase` and `obase`, variables, arrays, functions, control
+  statements and the `-l` math library.
+- POSIX ACLs: `getfacl` and `setfacl` with masks and default ACLs; permission checks respect them.
+- Disk quotas per user and group: `quota`, `setquota` and `repquota` with soft and hard limits and grace periods;
+  `sleep` lets grace periods run out. Not supported: `setquota -T` and `-b`.
+- Checksums and encodings: `md5sum`, `sha1sum`, `sha256sum`, `base64`, `xxd` and `od`.
+- `openssl`: `dgst`, `enc` with AES-CBC, `base64`, `rand`, `genrsa`, `genpkey`, `rsa`, `pkey`, `req`, `x509` and
+  `verify`. RSA only; random numbers come from the virtual machine, so keys are for exercises only.
+- `sudo` follows `/etc/sudoers` and `/etc/sudoers.d`; `sudo -l` and `visudo`.
+- Simulated services (`systemctl`, `journalctl`, `nginx -t`), packages (`apt`, `apt-get`, `dpkg`) and disks
+  (`lsblk`, `blkid`, `fdisk`, `mkfs`, `mount`, `umount`, `df`, `/etc/fstab`).
+- `rsync` for local copies, `crontab` with scheduled jobs and incremental backups with `tar --listed-incremental`.
+- The machine and its network: `free`, `lscpu`, `ip` and `ping` (made up values).
+- New checks: `git_file_not_tracked`, `file_acl`, `quota_limits`, `service_state`, `disk_partition`, `mounted`,
+  `package_state` and `sudo_allowed`; the clean working tree check respects ignore rules.
+- 20 new ready exercises: `git-ignore`, `git-untrack`, `git-semver`, `number-systems`, `acl-project`, `user-quota`,
+  `hash-verify`, `base64-codec`, `openssl-encrypt`, `openssl-self-signed`, `backup-restore`, `service-manage`,
+  `disk-partition`, `mount-fstab`, `package-install`, `cron-backup`, `tar-incremental`, `least-privilege`,
+  `sudo-least-privilege` and `privesc-find-fix`; 50 in all (39 Linux and 11 Git).
+- Full screen button in the workspace.
+- Fixed Serbian Cyrillic strings: file extensions and Git terms stay in Latin script.
+- Differential tests: 351 command sequences, all identical to bash 5.2, coreutils 9.4, acl 2.3.2, bc 1.07.1,
+  quota-tools 4.06, xxd 2023-10-25, rsync 3.2.7, OpenSSL 3.0.13 and git 2.43. Services, packages, disks and the
+  network are simulations without differential cases.
+
 ## 0.3.0 (2026120302), 2026-12-03
 
 - Phase 2, the Git set.
