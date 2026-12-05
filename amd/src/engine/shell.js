@@ -50,6 +50,7 @@ import {userCommands, syncAccounts} from './builtins_users';
 import {sysCommands} from './builtins_sys';
 import {shellBuiltins} from './builtins_shell';
 import {printfBuiltin} from './printf';
+import {setupSudoers, sudoCommands, visudoError} from './builtins_sudo';
 import {condEval} from './cond';
 import {globRegex, braceExpand} from './glob';
 
@@ -253,7 +254,7 @@ export class Shell {
         this.builtinTable = Object.assign(shellBuiltins(this), {printf: printfBuiltin(this)});
         this.commands = Object.assign({}, fsCommands, fs2Commands, textCommands, text2Commands, sysCommands, userCommands,
             aclCommands, quotaCommands, hashCommands, dumpCommands,
-            serviceCommands, diskCommands, aptCommands, cronCommands,
+            serviceCommands, diskCommands, aptCommands, cronCommands, sudoCommands,
             machineCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
         this.setupSystem();
         this.packages = new Packages(this);
@@ -298,6 +299,7 @@ export class Shell {
             this.addUser(this.user, 1000);
         }
         syncAccounts(this);
+        setupSudoers(this);
         this.becomeUser(this.user);
         this.services = new Services(this);
         this.disks = new Disks(this);
@@ -2053,7 +2055,7 @@ export class Shell {
      * @returns {string|null} error message or null
      */
     saveEdit(path, content, uid = null) {
-        const wrong = crontabError(path, content);
+        const wrong = crontabError(path, content) || visudoError(this, path, content);
         if (wrong) {
             return wrong;
         }
@@ -2064,8 +2066,12 @@ export class Shell {
             this.vfs.gid = 0;
         }
         try {
+            const created = !this.vfs.exists(path, '/');
             const node = this.vfs.writeFile(path, '/', '', true);
             this.vfs.setContent(node, content, path);
+            if (created && this.visudoPath === path) {
+                node.mode = 0o440;
+            }
             const edit = {line: this.history.length, path, content};
             if (asRoot) {
                 edit.uid = 0;

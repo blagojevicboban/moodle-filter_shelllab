@@ -68,7 +68,8 @@ export const SYNOPSIS = {
     seq: 'seq [-s SEP] [-w] [FIRST [INCREMENT]] LAST', set: 'set [-euxC] [-o option] [--] [arg ...]', sleep: 'sleep NUMBER',
     sort: 'sort [-rnufhV] [-k KEY] [-t SEP] [-o FILE] [FILE]...', source: 'source FILE [ARGS]',
     setfacl: 'setfacl [-bkndRLP] {-m|-M|-x|-X ACL ...} FILE...',
-    stat: 'stat [-L] [-c FORMAT] FILE...', sudo: 'sudo [-u USER] COMMAND [ARG]...',
+    stat: 'stat [-L] [-c FORMAT] FILE...',
+    sudo: 'sudo [-u USER] COMMAND [ARG]... | sudo -l [-U USER]', visudo: 'visudo [-c] [-f FILE]',
     tail: 'tail [-n [+]N] [-c [+]N] [FILE]...', tar: 'tar -c|-x|-t [-v] [-z] [-g SNAPSHOT] -f ARCHIVE [-C DIR] [FILE]...',
     tee: 'tee [-a] [FILE]...', test: 'test EXPRESSION | [ EXPRESSION ]', touch: 'touch [-c] FILE...',
     tr: 'tr [-d] [-s] [-c] SET1 [SET2]', tree: 'tree [-a] [-d] [-L LEVEL] [DIR]...', type: 'type [-t] name ...',
@@ -207,7 +208,7 @@ const options = (args, withValue, flags, long = {}) => {
  * @param {string} cmd
  * @returns {number}
  */
-const openEditor = (ctx, cmd) => {
+export const openEditor = (ctx, cmd) => {
     const sh = ctx.shell;
     const vfs = ctx.vfs;
     const names = ctx.args.filter((a) => !a.startsWith('-') && !a.startsWith('+'));
@@ -245,6 +246,7 @@ const openEditor = (ctx, cmd) => {
         ctx.err(`${cmd}: ${names[0]}: ${ERRORS[e.code]}\n`);
         return 1;
     }
+    sh.visudoPath = null;
     sh.pendingEdit = {path, content, readonly, name: names[0], uid: vfs.uid};
     return 0;
 };
