@@ -26,6 +26,7 @@
 /* eslint-disable complexity, no-nested-ternary */
 
 import {strftime} from './builtins_sys';
+import {listeners} from './tls';
 
 export const NGINX_CONF = '/etc/nginx/nginx.conf';
 const SYSLOG = '/var/log/syslog';
@@ -93,25 +94,36 @@ export const checkNginxConfig = (text) => {
     return null;
 };
 
+const DEFAULT_PORTS = [{port: 80, chain: null}];
+
 /**
- * Read the nginx configuration as root; a machine without the file uses the built-in default.
+ * Read the nginx configuration and its certificates as root; a machine without the file uses the built-in default.
  *
  * @param {Object} sh
- * @returns {{message: string, line: number}|null}
+ * @returns {{listeners: Array}|{error: {message: string, line: number|null}}}
  */
-const nginxError = (sh) => {
+const nginxConfig = (sh) => {
     const saved = sh.vfs.uid;
     sh.vfs.uid = 0;
+    const read = (path) => {
+        const node = sh.vfs.exists(path, '/') ? sh.vfs.get(path, '/') : null;
+        return node && node.type === 'file' ? node.content : null;
+    };
     try {
-        if (!sh.vfs.exists(NGINX_CONF, '/')) {
-            return null;
+        const text = read(NGINX_CONF);
+        if (text === null) {
+            return {listeners: DEFAULT_PORTS};
         }
-        const node = sh.vfs.get(NGINX_CONF, '/');
-        return node.type === 'file' ? checkNginxConfig(node.content) : null;
+        const error = checkNginxConfig(text);
+        return error ? {error} : listeners(text, read);
     } finally {
         sh.vfs.uid = saved;
     }
 };
+
+const nginxError = (sh) => nginxConfig(sh).error || null;
+
+const located = (error) => (error.line === null ? error.message : `${error.message} in ${NGINX_CONF}:${error.line}`);
 
 /** The state and journal of the units. */
 export class Services {
@@ -184,13 +196,13 @@ export class Services {
     /**
      * Log why nginx cannot read its configuration.
      *
-     * @param {{message: string, line: number}} error
+     * @param {{message: string, line: number|null}} error
      */
     logNginxError(error) {
         const pid = this.nextPid();
         const time = strftime(this.sh.clock, '%Y/%m/%d %H:%M:%S');
         const options = {ident: 'nginx', pid, error: true};
-        this.log('nginx', `${time} [emerg] ${pid}#${pid}: ${error.message} in ${NGINX_CONF}:${error.line}`, options);
+        this.log('nginx', `${time} [emerg] ${pid}#${pid}: ${located(error)}`, options);
         this.log('nginx', `nginx: configuration file ${NGINX_CONF} test failed`, options);
     }
 
@@ -208,9 +220,9 @@ export class Services {
         const title = `${name}.service - ${UNITS[name].description}`;
         this.log(name, `Starting ${title}...`);
         unit.since = this.sh.clock;
-        const error = name === 'nginx' ? nginxError(this.sh) : null;
-        if (error) {
-            this.logNginxError(error);
+        const config = name === 'nginx' ? nginxConfig(this.sh) : {};
+        if (config.error) {
+            this.logNginxError(config.error);
             this.log(name, `${name}.service: Control process exited, code=exited, status=1/FAILURE`, {error: true});
             this.log(name, `${name}.service: Failed with result 'exit-code'.`, {error: true});
             this.log(name, `Failed to start ${title}.`, {error: true});
@@ -220,6 +232,7 @@ export class Services {
         }
         unit.state = 'active';
         unit.pid = this.nextPid();
+        unit.listeners = config.listeners;
         this.log(name, `Started ${title}.`);
         return true;
     }
@@ -252,14 +265,29 @@ export class Services {
     reload(name) {
         const title = `${name}.service - ${UNITS[name].description}`;
         this.log(name, `Reloading ${title}...`);
-        const error = name === 'nginx' ? nginxError(this.sh) : null;
-        if (error) {
-            this.logNginxError(error);
+        const config = name === 'nginx' ? nginxConfig(this.sh) : {};
+        if (config.error) {
+            this.logNginxError(config.error);
             this.log(name, `Reload failed for ${title}.`, {error: true});
             return false;
         }
+        this.units[name].listeners = config.listeners;
         this.log(name, `Reloaded ${title}.`);
         return true;
+    }
+
+    /**
+     * What listens on a TCP port: the running ssh server, or nginx as it read its configuration.
+     *
+     * @param {number} port
+     * @returns {{port: number, chain: Array|null}|null}
+     */
+    listener(port) {
+        if (port === 22 && this.units.ssh.state === 'active') {
+            return {port, chain: null};
+        }
+        const nginx = this.units.nginx;
+        return (nginx.state === 'active' && nginx.listeners.find((l) => l.port === port)) || null;
     }
 
     /**
@@ -662,7 +690,7 @@ const nginx = (ctx) => {
     }
     const error = nginxError(ctx.shell);
     if (error) {
-        ctx.err(`nginx: [emerg] ${error.message} in ${NGINX_CONF}:${error.line}\n` +
+        ctx.err(`nginx: [emerg] ${located(error)}\n` +
             `nginx: configuration file ${NGINX_CONF} test failed\n`);
         return 1;
     }

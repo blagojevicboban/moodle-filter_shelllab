@@ -474,7 +474,7 @@ function* x509(io, args) {
     return status;
 }
 
-const PROBLEMS = {'7': 'certificate signature failure', '9': 'certificate is not yet valid', '10': 'certificate has expired',
+export const PROBLEMS = {'7': 'certificate signature failure', '9': 'certificate is not yet valid', '10': 'certificate has expired',
     '18': 'self-signed certificate', '19': 'self-signed certificate in certificate chain',
     '20': 'unable to get local issuer certificate', '79': 'invalid CA certificate'};
 
@@ -487,7 +487,7 @@ const PROBLEMS = {'7': 'certificate signature failure', '9': 'certificate is not
  * @param {number} now
  * @returns {{error: number, depth: number, subject: Array}[]} the problems; only expiry does not end the check
  */
-const checkChain = (cert, trusted, others, now) => {
+export const checkChain = (cert, trusted, others, now) => {
     const known = trusted.concat(others);
     const chain = [cert];
     const problem = (error, depth) => ({error, depth, subject: chain[depth].subject});

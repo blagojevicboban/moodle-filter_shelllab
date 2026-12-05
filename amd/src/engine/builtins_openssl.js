@@ -28,6 +28,7 @@ import {encodeBase64, decodeBase64} from './builtins_hash';
 import {Failure, options, passArgument, askSecret, newSecret, privateKey, drive} from './openssl_io';
 import {randomBytes, findPublic, sign, verify} from './rsa';
 import {pkiCommands} from './openssl_pki';
+import {sClient} from './openssl_client';
 
 const VERSION = 'OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)\n';
 const HASHES = ['md5', 'sha1', 'sha256'];
@@ -379,7 +380,7 @@ function* version(io) {
 }
 
 const commands = Object.assign({dgst: (io, args) => dgst(io, args), enc: (io, args) => enc(io, args),
-    base64: base64Command, rand, version}, pkiCommands);
+    base64: base64Command, rand, version, 's_client': sClient}, pkiCommands);
 for (const hash of HASHES) {
     commands[hash] = (io, args) => dgst(io, args, hash);
 }
@@ -389,7 +390,7 @@ for (const cipher of Object.keys(CIPHERS)) {
 
 const help = () => 'ShellLab openssl commands:\n' +
     'version dgst md5 sha1 sha256 enc aes-128-cbc aes-192-cbc aes-256-cbc base64 rand\n' +
-    'genrsa genpkey rsa pkey req x509 verify\n';
+    'genrsa genpkey rsa pkey req x509 verify s_client\n';
 
 /**
  * The openssl command.
