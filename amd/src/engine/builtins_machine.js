@@ -32,7 +32,6 @@ const GATEWAY = '192.168.1.1';
 
 /** Memory in KiB: total, used, free, shared, buff/cache, available. */
 const MEMORY = [4026532, 612340, 2894112, 12288, 520080, 3414192];
-const SWAP = [2097148, 0, 2097148];
 
 /**
  * A number of KiB as free -h prints it.
@@ -69,8 +68,9 @@ const free = (ctx) => {
         }
     }
     const row = (name, values) => `${name.padEnd(8)}${values.map((v) => format(v).padStart(12)).join('')}\n`;
+    const swap = ctx.shell.disks.swapTotal();
     ctx.out('               total        used        free      shared  buff/cache   available\n' +
-        row('Mem:', MEMORY) + row('Swap:', SWAP));
+        row('Mem:', MEMORY) + row('Swap:', [swap, 0, swap]));
     return 0;
 };
 

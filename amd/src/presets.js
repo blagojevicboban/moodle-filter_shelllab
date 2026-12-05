@@ -487,6 +487,32 @@ export const PRESETS = {
             {type: 'command_used', pattern: 'mount\\s+(-v\\s+)?(-a|--all|/mnt/backup)'},
         ],
     },
+    'swap-partition': {
+        files: {},
+        assertions: [
+            {type: 'disk_partition', device: '/dev/sdb1', expected: '512M swap active label=swap1'},
+            {type: 'file_content_regex', path: '/etc/fstab',
+                pattern: '^(UUID=\\S+|LABEL=swap1|/dev/sdb1)\\s+(none|swap)\\s+swap\\s'},
+            {type: 'command_used', pattern: '\\bfree\\b|\\bswapon\\s+(--show|-s)'},
+        ],
+    },
+    'logical-partitions': {
+        files: {},
+        assertions: [
+            {type: 'disk_partition', device: '/dev/sdb1', expected: '500M'},
+            {type: 'disk_partition', device: '/dev/sdb2', expected: 'extended'},
+            {type: 'disk_partition', device: '/dev/sdb5', expected: '300M logical ext4 label=projects'},
+            {type: 'disk_partition', device: '/dev/sdb6', expected: '200M logical'},
+        ],
+    },
+    'gpt-partition': {
+        files: {},
+        assertions: [
+            {type: 'disk_partition', device: '/dev/sdb1', expected: 'gpt 1G ext4 label=data'},
+            {type: 'disk_partition', device: '/dev/sdb2', expected: 'gpt 512M swap'},
+            {type: 'command_used', pattern: 'fdisk\\s+(-l|--list)|\\blsblk\\b'},
+        ],
+    },
     'package-install': {
         files: {
             [`${H}/project/readme.txt`]: 'Demo project\n',

@@ -57,7 +57,7 @@ test('fdisk reads its commands from a pipe and writes the table only with w', ()
     assert.match(done.out, /of size 1\.5 GiB\.\n\nCommand \(m for help\): The partition table has been altered\.\n/);
     assert.deepEqual(partitions(sh).map((p) => [p.device, p.sectors, p.fstype]),
         [['/dev/sdb1', 1024000, ''], ['/dev/sdb2', 3168256, '']]);
-    assert.match(sh.run('sudo fdisk -l /dev/sdb').out, /\n\/dev\/sdb2 +1026048 4194303 3168256 1\.5G 83 Linux\n/);
+    assert.match(sh.run('sudo fdisk -l /dev/sdb').out, /\n\/dev\/sdb2 +1026048 4194303 3168256  1.5G 83 Linux\n/);
     const less = sh.run("printf 'd\\n2\\nt\\n7\\nw\\n' | sudo fdisk /dev/sdb");
     assert.match(less.out, /Partition number \(1,2, default 2\): \nPartition 2 has been deleted\./);
     assert.match(less.out, /Changed type of partition 'Linux' to 'HPFS\/NTFS\/exFAT'/);
@@ -172,4 +172,95 @@ test('a read-only look at lsblk -f', () => {
     const out = shell(DATA).run('lsblk -f /dev/sdb').out.split('\n');
     assert.match(out[0], /^NAME +FSTYPE FSVER LABEL UUID +FSAVAIL FSUSE% MOUNTPOINTS$/);
     assert.match(out[2], /^└─sdb1 ext4 +1\.0 +data +[0-9a-f-]{36}/);
+});
+
+test('fdisk: an extended partition holds logical partitions, which are renumbered', () => {
+    const sh = shell();
+    const made = sh.run("printf 'n\\n\\n\\n\\n+500M\\nn\\ne\\n\\n\\n\\nn\\n\\n+300M\\nn\\n\\n+200M\\np\\nw\\n' " +
+        '| sudo fdisk /dev/sdb').out;
+    assert.match(made, /\(1 primary, 0 extended, 3 free\)\n {3}e {3}extended/);
+    assert.match(made, /Created a new partition 2 of type 'Extended' and of size 1\.5 GiB\./);
+    assert.match(made, /Adding logical partition 5\nFirst sector \(1028096-4194303, default 1028096\)/);
+    assert.match(made, /\n\/dev\/sdb2 +1026048 4194303 3168256 {2}1\.5G {2}5 Extended\n/);
+    assert.deepEqual(partitions(sh).map((p) => [p.device, p.start === undefined, p.sectors]),
+        [['/dev/sdb1', true, 1024000], ['/dev/sdb2', true, 3168256], ['/dev/sdb5', true, 614400],
+            ['/dev/sdb6', true, 409600]]);
+    assert.match(sh.run('lsblk /dev/sdb').out, /sdb2 +8:18 +0 +1K +0 part/);
+    assert.match(sh.run('sudo mkfs.ext4 /dev/sdb2').err, /extended partition/);
+    sh.run('sudo mkfs.ext4 -q -L second /dev/sdb6');
+    const less = sh.run("printf 'd\\n5\\nw\\n' | sudo fdisk /dev/sdb").out;
+    assert.match(less, /Partition number \(1,2,5,6, default 6\): \nPartition 5 has been deleted\./);
+    assert.equal(partitions(sh)[2].device, '/dev/sdb5');
+    assert.equal(partitions(sh)[2].label, 'second');
+    sh.run("printf 'd\\n2\\nw\\n' | sudo fdisk /dev/sdb");
+    assert.equal(partitions(sh).length, 1);
+});
+
+test('fdisk: with room left next to the extended partition the menu offers a logical one', () => {
+    const sh = shell();
+    const out = sh.run("printf 'n\\ne\\n\\n\\n+1G\\nn\\nl\\n\\n\\np\\nq\\n' | sudo fdisk /dev/sdb").out;
+    assert.match(out, /\(0 primary, 1 extended, 3 free\)\n {3}l {3}logical \(numbered from 5\)\nSelect \(default p\): /);
+    assert.match(out, /Adding logical partition 5\nFirst sector \(4096-2099199, default 4096\)/);
+});
+
+test('fdisk: the fourth partition is offered as the extended one, a fifth needs it', () => {
+    const sh = shell();
+    const three = 'n\\n\\n\\n\\n+100M\\n'.repeat(3);
+    const out = sh.run(`printf '${three}n\\np\\n\\n+100M\\nn\\nq\\n' | sudo fdisk /dev/sdb`).out;
+    assert.match(out, /Select \(default e\): Selected partition 4\n/);
+    assert.match(out, /To create more partitions, first replace a primary with an extended partition\./);
+    const dflt = sh.run(`printf '${three}n\\n\\n\\n\\nn\\n\\n\\np\\nq\\n' | sudo fdisk /dev/sdb`).out;
+    assert.match(dflt, /Using default response e\.\nSelected partition 4\n/);
+    assert.match(dflt, /All space for primary partitions is in use\.\nAdding logical partition 5\n/);
+});
+
+test('fdisk: GPT tables', () => {
+    const sh = shell();
+    const made = sh.run("printf 'g\\nn\\n\\n\\n+500M\\nn\\n\\n\\n\\nt\\n2\\nswap\\nt\\n1\\n999\\na\\np\\nw\\n' " +
+        '| sudo fdisk /dev/sdb').out;
+    assert.match(made, /Created a new GPT disklabel \(GUID: [0-9A-F-]{36}\)\./);
+    assert.match(made, /Partition number \(1-128, default 1\): First sector \(2048-4194270, default 2048\)/);
+    assert.match(made, /\(1026048-4194270, default 4192255\)/);
+    assert.match(made, /Changed type of partition 'Linux filesystem' to 'Linux swap'\./);
+    assert.match(made, /Type of partition 1 is unchanged: Linux filesystem\./);
+    assert.match(made, /a: unknown command/);
+    assert.match(made, /Device +Start +End Sectors {2}Size Type\n\/dev\/sdb1 +2048 1026047 1024000 {2}500M Linux filesystem\n/);
+    assert.deepEqual(partitions(sh).map((p) => [p.table, p.type, p.sectors]),
+        [['gpt', '20', 1024000], ['gpt', '19', 3166208]]);
+    assert.match(sh.run('blkid /dev/sdb').out, /PTUUID="[0-9a-f-]{36}" PTTYPE="gpt"/);
+    assert.match(sh.run('blkid /dev/sdb2').out, /PARTUUID="[0-9a-f-]{36}"/);
+    const back = sh.run("printf 'o\\nq\\n' | sudo fdisk /dev/sdb").out;
+    assert.match(back, /The device contains 'gpt' signature and it will be removed by a write command\./);
+    assert.equal(partitions(sh).length, 2);
+});
+
+test('swap: mkswap, swapon, swapoff and free', () => {
+    const sh = shell({disks: {sdb: [{size: '512M'}]}});
+    assert.match(sh.run('swapon --show').out, /^NAME +TYPE +SIZE USED PRIO\n\/swapfile +file +2G +0B +-2\n$/);
+    assert.equal(sh.run('sudo swapon /dev/sdb1').err, 'swapon: /dev/sdb1: read swap header failed\n');
+    assert.equal(sh.run('mkswap /dev/sdb1').err, 'mkswap: cannot open /dev/sdb1: Permission denied\n');
+    assert.match(sh.run('sudo mkswap -L swap1 /dev/sdb1').out,
+        /^Setting up swapspace version 1, size = 512 MiB \(536866816 bytes\)\nLABEL=swap1, UUID=[0-9a-f-]{36}\n$/);
+    assert.match(sh.run('blkid /dev/sdb1').out, /LABEL="swap1" UUID="[0-9a-f-]{36}" TYPE="swap" PARTUUID=/);
+    assert.equal(sh.run('swapon /dev/sdb1').code, 255);
+    assert.match(sh.run('sudo swapon -v LABEL=swap1').out, /\nswapon \/dev\/sdb1\n$/);
+    assert.match(sh.run('free').out, /^Swap: +2621432 +0 +2621432$/m);
+    assert.match(sh.run('lsblk /dev/sdb').out, /sdb1 .*part \[SWAP\]/);
+    assert.match(sh.run('swapon -s').out, /\n\/dev\/sdb1 {31}partition\t524284\t\t0\t\t-3\n/);
+    assert.equal(sh.run('sudo swapon /dev/sdb1').err, 'swapon: /dev/sdb1: swapon failed: Device or resource busy\n');
+    assert.equal(sh.run('sudo mkswap /dev/sdb1').err, 'mkswap: error: /dev/sdb1 is mounted; will not make swapspace\n');
+    assert.match(sh.run('sudo mkfs.ext4 /dev/sdb1').err, /apparently in use by the system/);
+    sh.run('sudo mkdir /m');
+    assert.match(sh.run('sudo mount /dev/sdb1 /m').err, /unknown filesystem type 'swap'/);
+    assert.match(sh.run("printf 'd\\nw\\nq\\n' | sudo fdisk /dev/sdb").out, /Device or resource busy/);
+    assert.equal(sh.run('swapoff /dev/sdb1').err, 'swapoff: Not superuser.\n');
+    assert.equal(sh.run('sudo swapoff -v /dev/sdb1').out, 'swapoff /dev/sdb1\n');
+    assert.equal(sh.run('sudo swapoff /dev/sdb1').err, 'swapoff: /dev/sdb1: swapoff failed: Invalid argument\n');
+    sh.run('sudo swapoff -a');
+    assert.equal(sh.run('swapon --show').out, '');
+    assert.match(sh.run('free -h').out, /^Swap: +0B +0B +0B$/m);
+    sh.run('echo "/dev/sdb1 none swap sw 0 0" | sudo tee -a /etc/fstab');
+    assert.equal(sh.run('sudo swapon -a').code, 0);
+    assert.match(sh.run('sudo swapon -av').out, /swapon: \/swapfile: already active -- ignored\n/);
+    assert.match(sh.run('free').out, /^Swap: +2621432 /m);
 });

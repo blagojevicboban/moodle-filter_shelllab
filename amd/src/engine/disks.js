@@ -14,8 +14,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * The simulated disks of the machine: the system disk /dev/sda and the empty disk /dev/sdb with MBR partition tables,
- * the file systems on them and the mounts in the virtual file system. Sizes of free space are estimates.
+ * The simulated disks of the machine: the system disk /dev/sda and the empty disk /dev/sdb, the file systems and swap
+ * areas on their partitions and the mounts in the virtual file system. The partition tables are edited in
+ * partitions.js. Sizes of free space are estimates.
  *
  * @module     filter_shelllab/engine/disks
  * @copyright  2026 Boban Blagojević
@@ -24,31 +25,20 @@
 
 /* eslint-disable complexity */
 
-import {gitObjectId, utf8} from './sha1';
 import {interact} from './interact';
 import {byteLength} from './vfs';
 import {fileKb} from './quota';
+import {FIRST, SECTOR, UNIT, digits, fdisk, guid, humanSize, isExtended, table} from './partitions';
+import {SWAPFILE, SWAPFILE_KIB, swapCommands} from './swap';
+
+export {humanSize};
 
 export const FSTAB = '/etc/fstab';
-const SECTOR = 512;
-/** First usable sector of a disk (1 MiB alignment). */
-const FIRST = 2048;
-const TYPES = {'7': 'HPFS/NTFS/exFAT', 'b': 'W95 FAT32', 'c': 'W95 FAT32 (LBA)', '82': 'Linux swap / Solaris',
-    '83': 'Linux', '8e': 'Linux LVM'};
-const UNIT = {K: 1024, M: 1048576, G: 1073741824, T: 1099511627776};
-
-/**
- * Hex digits derived from a text, so that identifiers are the same when an attempt is replayed.
- *
- * @param {string} seed
- * @returns {string} 40 digits
- */
-const digits = (seed) => gitObjectId('blob', utf8(`shelllab-disk ${seed}`));
 
 /**
  * A UUID of a file system.
  *
- * @param {string} type ext4 or vfat
+ * @param {string} type ext4, vfat or swap
  * @param {string} seed
  * @returns {string}
  */
@@ -61,23 +51,6 @@ const uuidOf = (type, seed) => {
 };
 
 /**
- * A size like lsblk prints it: powers of 1024, one decimal unless it is zero.
- *
- * @param {number} bytes
- * @returns {string}
- */
-export const humanSize = (bytes) => {
-    const units = ['B', 'K', 'M', 'G', 'T'];
-    let i = 0;
-    let n = bytes;
-    while (n >= 1024 && i < units.length - 1) {
-        n /= 1024;
-        i++;
-    }
-    return `${String(Math.round(n * 10) / 10)}${units[i]}`;
-};
-
-/**
  * The size in sectors of "500M", "1G" or "300K"; null when the text is not a size.
  *
  * @param {string} text
@@ -86,17 +59,6 @@ export const humanSize = (bytes) => {
 export const sizeSectors = (text) => {
     const m = /^([0-9]{1,9})([KMGT])$/i.exec(String(text));
     return m ? Number(m[1]) * UNIT[m[2].toUpperCase()] / SECTOR : null;
-};
-
-/**
- * "500 MiB" as fdisk names the size of a new partition.
- *
- * @param {number} sectors
- * @returns {string}
- */
-const iec = (sectors) => {
-    const s = humanSize(sectors * SECTOR);
-    return `${s.slice(0, -1)} ${s.slice(-1)}iB`;
 };
 
 /**
@@ -116,15 +78,18 @@ export class Disks {
         this.sh = sh;
         this.serial = 0;
         this.disks = [
-            {name: 'sda', minor: 0, sectors: 41943040, id: '8f3a1c52',
+            {name: 'sda', minor: 0, sectors: 41943040, id: '8f3a1c52', label: 'dos',
                 parts: [{num: 1, start: FIRST, sectors: 41940992, type: '83', boot: true}]},
-            {name: 'sdb', minor: 16, sectors: 4194304, id: null, parts: []},
+            {name: 'sdb', minor: 16, sectors: 4194304, id: null, label: 'dos', parts: []},
         ];
         // File systems by "disk:first sector", so that a partition made again at the same place finds its data.
         this.fs = new Map();
         const root = {type: 'ext4', label: '', uuid: uuidOf('ext4', 'root'), sectors: 41940992, system: true};
         this.fs.set(`sda:${FIRST}`, root);
         this.mounts = [];
+        // The active swap areas; the swap file of the system is one from the start.
+        this.swapfile = {type: 'swap', label: '', uuid: uuidOf('swap', 'swapfile')};
+        this.swaps = [{name: SWAPFILE, fs: this.swapfile, kib: SWAPFILE_KIB, prio: -2}];
     }
 
     /**
@@ -140,8 +105,14 @@ export class Disks {
                 const node = vfs.writeFile(FSTAB, '/', '');
                 vfs.setSystemContent(node, '# /etc/fstab: static file system information.\n#\n' +
                     '# <file system> <mount point> <type> <options> <dump> <pass>\n' +
-                    `UUID=${this.fs.get(`sda:${FIRST}`).uuid} / ext4 errors=remount-ro 0 1\n`);
+                    `UUID=${this.fs.get(`sda:${FIRST}`).uuid} / ext4 errors=remount-ro 0 1\n` +
+                    `${SWAPFILE} none swap sw 0 0\n`);
                 node.mode = 0o644;
+            }
+            if (!vfs.exists(SWAPFILE, '/')) {
+                const node = vfs.writeFile(SWAPFILE, '/', '');
+                vfs.setSystemContent(node, '');
+                node.mode = 0o600;
             }
         } finally {
             [vfs.uid, vfs.gid] = saved;
@@ -213,7 +184,7 @@ export class Disks {
      * @returns {Object|null}
      */
     fsOf(d) {
-        if (!d.part) {
+        if (!d.part || isExtended(d.disk, d.part)) {
             return null;
         }
         const fs = this.fs.get(`${d.disk.name}:${d.part.start}`);
@@ -221,10 +192,66 @@ export class Disks {
     }
 
     /**
+     * Is the device an extended partition?
+     *
+     * @param {Object} d device
+     * @returns {boolean}
+     */
+    isExtended(d) {
+        return !!d.part && isExtended(d.disk, d.part);
+    }
+
+    /**
+     * The lines of /etc/fstab.
+     *
+     * @returns {Array<{source: string, target: string, type: string, options: string[]}>}
+     */
+    fstab() {
+        return readFstab(this.sh);
+    }
+
+    /**
+     * What swapon and swapoff mean by a source: a partition or the swap file.
+     *
+     * @param {string} source a path, UUID=… or LABEL=…
+     * @returns {{name: string, fs: Object|null, kib: number}|null} fs is null when there is no swap area on it
+     */
+    swapArea(source) {
+        if (source === SWAPFILE) {
+            return {name: SWAPFILE, fs: this.swapfile, kib: SWAPFILE_KIB};
+        }
+        const d = resolve(this, source);
+        if (!d) {
+            return null;
+        }
+        const fs = this.fsOf(d);
+        const swap = fs && fs.type === 'swap' ? fs : null;
+        return {name: `/dev/${d.name}`, fs: swap, kib: swap ? swap.sectors / 2 - 4 : 0};
+    }
+
+    /**
+     * The priority of the next swap area: -2, -3 and so on.
+     *
+     * @returns {number}
+     */
+    nextPriority() {
+        return Math.min(-1, ...this.swaps.map((s) => s.prio)) - 1;
+    }
+
+    /**
+     * KiB of all active swap areas.
+     *
+     * @returns {number}
+     */
+    swapTotal() {
+        return this.swaps.reduce((sum, s) => sum + s.kib, 0);
+    }
+
+    /**
      * Put a new, empty file system on a partition.
      *
      * @param {Object} d device of a partition
-     * @param {string} type ext4 or vfat
+     * @param {string} type ext4, vfat or swap
      * @param {string} label
      * @returns {Object} the file system
      */
@@ -260,7 +287,7 @@ export class Disks {
     }
 
     /**
-     * Where a device is mounted, or an empty string.
+     * Where a device is mounted, "[SWAP]" for active swap, or an empty string.
      *
      * @param {Object} d device
      * @returns {string}
@@ -272,6 +299,9 @@ export class Disks {
         }
         if (fs.system) {
             return '/';
+        }
+        if (this.swaps.some((s) => s.fs === fs)) {
+            return '[SWAP]';
         }
         const m = this.mountOfFs(fs);
         return m ? this.sh.vfs.pathOf(m.node) : '';
@@ -407,9 +437,10 @@ export class Disks {
                     break;
                 }
                 disk.id = disk.id || digits(`label ${disk.name}`).slice(0, 8);
-                const part = {num: disk.parts.length + 1, start, sectors, type: p.fstype === 'vfat' ? 'c' : '83'};
+                const type = {vfat: 'c', swap: '82'}[p.fstype] || '83';
+                const part = {num: disk.parts.length + 1, start, sectors, type};
                 disk.parts.push(part);
-                if (p.fstype === 'ext4' || p.fstype === 'vfat') {
+                if (['ext4', 'vfat', 'swap'].includes(p.fstype)) {
                     const label = typeof p.label === 'string' ? p.label.slice(0, 16) : '';
                     this.format({name: `${disk.name}${part.num}`, disk, part}, p.fstype, label);
                 }
@@ -427,30 +458,11 @@ export class Disks {
     list() {
         return this.devices().filter((d) => d.part).map((d) => {
             const fs = this.fsOf(d);
-            return {device: `/dev/${d.name}`, sectors: d.part.sectors, type: d.part.type, fstype: fs ? fs.type : '',
-                label: fs ? fs.label : '', uuid: fs ? fs.uuid : '', mountpoint: this.mountpoint(d)};
+            return {device: `/dev/${d.name}`, table: d.disk.label, sectors: d.part.sectors, type: d.part.type,
+                fstype: fs ? fs.type : '', label: fs ? fs.label : '', uuid: fs ? fs.uuid : '', mountpoint: this.mountpoint(d)};
         });
     }
 }
-
-/**
- * A table with columns as wide as their longest value.
- *
- * @param {string[]} head
- * @param {Array<string[]>} rows
- * @param {number[]} min smallest widths
- * @param {boolean[]} right right aligned columns
- * @returns {string}
- */
-const table = (head, rows, min, right) => {
-    const widths = head.map((h, i) => Math.max(h.length, min[i] || 0, ...rows.map((r) => r[i].length)));
-    return [head, ...rows].map((r) => r.map((v, i) => {
-        if (right[i]) {
-            return v.padStart(widths[i]);
-        }
-        return i === r.length - 1 ? v : v.padEnd(widths[i]);
-    }).join(' ') + '\n').join('');
-};
 
 const lsblk = (ctx) => {
     const disks = ctx.shell.disks;
@@ -494,17 +506,17 @@ const lsblk = (ctx) => {
         const point = disks.mountpoint(d);
         if (filesystems) {
             const fs = disks.fsOf(d);
-            const use = fs && point ? disks.usage(fs) : null;
+            const use = fs && point && fs.type !== 'swap' ? disks.usage(fs) : null;
             let version = '';
             if (fs) {
-                version = fs.type === 'ext4' ? '1.0' : 'FAT32';
+                version = {ext4: '1.0', swap: '1'}[fs.type] || 'FAT32';
             }
             return [tree(d), fs ? fs.type : '', version, fs ? fs.label : '', fs ? fs.uuid : '',
                 use ? humanSize(use.free * 1024) : '', use ? `${Math.round(use.used * 100 / use.total)}%` : '', point];
         }
         const minor = d.disk.minor + (d.part ? d.part.num : 0);
         return [tree(d), `${'8'.padStart(3)}:${String(minor).padEnd(3)}`, '0',
-            humanSize((d.part || d.disk).sectors * SECTOR), '0', d.part ? 'part' : 'disk', point];
+            disks.isExtended(d) ? '1K' : humanSize((d.part || d.disk).sectors * SECTOR), '0', d.part ? 'part' : 'disk', point];
     });
     if (filesystems) {
         ctx.out(table(['NAME', 'FSTYPE', 'FSVER', 'LABEL', 'UUID', 'FSAVAIL', 'FSUSE%', 'MOUNTPOINTS'], rows, [],
@@ -516,6 +528,15 @@ const lsblk = (ctx) => {
     }
     return code;
 };
+
+/**
+ * The PARTUUID of a partition.
+ *
+ * @param {Object} d device of a partition
+ * @returns {string}
+ */
+const partUuid = (d) => (d.disk.label === 'gpt' ? (d.part.uuid || guid(`part ${d.name}`)).toLowerCase()
+    : `${d.disk.id}-${String(d.part.num).padStart(2, '0')}`);
 
 const blkid = (ctx) => {
     const disks = ctx.shell.disks;
@@ -529,341 +550,19 @@ const blkid = (ctx) => {
             if (!names.length || !d.disk.id) {
                 continue;
             }
-            tags = ` PTUUID="${d.disk.id}" PTTYPE="dos"`;
+            tags = ` PTUUID="${d.disk.id.toLowerCase()}" PTTYPE="${d.disk.label}"`;
         } else {
             const fs = disks.fsOf(d);
             if (fs) {
-                tags = (fs.label ? ` LABEL="${fs.label}"` : '') + ` UUID="${fs.uuid}" BLOCK_SIZE="${fs.type === 'ext4'
-                    ? 4096 : 512}" TYPE="${fs.type}"`;
+                const block = {ext4: ' BLOCK_SIZE="4096"', vfat: ' BLOCK_SIZE="512"'}[fs.type] || '';
+                tags = (fs.label ? ` LABEL="${fs.label}"` : '') + ` UUID="${fs.uuid}"${block} TYPE="${fs.type}"`;
             }
-            tags += ` PARTUUID="${d.disk.id}-${String(d.part.num).padStart(2, '0')}"`;
+            tags += ` PARTUUID="${partUuid(d)}"`;
         }
         found = true;
         ctx.out(`/dev/${d.name}:${tags}\n`);
     }
     return found ? 0 : 2;
-};
-
-/**
- * The block of fdisk -l for one disk.
- *
- * @param {Object} disk
- * @returns {string}
- */
-const printDisk = (disk) => {
-    let out = `Disk /dev/${disk.name}: ${iec(disk.sectors)}, ${disk.sectors * SECTOR} bytes, ${disk.sectors} sectors\n` +
-        `Units: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\n` +
-        'I/O size (minimum/optimal): 512 bytes / 512 bytes\n';
-    if (!disk.id) {
-        return out;
-    }
-    out += `Disklabel type: dos\nDisk identifier: 0x${disk.id}\n`;
-    if (!disk.parts.length) {
-        return out;
-    }
-    const boot = disk.parts.some((p) => p.boot);
-    const head = ['Device', ...(boot ? ['Boot'] : []), 'Start', 'End', 'Sectors', 'Size', 'Id', 'Type'];
-    const rows = disk.parts.map((p) => [`/dev/${disk.name}${p.num}`, ...(boot ? [p.boot ? '*' : ''] : []), String(p.start),
-        String(p.start + p.sectors - 1), String(p.sectors), humanSize(p.sectors * SECTOR), p.type, TYPES[p.type] || 'unknown']);
-    const right = head.map((h) => ['Start', 'End', 'Sectors', 'Size', 'Id'].includes(h));
-    return `${out}\n${table(head, rows, [], right)}`;
-};
-
-/**
- * The free ranges of a disk.
- *
- * @param {Object} disk
- * @returns {Array<{start: number, end: number}>}
- */
-const gaps = (disk) => {
-    const out = [];
-    let at = FIRST;
-    for (const p of [...disk.parts].sort((a, b) => a.start - b.start)) {
-        if (p.start > at) {
-            out.push({start: at, end: p.start - 1});
-        }
-        at = Math.max(at, p.start + p.sectors);
-    }
-    if (at < disk.sectors) {
-        out.push({start: at, end: disk.sectors - 1});
-    }
-    return out;
-};
-
-/**
- * "1,2" or "1-3": partition numbers as fdisk offers them.
- *
- * @param {number[]} nums sorted
- * @returns {string}
- */
-const ranges = (nums) => {
-    const out = [];
-    for (let i = 0; i < nums.length; i++) {
-        let j = i;
-        while (nums[j + 1] === nums[j] + 1) {
-            j++;
-        }
-        if (j - i > 1) {
-            out.push(`${nums[i]}-${nums[j]}`);
-            i = j;
-        } else {
-            out.push(String(nums[i]));
-        }
-    }
-    return out.join(',');
-};
-
-/**
- * Ask for a number in a range until the answer is valid. Yields prompts, receives lines.
- *
- * @param {Function} out
- * @param {string} prompt
- * @param {number} fallback value of an empty answer
- * @param {Function} parse text => number or null
- * @returns {Generator}
- */
-function* askNumber(out, prompt, fallback, parse) {
-    for (;;) {
-        const answer = (yield prompt).trim();
-        const n = answer === '' ? fallback : parse(answer);
-        if (n !== null) {
-            return n;
-        }
-        out('Value out of range.\n');
-    }
-}
-
-/**
- * Choose an existing partition.
- *
- * @param {Function} out
- * @param {Object} table partition table being edited
- * @returns {Generator} the partition, or null when there is none
- */
-function* pickPartition(out, table) {
-    if (!table.parts.length) {
-        out('No partition is defined yet!\n');
-        return null;
-    }
-    const nums = table.parts.map((p) => p.num);
-    const last = nums[nums.length - 1];
-    if (nums.length === 1) {
-        out(`Selected partition ${last}\n`);
-        return table.parts[0];
-    }
-    const n = yield* askNumber(out, `Partition number (${ranges(nums)}, default ${last}): `, last,
-        (a) => (nums.includes(Number(a)) ? Number(a) : null));
-    return table.parts.find((p) => p.num === n);
-}
-
-/**
- * The command n of fdisk: a new primary partition.
- *
- * @param {Function} out
- * @param {Object} table partition table being edited
- * @returns {Generator}
- */
-function* newPartition(out, table) {
-    const free = [1, 2, 3, 4].filter((n) => !table.parts.some((p) => p.num === n));
-    const space = gaps(table);
-    if (!free.length) {
-        out('All space for primary partitions is in use.\n');
-        return;
-    }
-    if (!space.length) {
-        out('No free sectors available.\n');
-        return;
-    }
-    const used = table.parts.length;
-    out(`Partition type\n   p   primary (${used} primary, 0 extended, ${4 - used} free)\n` +
-        '   e   extended (container for logical partitions)\n');
-    const type = (yield 'Select (default p): ').trim();
-    if (type === '') {
-        out('\nUsing default response p.\n');
-    } else if (type !== 'p') {
-        out(type === 'e' ? 'Extended partitions are not simulated.\n' : `Invalid partition type \`${type}'\n`);
-        return;
-    }
-    const num = yield* askNumber(out, `Partition number (${ranges(free)}, default ${free[0]}): `, free[0],
-        (a) => (free.includes(Number(a)) ? Number(a) : null));
-    const min = space[0].start;
-    const max = space[space.length - 1].end;
-    const start = yield* askNumber(out, `First sector (${min}-${max}, default ${min}): `, min, (a) => {
-        const n = /^[0-9]+$/.test(a) ? Number(a) : null;
-        return n !== null && space.some((g) => n >= g.start && n <= g.end) ? n : null;
-    });
-    const end = space.find((g) => start >= g.start && start <= g.end).end;
-    const last = yield* askNumber(out, `Last sector, +/-sectors or +/-size{K,M,G,T,P} (${start}-${end}, default ${end}): `,
-        end, (a) => {
-            const m = /^([+-]?)([0-9]+)([KMGTP]?)(?:i?B)?$/i.exec(a);
-            if (!m || (m[3] && m[1] !== '+')) {
-                return null;
-            }
-            let n = Number(m[2]);
-            if (m[3]) {
-                n = start + n * UNIT[m[3].toUpperCase()] / SECTOR - 1;
-            } else if (m[1] === '+') {
-                n += start;
-            } else if (m[1] === '-') {
-                n = end - n;
-            }
-            return Number.isInteger(n) && n >= start && n <= end ? n : null;
-        });
-    table.parts.push({num, start, sectors: last - start + 1, type: '83'});
-    table.parts.sort((a, b) => a.num - b.num);
-    out(`\nCreated a new partition ${num} of type 'Linux' and of size ${iec(last - start + 1)}.\n`);
-}
-
-/**
- * The known partition types.
- *
- * @returns {string}
- */
-const typeList = () => Object.entries(TYPES).map(([k, v]) => `${k.padStart(2)}  ${v}\n`).join('');
-
-/**
- * Ask for a partition type until the answer is a known one.
- *
- * @param {Function} out
- * @returns {Generator} the type id
- */
-function* askType(out) {
-    for (;;) {
-        const answer = (yield 'Hex code or alias (type L to list all): ').trim().toLowerCase();
-        if (answer === 'l') {
-            out(typeList());
-        } else if (TYPES[answer]) {
-            return answer;
-        }
-    }
-}
-
-const FDISK_HELP = '\nHelp:\n\n  DOS (MBR)\n   a   toggle a bootable flag\n\n  Generic\n   d   delete a partition\n' +
-    '   l   list known partition types\n   n   add a new partition\n   p   print the partition table\n' +
-    '   t   change a partition type\n\n  Misc\n   m   print this menu\n\n  Save & Exit\n' +
-    '   w   write table to disk and exit\n   q   quit without saving changes\n\n  Create a new label\n' +
-    '   o   create a new empty MBR (DOS) partition table\n\n';
-
-/**
- * A session of fdisk: yields prompts and receives the answers. Changes stay in memory until w.
- *
- * @param {Object} disks
- * @param {Object} disk
- * @param {Function} out
- * @returns {Generator} returns the exit status
- */
-function* fdiskSession(disks, disk, out) {
-    const blank = () => digits(`label ${disk.name} ${++disks.serial}`).slice(0, 8);
-    const edit = {id: disk.id, sectors: disk.sectors, name: disk.name, parts: disk.parts.map((p) => Object.assign({}, p))};
-    out('\nWelcome to fdisk (util-linux 2.39.3).\nChanges will remain in memory only, until you decide to write them.\n' +
-        'Be careful before using the write command.\n\n');
-    if (disks.devices().some((d) => d.disk === disk && disks.mountpoint(d))) {
-        out('This disk is currently in use - repartitioning is probably a bad idea.\n' +
-            'It\'s recommended to umount all file systems, and swapoff all swap\npartitions on this disk.\n\n');
-    }
-    if (!edit.id) {
-        edit.id = blank();
-        out('Device does not contain a recognized partition table.\n' +
-            `Created a new DOS (MBR) disklabel with disk identifier 0x${edit.id}.\n`);
-    }
-    out('\n');
-    for (;;) {
-        const command = (yield 'Command (m for help): ').trim();
-        if (command === 'q') {
-            out('\n');
-            return 0;
-        }
-        if (command === 'w') {
-            const mounted = disks.devices().filter((d) => d.disk === disk && d.part && disks.mountpoint(d));
-            if (mounted.some((d) => !edit.parts.some((p) => p.start === d.part.start && p.sectors === d.part.sectors))) {
-                out('fdisk: failed to write disklabel: Device or resource busy\n\n');
-                continue;
-            }
-            disk.id = edit.id;
-            disk.parts = edit.parts;
-            disks.sync();
-            out('The partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.\n\n');
-            return 0;
-        }
-        if (command === 'm') {
-            out(FDISK_HELP);
-            continue;
-        }
-        if (command === 'p') {
-            out(`${printDisk(edit)}\n`);
-            continue;
-        }
-        if (command === 'n') {
-            yield* newPartition(out, edit);
-        } else if (command === 'd') {
-            const part = yield* pickPartition(out, edit);
-            if (part) {
-                // An answered question leaves a blank line, an automatic choice does not.
-                const asked = edit.parts.length > 1;
-                edit.parts.splice(edit.parts.indexOf(part), 1);
-                out(`${asked ? '\n' : ''}Partition ${part.num} has been deleted.\n`);
-            }
-        } else if (command === 't') {
-            const part = yield* pickPartition(out, edit);
-            if (part) {
-                const id = yield* askType(out);
-                out(`Changed type of partition '${TYPES[part.type]}' to '${TYPES[id]}'.\n`);
-                part.type = id;
-            }
-        } else if (command === 'a') {
-            const part = yield* pickPartition(out, edit);
-            if (part) {
-                part.boot = !part.boot;
-                out(`The bootable flag on partition ${part.num} is ${part.boot ? 'enabled' : 'disabled'} now.\n`);
-            }
-        } else if (command === 'l') {
-            out(typeList());
-        } else if (command === 'o') {
-            edit.id = blank();
-            edit.parts = [];
-            out(`Created a new DOS (MBR) disklabel with disk identifier 0x${edit.id}.\n`);
-        } else if (command !== '') {
-            out(`${command[0]}: unknown command\n`);
-        }
-        out('\n');
-    }
-}
-
-const fdisk = (ctx) => {
-    const disks = ctx.shell.disks;
-    const list = ctx.args.includes('-l') || ctx.args.includes('--list');
-    const bad = ctx.args.find((a) => a.startsWith('-') && a !== '-l' && a !== '--list');
-    const names = ctx.args.filter((a) => !a.startsWith('-'));
-    if (bad || (!list && names.length !== 1)) {
-        ctx.err('fdisk: bad usage\nTry \'fdisk --help\' for more information.\n');
-        return 1;
-    }
-    const root = ctx.shell.vfs.uid === 0;
-    if (list && !names.length) {
-        if (root) {
-            ctx.out(disks.disks.map(printDisk).join('\n\n'));
-        }
-        return 0;
-    }
-    let code = 0;
-    for (const name of names) {
-        const d = disks.find(name);
-        if (!d || !root) {
-            ctx.err(`fdisk: cannot open ${name}: ${d ? 'Permission denied' : 'No such file or directory'}\n`);
-            code = 1;
-        } else if (d.part) {
-            ctx.err(`fdisk: ${name}: ShellLab partitions only whole disks (/dev/${d.disk.name}).\n`);
-            code = 1;
-        } else if (list) {
-            ctx.out(printDisk(d.disk));
-        } else if (d.disk.name === 'sda') {
-            ctx.err('fdisk: /dev/sda holds the running system; practise on /dev/sdb.\n');
-            code = 1;
-        } else {
-            code = interact(ctx, (out) => fdiskSession(disks, d.disk, out));
-        }
-    }
-    return code;
 };
 
 /**
@@ -954,6 +653,12 @@ const makeFs = (ctx, type, args) => {
     if (ctx.shell.vfs.uid !== 0) {
         return fail(ext ? `${name}: Permission denied while trying to determine filesystem size\n`
             : `mkfs.vfat: unable to open ${name}: Permission denied\n`);
+    }
+    if (disks.mountpoint(d) === '[SWAP]') {
+        return fail(`${name} is apparently in use by the system; will not make a filesystem here!\n`);
+    }
+    if (disks.isExtended(d)) {
+        return fail(`${ctx.name}: ${name} is an extended partition; format a logical partition (/dev/${d.disk.name}5).\n`);
     }
     if (disks.mountpoint(d) || (!d.part && d.disk.parts.some((p) => disks.mountpoint({disk: d.disk, part: p})))) {
         return fail(ext ? `${name} is mounted; will not make a filesystem here!\n` : `mkfs.vfat: ${name} contains a mounted ` +
@@ -1070,6 +775,9 @@ const mountOne = (ctx, source, target, type, readOnly) => {
         return fail(`special device ${source} does not exist`);
     }
     const fs = disks.fsOf(d);
+    if (fs && fs.type === 'swap') {
+        return fail("unknown filesystem type 'swap'");
+    }
     if (!fs || (type !== 'auto' && type !== fs.type)) {
         return fail(`wrong fs type, bad option, bad superblock on /dev/${d.name}, missing codepage or helper program, ` +
             'or other error');
@@ -1251,7 +959,8 @@ const df = (ctx) => {
     if (names.length) {
         for (const name of names) {
             const d = disks.find(name);
-            const point = d && disks.mountpoint(d);
+            const at = d ? disks.mountpoint(d) : '';
+            const point = at.startsWith('/') ? at : '';
             try {
                 found.push(disks.holding(sh.vfs.get(point || name, sh.cwd)));
             } catch (e) {
@@ -1298,7 +1007,7 @@ const df = (ctx) => {
 };
 
 export const diskCommands = {
-    lsblk, blkid, fdisk, mkfs, mount, umount, df,
+    lsblk, blkid, fdisk, mkfs, mount, umount, df, ...swapCommands,
     'mkfs.ext4': (ctx) => makeFs(ctx, 'ext4', ctx.args),
     'mkfs.vfat': (ctx) => makeFs(ctx, 'vfat', ctx.args),
 };
