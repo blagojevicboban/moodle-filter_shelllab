@@ -129,7 +129,7 @@ Plan na početku proverava rad iz Linux komandne linije i koristi Kali. ShellLab
 
 - **GnuPG i OpenSSL podskup** (urađeno: `openssl` sa `dgst`, `enc`, `base64`, `rand`, `genrsa`, `genpkey`, `rsa`,
   `pkey`, `req`, `x509`, `verify`; `gpg` sa ključevima, potpisima i šifrovanjem (Ed25519/cv25519); kripto je sinhroni
-  JavaScript, jer je WebCrypto asinhron): ostaje `openssl s_client` (nad simuliranim serverom). U `gpg` nema potpisivanja
+  JavaScript, jer je WebCrypto asinhron; `openssl s_client` nad simuliranim nginx-om, bez razmene podataka). U `gpg` nema potpisivanja
   tuđih ključeva (`--sign-key`), RSA ključeva, kompresije i AEAD. Povezano sa `moodle-filter_cyberlab/TODO.md` C4
   (pregled sertifikata).
 - **Najmanje privilegije** (urađeno: `/etc/sudoers`, `sudo -l`, `visudo`, provera `sudo_allowed`, preseti
@@ -139,8 +139,8 @@ Plan na početku proverava rad iz Linux komandne linije i koristi Kali. ShellLab
 ### S8: Bezbednosne komande (`0.5.0`, M)
 
 Heševi (`md5sum`, `sha1sum`, `sha256sum`), `base64`, `xxd`, `od`, `openssl` i `gpg` (sa diferencijalnim testovima) i
-preseti `hash-verify`, `base64-codec`, `openssl-encrypt`, `openssl-self-signed`, `gpg-sign-pair` su urađeni.
-Ostaje: `openssl s_client`.
+`s_client`; preseti `hash-verify`, `base64-codec`, `openssl-encrypt`, `openssl-self-signed`, `openssl-tls-check`,
+`gpg-sign-pair` su urađeni.
 
 ---
 

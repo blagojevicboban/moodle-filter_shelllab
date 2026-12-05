@@ -348,6 +348,77 @@ export const PRESETS = {
             {type: 'command_used', pattern: '\\bopenssl\\s+req\\b'},
         ],
     },
+    'openssl-tls-check': {
+        files: {
+            '/etc/nginx': {type: 'dir', owner: 'root'},
+            '/etc/nginx/ssl': {type: 'dir', owner: 'root'},
+            '/etc/nginx/nginx.conf': {owner: 'root', content: 'events {\n}\n\nhttp {\n    server {\n        listen 443 ssl;' +
+                '\n        server_name lab01;\n        ssl_certificate /etc/nginx/ssl/server.crt;\n        ' +
+                'ssl_certificate_key /etc/nginx/ssl/server.key;\n        root /var/www/html;\n    }\n}\n'},
+            '/etc/nginx/ssl/server.crt': {
+                owner: 'root',
+                content: '-----BEGIN CERTIFICATE-----\n' +
+                    'MIIDETCCAfmgAwIBAgIUXlEe4FVuzvFJE09N7YxOTVOdKvIwDQYJKoZIhvcNAQEL\n' +
+                    'BQAwGDEWMBQGA1UEAwwNb2xkLmxhYi5sb2NhbDAeFw0yNjAxMDEwMDAxMDBaFw0z\n' +
+                    'NTEyMzAwMDAxMDBaMBgxFjAUBgNVBAMMDW9sZC5sYWIubG9jYWwwggEiMA0GCSqG\n' +
+                    'SIb3DQEBAQUAA4IBDwAwggEKAoIBAQCfhuFMC0S5lLuvhVVo6dguAXJVcN+uce4e\n' +
+                    'bRoDbpCFEnByCvU0LSLRVZrUf44JRkNj0MG8bKpFoC4u217dxMaPtDnpGtIZ4EcV\n' +
+                    '4Ho5jaCGVA4kdzocGN6gryxCFUPUexbZSWkAS9f1QB0HAHPU4wToVM4Qg53mZlNL\n' +
+                    '/keYmlLpQo4NdGInjZMmvp7OG7SpcHIg9cne112eKtIgNFtnmdwnJXgzcbngf1Rh\n' +
+                    'hxvVfBMhM7U/wssyMKFqdjbWhO+6gZ3agSa0KFM6I6BvzKqGx/fCes7lqKR4scS6\n' +
+                    'G34HBLl5tqfrB1iEi+TsjEQFX5XsIZIJD1z/+YdA91o/gWY3XwhDAgMBAAGjUzBR\n' +
+                    'MB0GA1UdDgQWBBSB4Ugq7LKFMleLha49ZwgYBd7pwTAfBgNVHSMEGDAWgBSB4Ugq\n' +
+                    '7LKFMleLha49ZwgYBd7pwTAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUA\n' +
+                    'A4IBAQBZTWdC1pJ7U53DWGrA51nq7Z60PtIeC8wOulXDdBbv8Q+ORPXVBOMDS9qB\n' +
+                    'a/4Ob2JZuNnhd8QGDIYQaKDEjERcO0e/SIpJgsOKDvij21xhca2AUf02kwuxkYfI\n' +
+                    'wTS8BOPi5vSMfL7RwVIsXnC5o2ZpTcGLqlkjcMg8R3cVpr5+t2ttuM9CWTSgM68Q\n' +
+                    '1QehU71SXupVRJty7HZMxGOLo4IgLHkrYmVmjfuxzUY0hsvzGfT3L6DcVa2o4aCO\n' +
+                    'l0eszyY9QZA6iJvpqSnE2X/bXWaHyStctsDi1extVPnse91Yz+MN9RfACAGOQv2F\n' +
+                    'vz/mT1gMhCU7EUuQ/MgZOe97AqWx\n' +
+                    '-----END CERTIFICATE-----\n',
+            },
+            '/etc/nginx/ssl/server.key': {
+                owner: 'root',
+                mode: '600',
+                content: '-----BEGIN PRIVATE KEY-----\n' +
+                    'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCfhuFMC0S5lLuv\n' +
+                    'hVVo6dguAXJVcN+uce4ebRoDbpCFEnByCvU0LSLRVZrUf44JRkNj0MG8bKpFoC4u\n' +
+                    '217dxMaPtDnpGtIZ4EcV4Ho5jaCGVA4kdzocGN6gryxCFUPUexbZSWkAS9f1QB0H\n' +
+                    'AHPU4wToVM4Qg53mZlNL/keYmlLpQo4NdGInjZMmvp7OG7SpcHIg9cne112eKtIg\n' +
+                    'NFtnmdwnJXgzcbngf1RhhxvVfBMhM7U/wssyMKFqdjbWhO+6gZ3agSa0KFM6I6Bv\n' +
+                    'zKqGx/fCes7lqKR4scS6G34HBLl5tqfrB1iEi+TsjEQFX5XsIZIJD1z/+YdA91o/\n' +
+                    'gWY3XwhDAgMBAAECggEBAJkw1y1FLOvhjhJRQeGLndMgBIFT8Rj9wyJotrBQ/msr\n' +
+                    'd9ur9ifyqBrJz/L7wpPZa2Fw2HpvB1vxJChO9NyV1++rrGjTHqtGmjzB4d1eyaX1\n' +
+                    'FdeivqS4pSE81o1nCkoDIb/rJO/p5SpYNQfCQXlPwCizN2bYXUshPCAfwPUkTTY8\n' +
+                    '9Q4GxiFH72ydPq1v/ziQtDfOORUIxorzk1HeXuhn9Q9agnh3Ahqy6D9HBN/4MoNj\n' +
+                    'BNOGqUj3v2DllqEDjKORUe5+ow+1aOBA4LLsvFRdXwrcXe2m+suqlr2Vx/ZI0Y/B\n' +
+                    'sQstnS9UrHYRUTF9qXWBKNH2gHjQBFYlkpW47mribbECgYEAxENAqoOEcuvrqYgt\n' +
+                    'Shyl6JZN4OGGbxO+h2SpYiHDytGvRoXxEqyLQ/Pzyg1llZ+zOt43qVbcP/bZC7nw\n' +
+                    '/KN5qlvIfQrgnHHiNrn9DR8jDuLqMEWSVC5zuxyHB/h2AnzWfKkRnvwFw/G4VS+A\n' +
+                    '3KfbryzE8X5KcDgPeIxnGDYSUr0CgYEA0BUt9wQhyjX4+muQPKWrexlZ1H22FyVp\n' +
+                    'fgE7nehruPgAs6efaUKog5XbexTf4f08mDIIweh47p3GviZ8euQ1bkCe5j62EdxR\n' +
+                    'lRsVhrwf30Oqpmkziu2ZAdRDwj7hFEy6jBEQEvzMFCnRx7E1O5nU5Asx1SpKU7mZ\n' +
+                    '6oV5AF5h9v8CgYA16pPVRBQazh0LkdF/Tqd1YfU7FjmsQixRXaH6x3PWQAx6v0ke\n' +
+                    '7C/GFzqeA1go5pqCTZHU/3u6RsIRqp89iFtgJZ7KWzahQ9f1WNrfw/IJoOTdJf+x\n' +
+                    'CKHagVfHJMamoEz8KiYhGvMqhTkyjb5E4AhF83KXNS6V7ZCyeT/JMvGNsQKBgDR7\n' +
+                    'wxY00pkAOAZhrwW8+52W7VNtScpYw1zmzrSrdNA4rWSi+NBB4eMenzdSMo37o5b3\n' +
+                    't8HA8w+sd/5qEqeke92NKwcD9kRW/7TOGgXb2WYk2RwUGM4H07nkYhrSZU8Lc1n0\n' +
+                    'y8sePBMx4RmvFrArwsiqEi2j9w9bFvlSJQz0wVzdAoGANvtFn6gg2fUS0Sxpmr1S\n' +
+                    'kPoRWE51I1Lefp8ZW8eKitV1XAE70vjE/SoYeeDpv/miQTg+IsmU8ZeKIPFdqoUn\n' +
+                    'O5cYhrLF4S2YHFGqZH/xcilZSDx9Yhx13y5kVCIkoQKGgimJPP9KeU9xQ8tWsWFI\n' +
+                    'M4uulx6pJc/DWqsKMQ98Cdo=\n' +
+                    '-----END PRIVATE KEY-----\n',
+            },
+        },
+        services: {nginx: {active: true, enabled: true}},
+        assertions: [
+            {type: 'command_used', pattern: '\\bopenssl\\s+s_client\\b'},
+            {type: 'file_content_regex', path: `${H}/old.txt`, pattern: 'CN ?= ?old\\.lab\\.local'},
+            {type: 'file_content_regex', path: `${H}/check.txt`, pattern: 'subject=CN ?= ?lab01\\b'},
+            {type: 'file_content_regex', path: `${H}/check.txt`, pattern: 'Verify return code: 0 \\(ok\\)'},
+            {type: 'service_state', service: 'nginx', expected: 'active enabled'},
+        ],
+    },
     'backup-restore': {
         files: {
             [`${H}/project/notes.txt`]: 'Meeting on Monday\n',

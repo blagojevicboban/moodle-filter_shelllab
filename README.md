@@ -8,7 +8,7 @@ server.
 Linux commands, the full Git workflow (`diff`, `show`, `log --graph`, `reset`, `restore`, `revert`, `tag`, `mv`, `rm`,
 `commit --amend`, `reflog`, bare remotes with `clone`/`remote`/`fetch`/`pull`/`push`, `cherry-pick`, `rebase`, `stash`,
 `.gitignore` with `check-ignore` and `clean`, `describe`), a terminal with colours, Tab completion and history search, a
-file tree, a live SVG Git commit graph, the nano editor and 51 ready exercises (40 Linux + 11 Git) with a Check button.
+file tree, a live SVG Git commit graph, the nano editor and 52 ready exercises (41 Linux + 11 Git) with a Check button.
 
 ## What it has
 
@@ -20,7 +20,8 @@ file tree, a live SVG Git commit graph, the nano editor and 51 ready exercises (
   `sort`, `uniq`, `cut`, `tr`, `tee`, `wc`, `diff`, `nl`, `rev`, `seq`, `printf`, `sed`, `awk`, `bc` with `-l`), checksums
   and encodings (`md5sum`, `sha1sum`, `sha256sum` with `-c`, `base64`, `xxd`, `od`), `openssl`
   (OpenSSL 3.0: `dgst` with `-hmac`, `-sign` and `-verify`, `enc` with AES-CBC, `base64`, `rand`, `genrsa`, `genpkey`,
-  `rsa`, `pkey`, `req`, `x509` and `verify`; RSA only, keys and certificates are exchangeable with a real system, but the
+  `rsa`, `pkey`, `req`, `x509`, `verify` and `s_client` against the simulated
+  nginx, whose `listen ... ssl` servers present their certificates (the TLS session itself is not simulated); RSA only, keys and certificates are exchangeable with a real system, but the
   random numbers come from the virtual machine so that a replayed attempt gets the same keys: for exercises only), `gpg`
   (GnuPG 2.4: `--quick-gen-key`, `--gen-key`, listing, `--export`, `--import`, deleting, `--sign`, `--clearsign`,
   `--detach-sign`, `--verify`, `--encrypt`, `--decrypt`, `--symmetric`; Ed25519 and cv25519 keys only, no compressed
@@ -59,11 +60,11 @@ file tree, a live SVG Git commit graph, the nano editor and 51 ready exercises (
 
 ## Ready exercises
 
-A scenario with `"preset": "<id>"` loads one of 51 exercises (40 Linux and 11 Git) with its files, task text and checks;
+A scenario with `"preset": "<id>"` loads one of 52 exercises (41 Linux and 11 Git) with its files, task text and checks;
 the Check button shows which checks pass. Linux ids: `first-steps`, `navigate`, `organize`, `backup-copy`, `cleanup`,
 `make-executable`, `shared-folder`, `symlink`, `write-file`, `append-log`, `grep-errors`, `count-lines`, `sort-unique`,
 `top-visitor`, `cut-column`, `sed-config`, `awk-total`, `find-logs`, `script-greet`, `script-backup`, `users-groups`,
-`archive`, `acl-project`, `number-systems`, `user-quota`, `hash-verify`, `base64-codec`, `openssl-encrypt`, `openssl-self-signed`, `gpg-sign-pair`,
+`archive`, `acl-project`, `number-systems`, `user-quota`, `hash-verify`, `base64-codec`, `openssl-encrypt`, `openssl-self-signed`, `openssl-tls-check`, `gpg-sign-pair`,
 `backup-restore`,
 `service-manage`, `disk-partition`, `mount-fstab`,
 `package-install`, `cron-backup`, `tar-incremental`, `least-privilege`,
