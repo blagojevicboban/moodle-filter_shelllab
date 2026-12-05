@@ -9,7 +9,7 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 razred** (70 V) i komandna linija iz **Zaštite informacionih sistema, IV razred** (plan na početku proverava rad iz
 komandne linije Linux-a i koristi Kali).
 
-Stanje: `filter_shelllab` 0.4.0 (oko 90 Linux komandi, ceo Git tok, 36 preseta, 317 diferencijalnih testova prema
+Stanje: `filter_shelllab` 0.4.0 (oko 100 Linux komandi, ceo Git tok, 50 preseta, 351 diferencijalni test prema
 pravim alatima), `tiny_shelllab` 0.3.0, `qtype_shelllab` 0.4.0.
 
 Pravilo ostaje: svaka nova komanda dobija diferencijalne testove prema pravom alatu (`tests/differential/`,
@@ -82,24 +82,19 @@ hello world na Node.js + nginx kao reverzni proksi). Pravi Docker u pregledaču 
 | Arhitektura i organizacija računara (10) | ~30 % | `printf` i `bc` (`obase`, `ibase`), vežba brojnih sistema | Fon Nojmanov model i prekidi (vizuelizacija, vidi S6) |
 | Komponente i sklapanje računara (24) | 0 % | – | fizički hardver; od softvera: **`lscpu`, `lsblk`, `lspci`, `lsusb`, `free`, `dmidecode`** nad simuliranom mašinom, dijagnostika kvara iz `dmesg` |
 | Struktura i funkcije OS-a (10) | ~40 % | fajl sistem, dozvole, metapodaci (`stat`), `ps`, `kill` | **stanja procesa i raspoređivanje** (FCFS, RR, SJF, prioriteti), **upravljanje memorijom** (straničenje, zamena stranica), `top`, `jobs`, `&`, `nice`, drajveri (`lsmod`, `modprobe`, `dmesg`) |
-| Instaliranje i konfigurisanje OS-a (26) | ~35 % | korisnici i grupe (`useradd`, `usermod`, `groupadd`, `passwd`), dozvole, ACL, kvote, `tar` | **diskovi i particije** (`lsblk`, `fdisk`, `mkfs`, `mount`, `df`, `/etc/fstab`), **servisi** (`systemctl`), dnevnici (`journalctl`), **paketi** (`apt`, `dpkg`), **rezervne kopije** (`rsync`, `tar` inkrementalno, `cron`), mreža na računaru (`ip`, `ping`); **Windows** (NTFS dozvole, Task Manager, `cmd`) |
+| Instaliranje i konfigurisanje OS-a (26) | ~70 % | korisnici i grupe, dozvole, ACL, kvote, `sudo`, `tar`, diskovi i particije, servisi i dnevnici, paketi, rezervne kopije (`rsync`, `tar`, `cron`), `ip`, `ping` | **Windows** (NTFS dozvole, Task Manager, `cmd`) |
 
 ### S4: Sistemska administracija na Linux-u (`0.5.0`, M)
 
-- **Diskovi**: simulirani blok uređaji (`/dev/sda` sa particijama, `/dev/sdb` prazan), `lsblk`, `fdisk -l` i
-  interaktivni `fdisk` (n, d, p, w), `mkfs.ext4`, `mkfs.vfat`, `mount`/`umount`, `df -h`, `/etc/fstab`, `blkid`.
-  Diferencijalni testovi samo za izlaz koji ne zavisi od pravog hardvera.
+- **Diskovi** (urađeni, preseti `disk-partition` i `mount-fstab`): ostaju proširene i logičke particije, GPT i swap.
 - **Deljeni direktorijum**: grupa + `chmod g+s` + sticky bit (postoji `shared-folder`; dopuniti ACL varijantom).
-- **Servisi i dnevnici**: `systemctl status/start/stop/enable/disable` nad simuliranim jedinicama (`ssh`, `nginx`,
-  `cron`), `journalctl -u`, `/var/log/syslog`.
-- **Paketi**: `apt update/install/remove/list --installed`, `dpkg -l` nad lokalnim katalogom (instalacija dodaje
-  komandu i fajlove, npr. `apt install tree` aktivira `tree`).
-- **Rezervne kopije i oporavak**: `rsync -a`, `tar` sa `--listed-incremental`, `crontab -e` (simulirani sat pokreće
-  posao), vraćanje obrisanog fajla iz kopije.
-- **`free`, `uptime`, `who`, `w`, `last`** (deo postoji), **`ip addr`, `ping`** (lokalni
-  odgovori, bez mreže).
-- **Preseti „Računarski sistemi II“**: `disk-partition`, `mount-fstab`, `least-privilege`, `service-manage`,
-  `backup-restore`, `package-install`.
+- **Paketi** (urađeni, preset `package-install`): ostaju fajlovi paketa u VFS-u i paket `nginx` povezan sa servisima.
+- **Rezervne kopije i oporavak** (`rsync`, `tar --listed-incremental` i `crontab` su urađeni, preseti `backup-restore`,
+  `tar-incremental`, `cron-backup`): ostaje `/etc/crontab` i `/etc/cron.d`.
+- **`bc`, `free`, `uptime`, `who`, `lscpu`, `ip`, `ping`** su urađeni (mreža je izmišljena: odgovaraju samo mašina i
+  mrežni prolaz); ostaju `w` i `last`.
+- **Preseti „Računarski sistemi II“** (`number-systems`, `user-quota`, `acl-project`, `least-privilege`,
+  `service-manage`, `package-install`) su urađeni.
 
 ### S5: Procesi, raspoređivanje i memorija (`0.6.0`, M) **[dizajn]**
 
@@ -132,19 +127,19 @@ Windows VM-ovima. Predlog: režim `mode: "windows"` sa `cmd` podskupom (`dir`, `
 
 Plan na početku proverava rad iz Linux komandne linije i koristi Kali. ShellLab može da pokrije bezbedni deo:
 
-- **Heš i kodiranje**: `sha256sum`, `sha1sum`, `md5sum` (i `-c` provera liste), `base64`, `xxd`, `od` (S8).
-- **GnuPG i OpenSSL podskup**: `gpg --gen-key/--export/--import/--sign/--verify/--encrypt/--decrypt`, `openssl
-  genrsa/req/x509/s_client` (s_client nad simuliranim serverom), `openssl enc -aes-256-cbc`; sve nad VFS-om, kripto
-  preko WebCrypto. Povezano sa `moodle-filter_cyberlab/TODO.md` C4 (pregled sertifikata).
-- **Najmanje privilegije**: preseti sa `sudo` pravilima (`/etc/sudoers`), SUID fajlom i upisivim cron skriptom
-  (otkrij i popravi eskalaciju privilegija).
+- **GnuPG i OpenSSL podskup** (OpenSSL urađen: `dgst`, `enc`, `base64`, `rand`, `genrsa`, `genpkey`, `rsa`, `pkey`,
+  `req`, `x509`, `verify`; kripto je sinhroni JavaScript, jer je WebCrypto asinhron): ostaju `openssl s_client` (nad
+  simuliranim serverom) i `gpg --gen-key/--export/--import/--sign/--verify/--encrypt/--decrypt`. Povezano sa
+  `moodle-filter_cyberlab/TODO.md` C4 (pregled sertifikata).
+- **Najmanje privilegije** (urađeno: `/etc/sudoers`, `sudo -l`, `visudo`, provera `sudo_allowed`, preseti
+  `sudo-least-privilege` i `privesc-find-fix`): ostaju `su` i lozinka za `sudo`.
 - Mrežni alati (`nmap`, `tcpdump`, `arpspoof`) idu u NetLab, ne ovde.
 
 ### S8: Bezbednosne komande (`0.5.0`, M)
 
-Gore navedene komande, diferencijalni testovi prema pravim `coreutils`, `gpg` i `openssl` gde je izlaz determinističan
-(heševi, base64, `enc` sa fiksnim IV i ključem), preseti `hash-verify`, `gpg-sign-pair`, `openssl-self-signed`,
-`sudo-least-privilege`, `privesc-find-fix`.
+Heševi (`md5sum`, `sha1sum`, `sha256sum`), `base64`, `xxd`, `od`, `openssl` (sa diferencijalnim testovima) i preseti
+`hash-verify`, `base64-codec`, `openssl-encrypt`, `openssl-self-signed` su urađeni.
+Ostaje: `openssl s_client`, `gpg` sa diferencijalnim testovima gde je izlaz determinističan i preset `gpg-sign-pair`.
 
 ---
 

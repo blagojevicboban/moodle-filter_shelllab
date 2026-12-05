@@ -36,7 +36,8 @@ export const CHECK_KEYS = ASSERTION_TYPES.map((type) => `check_${type}`);
  */
 export const describe = (a, t) => {
     const type = String(a.type ?? '');
-    const values = ['path', 'user', 'group', 'remote', 'branch', 'into', 'file', 'command', 'tag', 'expected', 'max']
+    const values = ['service', 'package', 'device', 'path', 'user', 'group', 'remote', 'branch', 'into', 'file', 'command', 'tag',
+        'expected', 'max']
         .filter((key) => ['string', 'number', 'boolean'].includes(typeof a[key]))
         .map((key) => String(a[key]));
     const name = ASSERTION_TYPES.includes(type) ? t(`check_${type}`) : type;

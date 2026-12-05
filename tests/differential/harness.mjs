@@ -20,6 +20,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 import {Shell} from '../../amd/src/engine/shell.js';
+import {utf8} from '../../amd/src/engine/sha1.js';
+
+// Real files are read as UTF-8: bytes that are not (encrypted data) become U+FFFD.
+const asRead = (text) => new TextDecoder().decode(utf8(text));
 
 /**
  * Run the lines of a case in a fresh engine.
@@ -46,10 +50,10 @@ export const runCase = (c) => {
         if (/(^|\/)[^/]*\.git(\/|$)/.test(p)) {
             continue;
         }
-        tree[p] = e.type === 'file' ? {type: e.type, mode: e.mode, content: e.content}
+        tree[p] = e.type === 'file' ? {type: e.type, mode: e.mode, content: asRead(e.content)}
             : (e.type === 'link' ? {type: e.type, mode: e.mode, target: e.target} : {type: e.type, mode: e.mode});
     }
-    return {out, err, code, tree};
+    return {out: asRead(out), err: asRead(err), code, tree};
 };
 
 /**

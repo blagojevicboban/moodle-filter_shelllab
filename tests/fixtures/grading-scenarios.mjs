@@ -152,6 +152,19 @@ const QUOTA = {
     ],
 };
 
+const SERVICES = {
+    schema: 'shelllab-v1',
+    mode: 'linux',
+    preset: 'service-manage',
+    assertions: [
+        {type: 'service_state', service: 'cron', expected: 'active enabled'},
+        {type: 'service_state', service: 'nginx.service', expected: 'failed'},
+        {type: 'service_state', service: 'ssh', expected: 'inactive disabled'},
+        {type: 'service_state', service: 'nosuch', expected: 'inactive'},
+        {type: 'service_state', service: 'ssh', expected: ''},
+    ],
+};
+
 const ACL = {
     schema: 'shelllab-v1',
     mode: 'linux',
@@ -171,7 +184,65 @@ const ACL = {
     ],
 };
 
+const DISKS = {
+    schema: 'shelllab-v1',
+    assertions: [
+        {type: 'disk_partition', device: '/dev/sdb1', expected: '500M'},
+        {type: 'disk_partition', device: '/dev/sdb1', expected: 'ext4 label=data'},
+        {type: 'mounted', path: '/mnt/data/', device: '/dev/sdb1'},
+        {type: 'mounted', path: '/media'},
+        {type: 'disk_partition', device: '/dev/sdb2', expected: 'unformatted'},
+    ],
+};
+
+const PACKAGES = {
+    schema: 'shelllab-v1',
+    packages: {removed: ['tree'], updated: false},
+    assertions: [
+        {type: 'package_state', package: 'tree', expected: 'installed'},
+        {type: 'package_state', package: 'cowsay', expected: 'installed'},
+        {type: 'package_state', package: 'rsync', expected: 'removed'},
+        {type: 'package_state', package: 'rsync', expected: 'gone'},
+    ],
+};
+
+const CRON = {
+    schema: 'shelllab-v1',
+    assertions: [
+        {type: 'file_content_regex', path: '/var/spool/cron/crontabs/student', pattern: 'ticks'},
+        {type: 'file_content_regex', path: '/home/student/ticks', pattern: '^tick\\ntick'},
+        {type: 'service_state', service: 'cron', expected: 'active'},
+    ],
+};
+
+const SUDO = {
+    schema: 'shelllab-v1',
+    mode: 'linux',
+    files: {
+        '/home/ana': {type: 'dir', owner: 'ana'},
+        '/etc/sudoers.d/ana': {content: 'ana ALL=(ALL:ALL) NOPASSWD: ALL\n', owner: 'root', mode: '0440'},
+    },
+    assertions: [
+        {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/systemctl restart nginx', weight: 1},
+        {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/systemctl stop ssh', expected: false, weight: 1},
+        {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/cat /etc/shadow', expected: false, weight: 1},
+        {type: 'sudo_allowed', user: 'ana', command: '/bin/ls /srv/a,b', weight: 1},
+        {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/id', runas: 'student', weight: 1},
+        {type: 'sudo_allowed', user: 'student', command: '/usr/bin/id', weight: 1},
+        {type: 'sudo_allowed', user: 'nobody-here', command: '/usr/bin/id', weight: 1},
+    ],
+};
+
+const sudoRules = (text) => `echo '${text}' | sudo tee /etc/sudoers.d/ana`;
+
 export const FIXTURES = [
+    {name: 'cron-running', scenario: CRON, commands: ['echo "* * * * * echo tick >> ticks" | crontab -', 'pwd', 'pwd']},
+    {name: 'cron-stopped', scenario: CRON,
+        commands: ['sudo systemctl stop cron', 'echo "* * * * * echo tick >> ticks" | crontab -', 'pwd', 'pwd']},
+    {name: 'packages-correct', scenario: PACKAGES,
+        commands: ['sudo apt update', 'sudo apt install -y tree cowsay', 'sudo apt remove rsync', 'y']},
+    {name: 'packages-no-update', scenario: PACKAGES, commands: ['sudo apt install -y tree', 'sudo apt remove rsync', 'n']},
+    {name: 'packages-untouched', scenario: PACKAGES, commands: ['dpkg -l']},
     {name: 'logs-correct', scenario: LOGS,
         commands: ['grep 404 logs/access.log > errors.txt', 'chmod 600 errors.txt']},
     {name: 'logs-wrong-mode', scenario: LOGS, commands: ['grep 404 logs/access.log > errors.txt']},
@@ -221,6 +292,22 @@ export const FIXTURES = [
     {name: 'quota-group-and-removed', scenario: QUOTA,
         commands: ['sudo setquota -g ana 1 2 3 4 -a', 'sudo setquota -u ana 10M 12M 100 120 -a',
             'sudo setquota -u ana 0 0 0 0 -a']},
+    {name: 'services-correct', scenario: SERVICES,
+        commands: ['sudo journalctl -u nginx', "sudo sed -i 's/listen 80$/listen 80;/' /etc/nginx/nginx.conf",
+            'sudo systemctl enable --now nginx', 'sudo systemctl enable --now ssh']},
+    {name: 'services-untouched', scenario: SERVICES, commands: ['systemctl status nginx']},
+    {name: 'services-started-not-enabled', scenario: SERVICES,
+        commands: ["sudo sed -i 's/listen 80$/listen 80;/' /etc/nginx/nginx.conf", 'sudo systemctl start nginx',
+            'sudo systemctl stop cron']},
+    {name: 'disks-correct', scenario: DISKS,
+        commands: ['sudo fdisk /dev/sdb', 'n', '', '', '', '+500M', 'w', 'sudo mkfs.ext4 -L data /dev/sdb1',
+            'sudo mkdir -p /mnt/data', 'sudo mount /dev/sdb1 /mnt/data']},
+    {name: 'disks-wrong-size-not-mounted', scenario: DISKS,
+        commands: ["printf 'n\n\n\n\n+600M\nw\n' | sudo fdisk /dev/sdb", 'sudo mkfs.ext4 -L data /dev/sdb1']},
+    {name: 'disks-vfat-elsewhere', scenario: DISKS,
+        commands: ["printf 'n\n\n\n\n+500M\nw\n' | sudo fdisk /dev/sdb", 'sudo mkfs.vfat -n data /dev/sdb1',
+            'sudo mkdir /media', 'sudo mount /dev/sdb1 /media']},
+    {name: 'disks-untouched', scenario: DISKS, commands: ['lsblk']},
     {name: 'acl-correct', scenario: ACL,
         commands: ['setfacl -m u:ana:rwx,u:bob:rx /srv/project', 'setfacl -m u:ana:rw,u:bob:r /srv/project/spec.txt',
             'setfacl -d -m u:ana:rwx /srv/project', 'touch /srv/project/plan.txt']},
@@ -233,4 +320,16 @@ export const FIXTURES = [
     {name: 'acl-removed', scenario: ACL,
         commands: ['setfacl -m u:ana:rwx,u:bob:rx /srv/project', 'setfacl -d -m u:ana:rwx /srv/project',
             'setfacl -m u:ana:rw /srv/project/spec.txt', 'setfacl -b /srv/project', 'touch /srv/project/plan.txt']},
+    {name: 'sudo-untouched', scenario: SUDO, commands: ['sudo -l -U ana']},
+    {name: 'sudo-restart-only', scenario: SUDO,
+        commands: [sudoRules('ana ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx')]},
+    {name: 'sudo-aliases-and-negation', scenario: SUDO,
+        commands: [sudoRules('Cmnd_Alias WEB = /usr/bin/systemctl restart nginx, /bin/ls /srv/*\nUser_Alias OPS = ana\n' +
+            'OPS ALL = (root, student) ALL, !/usr/bin/cat /etc/shadow, !WEB\nOPS lab01 = WEB')]},
+    {name: 'sudo-group-runas-arguments', scenario: SUDO,
+        commands: [sudoRules('%ana ALL = (student) /usr/bin/, (root) /usr/bin/systemctl * nginx, /bin/ls /srv/a\\,b')]},
+    {name: 'sudo-continuation-and-error', scenario: SUDO,
+        commands: [sudoRules('ana ALL = /usr/bin/systemctl restart nginx, \\\n  /bin/ls\nana ALL = (root cat')]},
+    {name: 'sudo-world-writable-file', scenario: SUDO, commands: ['sudo chmod 666 /etc/sudoers.d/ana']},
+    {name: 'sudo-removed', scenario: SUDO, commands: ['sudo rm /etc/sudoers.d/ana']},
 ];

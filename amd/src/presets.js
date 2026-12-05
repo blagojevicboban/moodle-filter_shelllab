@@ -255,6 +255,189 @@ export const PRESETS = {
             {type: 'file_content_regex', path: `${H}/report.txt`, pattern: '^ana +-- +[0-9]+ +10240 +12288'},
         ],
     },
+    'hash-verify': {
+        files: {
+            [`${H}/downloads/setup.sh`]: '#!/bin/sh\necho "Installing..."\n',
+            [`${H}/downloads/manual.txt`]: 'Read this manual before the installation.\n',
+            [`${H}/downloads/data.csv`]: 'id,price\n1,100\n2,950\n',
+            [`${H}/downloads/SHA256SUMS`]: 'd937031d39617c32622ceba717b77a596572e10558edbc71a7b977860a5ff549  setup.sh\n' +
+                '991555c70eb08c4f8efb25bfe871a49802aff965e052c15fdca61bcabdb1e295  manual.txt\n' +
+                '0f87eca13604768ba263171a775a385a61efa3cb441ea4ec867ca4d81c62ef5d  data.csv\n',
+        },
+        assertions: [
+            {type: 'file_content_regex', path: `${H}/check.txt`, pattern: 'manual\\.txt: OK'},
+            {type: 'file_content_regex', path: `${H}/check.txt`, pattern: 'data\\.csv: FAILED'},
+            {type: 'file_not_exists', path: `${H}/downloads/data.csv`},
+            {type: 'file_exists', path: `${H}/downloads/setup.sh`},
+            {type: 'file_exists', path: `${H}/downloads/manual.txt`},
+            {type: 'command_used', command: 'sha256sum'},
+        ],
+    },
+    'base64-codec': {
+        files: {
+            [`${H}/message.b64`]: 'VGhlIGJhY2t1cCBwYXNzd29yZCBpcyBpbiB0aGUgcmVkIGZvbGRlci4K\n',
+            [`${H}/note.txt`]: 'Meet me in lab 3 at noon.\n',
+        },
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/message.txt`, expected: 'The backup password is in the red folder.'},
+            {type: 'file_content_equals', path: `${H}/note.b64`, expected: 'TWVldCBtZSBpbiBsYWIgMyBhdCBub29uLgo='},
+            {type: 'command_used', command: 'base64'},
+        ],
+    },
+    'openssl-encrypt': {
+        files: {
+            [`${H}/secret.txt.enc`]: 'U2FsdGVkX1+EQ0Cqg4Ry65v3kPVHaykopOaSm7hY9cI1f3aqzDPTmXUPW3CYSnqp\n',
+            [`${H}/note.txt`]: 'The new door code is 7305.\n',
+        },
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/secret.txt`, expected: 'The server room code is 4821.'},
+            {type: 'file_content_regex', path: `${H}/note.txt.enc`, pattern: '^U2FsdGVkX1'},
+            {type: 'command_used', pattern: '\\bopenssl\\b.*-pbkdf2'},
+        ],
+    },
+    'openssl-self-signed': {
+        files: {},
+        assertions: [
+            {type: 'file_content_regex', path: `${H}/tls/server.key`, pattern: 'BEGIN (ENCRYPTED )?PRIVATE KEY'},
+            {type: 'file_mode', path: `${H}/tls/server.key`, expected: '600'},
+            {type: 'file_content_regex', path: `${H}/tls/server.crt`, pattern: 'BEGIN CERTIFICATE'},
+            {type: 'file_content_regex', path: `${H}/tls/info.txt`, pattern: 'subject=.*CN ?= ?lab01'},
+            {type: 'command_used', pattern: '\\bopenssl\\s+req\\b'},
+        ],
+    },
+    'backup-restore': {
+        files: {
+            [`${H}/project/notes.txt`]: 'Meeting on Monday\n',
+            [`${H}/project/cache.tmp`]: 'temporary data\n',
+            [`${H}/backup/report.txt`]: 'Quarterly report: all tasks done.\n',
+            [`${H}/backup/notes.txt`]: 'Meeting on Monday\n',
+        },
+        assertions: [
+            {type: 'file_content_equals', path: `${H}/project/report.txt`, expected: 'Quarterly report: all tasks done.'},
+            {type: 'file_exists', path: `${H}/mirror/notes.txt`},
+            {type: 'file_exists', path: `${H}/mirror/report.txt`},
+            {type: 'file_not_exists', path: `${H}/mirror/cache.tmp`},
+            {type: 'command_used', command: 'rsync'},
+        ],
+    },
+    'service-manage': {
+        files: {
+            '/etc/nginx': {type: 'dir', owner: 'root'},
+            '/etc/nginx/nginx.conf': {owner: 'root', content: 'events {\n}\n\nhttp {\n    server {\n' +
+                '        listen 80\n        server_name lab01;\n        root /var/www/html;\n    }\n}\n'},
+        },
+        services: {nginx: {active: true, enabled: false}},
+        assertions: [
+            {type: 'command_used', pattern: '\\bjournalctl\\b|\\bnginx\\s+-t\\b|\\bsystemctl\\s+status\\b'},
+            {type: 'file_content_regex', path: '/etc/nginx/nginx.conf', pattern: 'listen\\s+80\\s*;'},
+            {type: 'service_state', service: 'nginx', expected: 'active enabled'},
+            {type: 'service_state', service: 'ssh', expected: 'active enabled'},
+        ],
+    },
+    'disk-partition': {
+        files: {},
+        assertions: [
+            {type: 'disk_partition', device: '/dev/sdb1', expected: '500M ext4 label=data'},
+            {type: 'disk_partition', device: '/dev/sdb2', expected: '1G'},
+            {type: 'command_used', pattern: 'fdisk\\s+/dev/sdb'},
+        ],
+    },
+    'mount-fstab': {
+        files: {[`${H}/report.txt`]: 'Quarterly report\n'},
+        disks: {sdb: [{size: '1G', fstype: 'ext4', label: 'backup'}]},
+        assertions: [
+            {type: 'mounted', path: '/mnt/backup', device: '/dev/sdb1'},
+            {type: 'file_content_regex', path: '/etc/fstab',
+                pattern: '^(UUID=\\S+|LABEL=backup|/dev/sdb1)\\s+/mnt/backup\\s+(ext4|auto)\\s'},
+            {type: 'file_exists', path: '/mnt/backup/report.txt'},
+            {type: 'command_used', pattern: 'mount\\s+(-v\\s+)?(-a|--all|/mnt/backup)'},
+        ],
+    },
+    'package-install': {
+        files: {
+            [`${H}/project/readme.txt`]: 'Demo project\n',
+            [`${H}/project/src/main.sh`]: 'echo ok\n',
+        },
+        packages: {removed: ['tree'], updated: false},
+        assertions: [
+            {type: 'command_used', pattern: 'apt(-get)?\\s+(-\\S+\\s+)*update'},
+            {type: 'package_state', 'package': 'tree', expected: 'installed'},
+            {type: 'package_state', 'package': 'cowsay', expected: 'installed'},
+            {type: 'package_state', 'package': 'rsync', expected: 'removed'},
+            {type: 'file_content_regex', path: `${H}/structure.txt`, pattern: 'main\\.sh'},
+        ],
+    },
+    'cron-backup': {
+        files: {[`${H}/data/notes.txt`]: 'Remember the backup\n'},
+        assertions: [
+            {type: 'file_content_regex', path: `/var/spool/cron/crontabs/student`,
+                pattern: '(^|\\n)\\*(/1)?[ \\t]+\\*[ \\t]+\\*[ \\t]+\\*[ \\t]+\\*[ \\t]+[^\\n]*heartbeat\\.log'},
+            {type: 'file_content_regex', path: `/var/spool/cron/crontabs/student`,
+                pattern: '(^|\\n)30[ \\t]+2[ \\t]+\\*[ \\t]+\\*[ \\t]+\\*[ \\t]+[^\\n]*tar[ \\t]'},
+            {type: 'file_exists', path: `${H}/heartbeat.log`},
+            {type: 'command_used', pattern: 'crontab'},
+        ],
+    },
+    'tar-incremental': {
+        files: {
+            [`${H}/project/plan.txt`]: 'Plan\n',
+            [`${H}/project/budget.txt`]: '1000\n',
+        },
+        assertions: [
+            {type: 'file_exists', path: `${H}/full.tar`},
+            {type: 'file_exists', path: `${H}/project.snar`},
+            {type: 'file_content_regex', path: `${H}/changes.txt`, pattern: 'project/report\\.txt'},
+            {type: 'file_content_regex', path: `${H}/changes.txt`, pattern: '^(?![\\s\\S]*budget\\.txt)'},
+            {type: 'command_used', pattern: 'tar\\s.*(-[a-z]*g|--listed-incremental)'},
+        ],
+    },
+    'least-privilege': {
+        files: {
+            '/srv/app/backup.sh': {content: '#!/bin/bash\ntar -czf /tmp/app.tar.gz /srv/app\n', owner: 'root', mode: '0777'},
+            '/srv/app/db.conf': {content: 'password=s3cret\n', owner: 'root', mode: '0666'},
+            '/srv/app/report': {content: '#!/bin/bash\ncat /srv/app/db.conf\n', owner: 'root', mode: '4755'},
+        },
+        assertions: [
+            {type: 'file_mode', path: '/srv/app/backup.sh', expected: '0755'},
+            {type: 'file_mode', path: '/srv/app/db.conf', expected: '0600'},
+            {type: 'file_mode', path: '/srv/app/report', expected: '0755'},
+            {type: 'file_owner', path: '/srv/app/db.conf', expected: 'root'},
+            {type: 'command_used', pattern: 'sudo\\s+chmod'},
+        ],
+    },
+    'sudo-least-privilege': {
+        files: {
+            '/home/ana': {type: 'dir', owner: 'ana', mode: '0750'},
+            '/etc/sudoers.d/ana': {content: 'ana ALL=(ALL:ALL) NOPASSWD: ALL\n', owner: 'root', mode: '0440'},
+        },
+        assertions: [
+            {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/systemctl restart nginx'},
+            {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/systemctl status nginx'},
+            {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/systemctl stop ssh', expected: false},
+            {type: 'sudo_allowed', user: 'ana', command: '/usr/bin/cat /etc/shadow', expected: false},
+            {type: 'file_mode', path: '/etc/sudoers.d/ana', expected: '0440'},
+            {type: 'command_used', pattern: 'sudo\\s+(-\\S+\\s+)*(visudo|-l)'},
+        ],
+    },
+    'privesc-find-fix': {
+        files: {
+            '/home/backup': {type: 'dir', owner: 'backup', mode: '0750'},
+            '/usr/local/bin/helper': {content: '#!/bin/bash\nbash\n', owner: 'root', mode: '4755'},
+            '/opt/maint/cleanup.sh': {content: '#!/bin/bash\nrm -f /tmp/*.tmp\n', owner: 'root', mode: '0777'},
+            '/opt/maint/backup.sh': {content: '#!/bin/bash\ntar -czf /tmp/home.tar.gz /home\n', owner: 'root', mode: '0755'},
+            '/var/spool/cron/crontabs/root': {content: '0 * * * * /opt/maint/cleanup.sh\n', owner: 'root', mode: '0600'},
+            '/etc/sudoers.d/backup': {content: 'backup ALL=(root) NOPASSWD: /opt/maint/backup.sh, /usr/bin/find\n',
+                owner: 'root', mode: '0440'},
+        },
+        assertions: [
+            {type: 'file_not_exists', path: '/usr/local/bin/helper'},
+            {type: 'file_mode', path: '/opt/maint/cleanup.sh', expected: '0755'},
+            {type: 'sudo_allowed', user: 'backup', command: '/usr/bin/find', expected: false},
+            {type: 'sudo_allowed', user: 'backup', command: '/opt/maint/backup.sh'},
+            {type: 'file_mode', path: '/etc/sudoers.d/backup', expected: '0440'},
+            {type: 'command_used', pattern: 'find\\s.*-perm'},
+        ],
+    },
     'git-first-repo': {
         mode: 'git',
         cwd: `${H}/project`,
@@ -494,6 +677,9 @@ export const applyPreset = (raw) => {
         p.mode ? {mode: p.mode} : {},
         p.cwd ? {cwd: p.cwd} : {},
         p.git ? {git: p.git} : {},
+        p.services ? {services: p.services} : {},
+        p.disks ? {disks: p.disks} : {},
+        p.packages ? {packages: p.packages} : {},
         raw,
         {
             files: Object.assign({}, p.files, raw.files || {}),

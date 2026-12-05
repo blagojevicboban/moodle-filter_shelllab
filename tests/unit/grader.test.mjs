@@ -35,7 +35,14 @@ const EXPECTED = {
     'ignore-exclude-and-global': 1, 'ignore-env-forced': 0.75, 'ignore-tracked-changed': 0.5,
     'untrack-correct': 0.75, 'untrack-not-ignored': 0.5, 'untrack-deleted': 0.5,
     'quota-correct': 0.667, 'quota-wrong-limit': 0.167, 'quota-group-and-removed': 0,
+    'services-correct': 0.556, 'services-untouched': 0.444, 'services-started-not-enabled': 0.222,
+    'disks-correct': 0.6, 'disks-wrong-size-not-mounted': 0.2, 'disks-vfat-elsewhere': 0.4, 'disks-untouched': 0,
+    'packages-correct': 0.75, 'packages-no-update': 0, 'packages-untouched': 0,
+    'cron-running': 1, 'cron-stopped': 0.333,
     'acl-correct': 1, 'acl-no-default': 0.6, 'acl-wrong-mask': 0.8, 'acl-removed': 0.4,
+    'sudo-untouched': 0.571, 'sudo-restart-only': 0.571, 'sudo-aliases-and-negation': 0.714,
+    'sudo-group-runas-arguments': 0.857, 'sudo-continuation-and-error': 0.714, 'sudo-world-writable-file': 0.429,
+    'sudo-removed': 0.429,
 };
 
 for (const f of FIXTURES) {

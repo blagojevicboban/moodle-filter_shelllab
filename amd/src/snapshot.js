@@ -26,7 +26,8 @@ import {byteLength} from './engine/vfs';
 export const SNAPSHOT_SCHEMA = 'shelllab-snapshot-v1';
 /** Largest snapshot in bytes (the PHP verifier has the same limit). */
 export const MAX_SNAPSHOT_BYTES = 262144;
-const SYSTEM_DIRS = new Set(['bin', 'etc', 'home', 'root', 'tmp', 'usr', 'usr/bin', 'var', 'var/log']);
+const SYSTEM_DIRS = new Set(['bin', 'etc', 'home', 'root', 'tmp', 'usr', 'usr/bin', 'var', 'var/log',
+    'var/spool', 'var/spool/cron', 'var/spool/cron/crontabs']);
 
 /**
  * The quota limits of a shell, when there are any.
@@ -40,12 +41,12 @@ const quotaField = (sh) => {
 };
 
 /**
- * The snapshot of a shell.
+ * The snapshot of a shell, with binary data as it is.
  *
  * @param {Object} sh the Shell
  * @returns {Object}
  */
-export const buildSnapshot = (sh) => {
+const rawSnapshot = (sh) => {
     const files = {};
     for (const [rel, e] of Object.entries(sh.dump('/'))) {
         if (e.type === 'dir' && SYSTEM_DIRS.has(rel) && e.owner === 'root') {
@@ -92,6 +93,7 @@ export const buildSnapshot = (sh) => {
         ...quotaField(sh),
         schema: SNAPSHOT_SCHEMA,
         user: sh.user,
+        hostname: sh.hostname,
         cwd: sh.cwd,
         status: sh.status,
         startClock: sh.startClock ?? null,
@@ -100,8 +102,23 @@ export const buildSnapshot = (sh) => {
         edits: sh.edits.map((e) => Object.assign({}, e)),
         files,
         repos,
+        services: sh.services.list(),
+        disks: sh.disks.list(),
+        packages: sh.packages.list(),
     };
 };
+
+// A byte of binary data that is not UTF-8 is a lone surrogate in the engine; JSON readers (PHP) refuse those.
+const readable = (key, value) => (typeof value === 'string'
+    ? value.replace(/[\udc80-\udcff]/gu, '�') : value);
+
+/**
+ * The snapshot of a shell; bytes of binary files that are not text become U+FFFD.
+ *
+ * @param {Object} sh the Shell
+ * @returns {Object}
+ */
+export const buildSnapshot = (sh) => JSON.parse(JSON.stringify(rawSnapshot(sh), readable));
 
 /**
  * The snapshot as JSON, or null when it is larger than the limit.

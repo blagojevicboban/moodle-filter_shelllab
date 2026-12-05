@@ -25,13 +25,78 @@
 
 /* eslint-disable no-bitwise */
 
+/*
+ * File contents of the engine are text. A byte that is not part of valid UTF-8 (encrypted data, signatures) is kept as
+ * the lone surrogate U+DC80 to U+DCFF, so that it survives pipes and files.
+ */
+const ESCAPED = /([\udc80-\udcff])/u;
+
 /**
- * UTF-8 bytes of a string.
+ * UTF-8 bytes of a string; escaped bytes are themselves.
  *
  * @param {string} text
  * @returns {Uint8Array}
  */
-export const utf8 = (text) => new TextEncoder().encode(text);
+export const utf8 = (text) => {
+    const encoder = new TextEncoder();
+    if (!ESCAPED.test(text)) {
+        return encoder.encode(text);
+    }
+    return concatBytes(text.split(ESCAPED).map((p, i) => (i % 2 ? new Uint8Array([p.charCodeAt(0) & 255]) : encoder.encode(p))));
+};
+
+/**
+ * The length of the valid UTF-8 sequence that starts at a position, or 0.
+ *
+ * @param {Uint8Array} b
+ * @param {number} i
+ * @returns {number}
+ */
+const sequence = (b, i) => {
+    const c = b[i];
+    if (c < 0x80) {
+        return 1;
+    }
+    if (c < 0xc2 || c > 0xf4) {
+        return 0;
+    }
+    const n = 2 + (c >= 0xe0) + (c >= 0xf0);
+    // The second byte of some sequences has a narrower range (overlong forms, surrogates, above U+10FFFF).
+    const low = {'224': 0xa0, '240': 0x90}[c] || 0x80;
+    const high = {'237': 0x9f, '244': 0x8f}[c] || 0xbf;
+    if (!(b[i + 1] >= low && b[i + 1] <= high)) {
+        return 0;
+    }
+    for (let k = 2; k < n; k++) {
+        if ((b[i + k] & 0xc0) !== 0x80) {
+            return 0;
+        }
+    }
+    return n;
+};
+
+/**
+ * Text of bytes, the reverse of utf8().
+ *
+ * @param {Uint8Array} bytes
+ * @returns {string}
+ */
+export const bytesToText = (bytes) => {
+    const decoder = new TextDecoder('utf-8', {ignoreBOM: true});
+    let out = '';
+    let from = 0;
+    let i = 0;
+    while (i < bytes.length) {
+        const n = sequence(bytes, i);
+        if (n) {
+            i += n;
+            continue;
+        }
+        out += decoder.decode(bytes.subarray(from, i)) + String.fromCharCode(0xdc00 + bytes[i]);
+        from = ++i;
+    }
+    return out + decoder.decode(bytes.subarray(from));
+};
 
 /**
  * Join byte arrays.

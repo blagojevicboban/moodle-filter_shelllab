@@ -102,6 +102,8 @@ export const byteLength = (text) => {
         } else if (c >= 0xd800 && c <= 0xdbff) {
             n += 4;
             i++;
+        } else if (c >= 0xdc80 && c <= 0xdcff) {
+            n += 1;
         } else {
             n += 3;
         }
@@ -508,6 +510,7 @@ export class Vfs {
         const node = this.makeNode('link', 0o777, r.parent);
         node.target = target;
         r.parent.children.set(r.name, node);
+        r.parent.mtime = this.now();
         return node;
     }
 
@@ -545,7 +548,7 @@ export class Vfs {
         if (r.node.type !== 'dir') {
             throw new FsError('ENOTDIR', path);
         }
-        if (r.node === this.root) {
+        if (r.node === this.root || r.node.mounted) {
             throw new FsError('EBUSY', path);
         }
         if (r.node.children.size > 0) {
@@ -651,6 +654,9 @@ export class Vfs {
         const b = this.lookup(to, cwd, false);
         if (a.node === b.node) {
             return;
+        }
+        if (a.node.mounted || (b.node && b.node.mounted)) {
+            throw new FsError('EBUSY', from);
         }
         if (!this.can(a.parent, 2) || !this.can(b.parent, 2)) {
             throw new FsError('EACCES', from);

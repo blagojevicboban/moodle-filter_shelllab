@@ -38,10 +38,20 @@ import {bc} from './bc';
 import {aclCommands} from './builtins_acl';
 import {aclSummary} from './acl';
 import {quotaCommands} from './builtins_quota';
+import {hashCommands} from './builtins_hash';
+import {dumpCommands} from './builtins_dump';
+import {opensslCommands} from './builtins_openssl';
+import {rsync} from './rsync';
+import {Services, serviceCommands} from './services';
+import {Disks, diskCommands} from './disks';
+import {Packages, aptCommands} from './apt';
+import {crontabError, cronCommands, runDueJobs} from './cron';
+import {machineCommands} from './builtins_machine';
 import {userCommands, syncAccounts} from './builtins_users';
 import {sysCommands} from './builtins_sys';
 import {shellBuiltins} from './builtins_shell';
 import {printfBuiltin} from './printf';
+import {setupSudoers, sudoCommands, visudoError} from './builtins_sudo';
 import {condEval} from './cond';
 import {globRegex, braceExpand} from './glob';
 
@@ -53,6 +63,8 @@ export const CLOCK_STEP = 60;
 /** 2026-01-01 00:00:00 UTC. */
 export const DEFAULT_CLOCK = 1767225600;
 export const DEFAULT_STEPS = 100000;
+/** The line that Ctrl+C sends to an interactive program. */
+export const INTERRUPT = '\x03';
 /** Largest output of one command line in characters. */
 export const MAX_OUTPUT = 1048576;
 /** Deepest function call or script nesting. */
@@ -238,10 +250,16 @@ export class Shell {
         this.scriptName = null;
         this.lineno = 1;
         this.edits = [];
+        /** An interactive program (fdisk) that receives the next lines, or null. */
+        this.session = null;
         this.builtinTable = Object.assign(shellBuiltins(this), {printf: printfBuiltin(this)});
         this.commands = Object.assign({}, fsCommands, fs2Commands, textCommands, text2Commands, sysCommands, userCommands,
-            aclCommands, quotaCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc});
+            aclCommands, quotaCommands, hashCommands, dumpCommands,
+            opensslCommands,
+            serviceCommands, diskCommands, aptCommands, cronCommands, sudoCommands,
+            machineCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
         this.setupSystem();
+        this.packages = new Packages(this);
         const home = this.users[this.user].home;
         this.cwd = options.cwd ? normalizePath(options.cwd) : home;
         this.env = {
@@ -283,7 +301,11 @@ export class Shell {
             this.addUser(this.user, 1000);
         }
         syncAccounts(this);
+        setupSudoers(this);
         this.becomeUser(this.user);
+        this.services = new Services(this);
+        this.disks = new Disks(this);
+        this.disks.install();
     }
 
     /**
@@ -392,6 +414,9 @@ export class Shell {
         this.outputSize = 0;
         this.pendingEdit = null;
         this.clearScreen = false;
+        if (this.session) {
+            return this.runSession(line, chunks, write);
+        }
         let tree;
         try {
             tree = parse(line, {aliases: this.aliases});
@@ -423,7 +448,7 @@ export class Shell {
         this.history.push(line);
         this.lines++;
         this.clock += CLOCK_STEP;
-        this.steps = 0;
+        this.minute();
         const term = {'1': {kind: 'term', fd: 1}, '2': {kind: 'term', fd: 2}};
         this.termWrite = write;
         let exited = false;
@@ -473,6 +498,56 @@ export class Shell {
             r.edit = this.pendingEdit;
         }
         return r;
+    }
+
+    /**
+     * A new minute of the virtual clock: the jobs of cron run before the line of the student.
+     */
+    minute() {
+        runDueJobs(this);
+        this.steps = 0;
+        this.outputSize = 0;
+        this.pendingEdit = null;
+        this.clearScreen = false;
+    }
+
+    /**
+     * Is the exception one that only ends the commands that are running (exit, a limit, break, return)?
+     *
+     * @param {Error} e
+     * @returns {boolean}
+     */
+    isControlFlow(e) {
+        return e instanceof StopError || e instanceof LoopSignal || e instanceof ReturnSignal;
+    }
+
+    /**
+     * Give a line to the interactive program. Every line, an empty one too, goes into the history, so that a saved
+     * attempt replays the same answers; Ctrl+C ends the program.
+     *
+     * @param {string} line
+     * @param {Array} chunks
+     * @param {Function} write (fd, text)
+     * @returns {Object} the result of run()
+     */
+    runSession(line, chunks, write) {
+        this.history.push(line);
+        this.lines++;
+        this.clock += CLOCK_STEP;
+        this.minute();
+        if (line === INTERRUPT) {
+            this.session = null;
+            this.status = 130;
+            return this.result(chunks);
+        }
+        const user = [this.vfs.uid, this.vfs.gid];
+        const next = this.session.input(line, (text) => write(1, text));
+        [this.vfs.uid, this.vfs.gid] = user;
+        if (next.done) {
+            this.session = null;
+            this.status = next.code;
+        }
+        return this.result(chunks);
     }
 
     /**
@@ -1144,7 +1219,9 @@ export class Shell {
         if (found) {
             return this.runPath(found, argv.slice(1), fds, reader, true, name);
         }
-        ctx.err(`${this.prefix()}${name}: command not found\n`);
+        const provider = this.interactive && !this.scriptName ? this.packages.provider(name) : null;
+        ctx.err(provider ? `Command '${name}' not found, but can be installed with:\n` +
+            `${this.vfs.uid === 0 ? '' : 'sudo '}apt install ${provider}\n` : `${this.prefix()}${name}: command not found\n`);
         return 127;
     }
 
@@ -1965,7 +2042,7 @@ export class Shell {
             return {kind: 'builtin'};
         }
         if (this.commands[name]) {
-            return {kind: 'file', path: `/usr/bin/${name}`};
+            return {kind: 'file', path: `${this.packages.directory(name)}/${name}`};
         }
         const found = name.includes('/') ? null : this.findInPath(name);
         return found ? {kind: 'file', path: found} : null;
@@ -1980,6 +2057,10 @@ export class Shell {
      * @returns {string|null} error message or null
      */
     saveEdit(path, content, uid = null) {
+        const wrong = crontabError(path, content) || visudoError(this, path, content);
+        if (wrong) {
+            return wrong;
+        }
         const asRoot = uid === 0 && this.vfs.uid !== 0;
         const saved = [this.vfs.uid, this.vfs.gid];
         if (asRoot) {
@@ -1987,8 +2068,12 @@ export class Shell {
             this.vfs.gid = 0;
         }
         try {
+            const created = !this.vfs.exists(path, '/');
             const node = this.vfs.writeFile(path, '/', '', true);
             this.vfs.setContent(node, content, path);
+            if (created && this.visudoPath === path) {
+                node.mode = 0o440;
+            }
             const edit = {line: this.history.length, path, content};
             if (asRoot) {
                 edit.uid = 0;

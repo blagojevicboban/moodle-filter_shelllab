@@ -30,7 +30,11 @@ import {FsError, ERRORS, normalizePath} from './vfs';
 export const SYNOPSIS = {
     alias: 'alias [name[=value] ...]', awk: "awk [-F fs] [-v var=value] 'program' [file ...]",
     basename: 'basename NAME [SUFFIX]', bash: 'bash [-c command] [-x] [-e] [script [args ...]]', cat: 'cat [-nbEA] [FILE]...',
-    bc: 'bc [-l] [-q] [FILE]...',
+    bc: 'bc [-l] [-q] [FILE]...', base64: 'base64 [-d] [-i] [-w COLS] [FILE]',
+    md5sum: 'md5sum [-b] [-c] [--tag] [FILE]...', sha1sum: 'sha1sum [-b] [-c] [--tag] [FILE]...',
+    sha256sum: 'sha256sum [-b] [-c] [--tag] [FILE]...', xxd: 'xxd [-p] [-r] [-b] [-c N] [-g N] [-l N] [-s N] [IN [OUT]]',
+    openssl: 'openssl command [options]  (openssl help lists the commands)',
+    od: 'od [-cxbdov] [-A RADIX] [-t TYPE] [-j N] [-N N] [FILE]...',
     cd: 'cd [dir]', chgrp: 'chgrp [-R] GROUP FILE...', chmod: 'chmod [-R] MODE FILE...', chown: 'chown [-R] OWNER[:GROUP] FILE...',
     clear: 'clear', cp: 'cp [-r] [-a] [-p] [-v] [-n] [-i] [-u] SOURCE... DEST', cut: 'cut -d DELIM -f LIST | -c LIST [FILE]...',
     date: 'date [+FORMAT] [-d @SECONDS]', diff: 'diff [-u] [-q] [-i] [-r] FILE1 FILE2', dirname: 'dirname NAME...',
@@ -40,7 +44,19 @@ export const SYNOPSIS = {
     find: 'find [PATH...] [-name PATTERN] [-type f|d|l] [-size N] [-maxdepth N] [-exec COMMAND {} ;] [-delete]',
     git: 'git <command> [<args>]', grep: 'grep [-ivnclorwxEF] [--color] PATTERN [FILE]...', groupadd: 'groupadd GROUP',
     groupdel: 'groupdel GROUP', groups: 'groups [USER]...', head: 'head [-n N] [-c N] [FILE]...', help: 'help [command]',
-    history: 'history [-c]', hostname: 'hostname', id: 'id [-u] [-g] [-G] [-n] [USER]', kill: 'kill [-SIGNAL] PID...',
+    history: 'history [-c]', hostname: 'hostname',
+    journalctl: 'journalctl [-u UNIT] [-n N] [-p err] [-r]', nginx: 'nginx -t',
+    lsblk: 'lsblk [-f] [DEVICE...]', blkid: 'blkid [DEVICE...]', fdisk: 'fdisk -l [DISK] | fdisk DISK',
+    mkfs: 'mkfs -t ext4|vfat DEVICE', 'mkfs.ext4': 'mkfs.ext4 [-F] [-q] [-L LABEL] DEVICE',
+    'mkfs.vfat': 'mkfs.vfat [-F 32] [-n LABEL] DEVICE', mount: 'mount [-a] [-t TYPE] [-o ro] [DEVICE|DIR] [DIR]',
+    umount: 'umount DIR|DEVICE...', df: 'df [-h] [-T] [FILE]...',
+    apt: 'apt update|install|remove|purge|autoremove|upgrade|list|search|show [-y] [PACKAGE...]',
+    'apt-get': 'apt-get update|install|remove|purge|autoremove|upgrade [-y] [PACKAGE...]',
+    dpkg: 'dpkg -l [PATTERN] | -L PACKAGE | -s PACKAGE | -S PATH', cowsay: 'cowsay [MESSAGE]', hello: 'hello [-g TEXT]',
+    crontab: 'crontab [-u USER] FILE | -l | -e | -r',
+    free: 'free [-h|-m|-g]', lscpu: 'lscpu', ip: 'ip [-br] [-4] address|link|route [show]', ping: 'ping [-c COUNT] HOST',
+    systemctl: 'systemctl status|start|stop|restart|reload|enable|disable|is-active|is-enabled [--now] UNIT...',
+    id: 'id [-u] [-g] [-G] [-n] [USER]', kill: 'kill [-SIGNAL] PID...',
     ln: 'ln [-s] [-f] [-v] TARGET [LINK_NAME]', ls: 'ls [-alhdR1F] [--color[=WHEN]] [FILE]...',
     man: 'man COMMAND', mkdir: 'mkdir [-p] [-v] [-m MODE] DIRECTORY...', mv: 'mv [-v] [-n] [-i] [-f] SOURCE... DEST',
     nano: 'nano FILE', nl: 'nl [-b a|t] [-w N] [-s SEP] [FILE]...', passwd: 'passwd [USER]', printenv: 'printenv [NAME]...',
@@ -49,11 +65,13 @@ export const SYNOPSIS = {
     setquota: 'setquota [-u|-g] NAME BSOFT BHARD ISOFT IHARD -a|FILESYSTEM', read: 'read [-r] [-p prompt] [name ...]',
     readlink: 'readlink [-f] FILE...', realpath: 'realpath FILE...', rev: 'rev [FILE]...', rm: 'rm [-r] [-f] [-v] [-i] FILE...',
     rmdir: 'rmdir [-p] [-v] DIRECTORY...', sed: "sed [-n] [-E] [-i[SUFFIX]] [-e] 'script' [FILE]...",
+    rsync: 'rsync [-arlptunviq] [--delete] [--exclude=PATTERN] SRC... DEST',
     seq: 'seq [-s SEP] [-w] [FIRST [INCREMENT]] LAST', set: 'set [-euxC] [-o option] [--] [arg ...]', sleep: 'sleep NUMBER',
     sort: 'sort [-rnufhV] [-k KEY] [-t SEP] [-o FILE] [FILE]...', source: 'source FILE [ARGS]',
     setfacl: 'setfacl [-bkndRLP] {-m|-M|-x|-X ACL ...} FILE...',
-    stat: 'stat [-L] [-c FORMAT] FILE...', sudo: 'sudo [-u USER] COMMAND [ARG]...',
-    tail: 'tail [-n [+]N] [-c [+]N] [FILE]...', tar: 'tar -c|-x|-t [-v] [-z] -f ARCHIVE [-C DIR] [FILE]...',
+    stat: 'stat [-L] [-c FORMAT] FILE...',
+    sudo: 'sudo [-u USER] COMMAND [ARG]... | sudo -l [-U USER]', visudo: 'visudo [-c] [-f FILE]',
+    tail: 'tail [-n [+]N] [-c [+]N] [FILE]...', tar: 'tar -c|-x|-t [-v] [-z] [-g SNAPSHOT] -f ARCHIVE [-C DIR] [FILE]...',
     tee: 'tee [-a] [FILE]...', test: 'test EXPRESSION | [ EXPRESSION ]', touch: 'touch [-c] FILE...',
     tr: 'tr [-d] [-s] [-c] SET1 [SET2]', tree: 'tree [-a] [-d] [-L LEVEL] [DIR]...', type: 'type [-t] name ...',
     uname: 'uname [-asnrvm]', uniq: 'uniq [-c] [-d] [-u] [-i] [INPUT [OUTPUT]]', unset: 'unset [-f] [-v] name ...',
@@ -191,7 +209,7 @@ const options = (args, withValue, flags, long = {}) => {
  * @param {string} cmd
  * @returns {number}
  */
-const openEditor = (ctx, cmd) => {
+export const openEditor = (ctx, cmd) => {
     const sh = ctx.shell;
     const vfs = ctx.vfs;
     const names = ctx.args.filter((a) => !a.startsWith('-') && !a.startsWith('+'));
@@ -229,6 +247,7 @@ const openEditor = (ctx, cmd) => {
         ctx.err(`${cmd}: ${names[0]}: ${ERRORS[e.code]}\n`);
         return 1;
     }
+    sh.visudoPath = null;
     sh.pendingEdit = {path, content, readonly, name: names[0], uid: vfs.uid};
     return 0;
 };

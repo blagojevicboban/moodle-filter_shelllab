@@ -22,13 +22,16 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/* eslint-disable complexity */
+/* eslint-disable complexity, no-bitwise */
 
 import {gitObjectId, utf8} from './engine/sha1';
 import {Ignore} from './engine/git_ignore';
+import {loadPolicy, decide} from './engine/sudoers';
 
 export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 'file_content_equals', 'file_content_regex',
-    'file_mode', 'file_owner', 'file_acl', 'quota_limits', 'symlink_target', 'cwd_equals', 'command_used', 'command_not_used',
+    'file_mode', 'file_owner', 'file_acl', 'quota_limits',
+    'sudo_allowed', 'service_state', 'disk_partition', 'mounted', 'package_state', 'symlink_target', 'cwd_equals',
+    'command_used', 'command_not_used',
     'max_commands',
     'last_exit_code', 'git_branch_exists', 'git_head_branch', 'git_commit_count', 'git_file_tracked',
     'git_file_not_tracked', 'git_clean_working_tree', 'git_merged_into', 'git_tag_exists', 'git_remote_synced'];
@@ -141,6 +144,133 @@ const checkQuota = (snap, a) => {
         const units = QUOTA_UNITS[i < 2 ? 0 : 1];
         return !!m && Object.prototype.hasOwnProperty.call(units, m[2]) && Number(m[1]) * units[m[2]] === record[key];
     });
+};
+
+/**
+ * Check a service: expected holds one or two of "active", "inactive" or "failed" and "enabled" or "disabled".
+ *
+ * @param {Object} snap
+ * @param {Object} a assertion with service
+ * @returns {boolean}
+ */
+const checkService = (snap, a) => {
+    const name = typeof a.service === 'string' ? a.service.replace(/\.service$/, '') : '';
+    const words = typeof a.expected === 'string' ? a.expected.trim().split(/\s+/) : [];
+    const list = Array.isArray(snap.services) ? snap.services : [];
+    const record = list.find((s) => s && s.name === name);
+    if (!record || words[0] === '') {
+        return false;
+    }
+    return words.length > 0 && words.every((w) => {
+        if (w === 'enabled' || w === 'disabled') {
+            return record.enabled === (w === 'enabled');
+        }
+        return ['active', 'inactive', 'failed'].includes(w) && record.active === w;
+    });
+};
+
+/**
+ * May a user run a command with sudo under the rules in the files of the snapshot? The command is written with its
+ * full path; expected false asks that the user may not run it.
+ *
+ * @param {Object} snap
+ * @param {Object} a assertion with user, command, [runas], [expected]
+ * @returns {boolean}
+ */
+const checkSudo = (snap, a) => {
+    const words = typeof a.command === 'string' ? a.command.trim().split(/ +/) : [''];
+    if (typeof a.user !== 'string' || a.user === '' || !words[0].startsWith('/')) {
+        return false;
+    }
+    const files = snap.files || {};
+    const entry = (path) => (Object.prototype.hasOwnProperty.call(files, path) ? files[path] : null);
+    const content = (path) => {
+        const f = entry(path);
+        return f && f.type === 'file' ? String(f.content ?? '') : '';
+    };
+    const records = (path) => content(path).split('\n').map((line) => line.split(':'));
+    const account = records('/etc/passwd').find((r) => r[0] === a.user);
+    let allowed = false;
+    if (account) {
+        const groups = records('/etc/group')
+            .filter((r) => r[2] === account[3] || String(r[3] ?? '').split(',').includes(a.user))
+            .map((r) => r[0]);
+        const policy = loadPolicy({
+            read: (path) => {
+                const f = entry(path);
+                return f && f.type === 'file' && !(parseInt(f.mode, 8) & 2) ? String(f.content ?? '') : null;
+            },
+            list: (dir) => Object.keys(files)
+                .filter((p) => p.startsWith(`${dir}/`) && !p.slice(dir.length + 1).includes('/'))
+                .map((p) => p.slice(dir.length + 1)),
+        });
+        allowed = decide(policy, {user: a.user, groups, host: String(snap.hostname ?? '')}, {
+            runas: typeof a.runas === 'string' && a.runas !== '' ? a.runas : 'root',
+            path: words[0],
+            args: words.slice(1),
+            builtin: /^\/(usr\/)?s?bin\/[^/]+$/.test(words[0]) && !entry(words[0]),
+        }).allowed;
+    }
+    return allowed === (a.expected !== false && a.expected !== 'false');
+};
+
+/**
+ * Check a partition: expected holds words like "500M" (exact size), "ext4", "vfat", "unformatted" or "label=data".
+ *
+ * @param {Object} snap
+ * @param {Object} a assertion with device
+ * @returns {boolean}
+ */
+const checkPartition = (snap, a) => {
+    const words = typeof a.expected === 'string' ? a.expected.trim().split(/\s+/) : [];
+    const list = Array.isArray(snap.disks) ? snap.disks : [];
+    const record = list.find((p) => p && p.device === a.device);
+    if (!record || words.length === 0) {
+        return false;
+    }
+    return words.every((w) => {
+        const size = /^([0-9]{1,9})([KMG])$/.exec(w);
+        if (size) {
+            return record.sectors === Number(size[1]) * {K: 2, M: 2048, G: 2097152}[size[2]];
+        }
+        if (w === 'ext4' || w === 'vfat') {
+            return record.fstype === w;
+        }
+        if (w === 'unformatted') {
+            return record.fstype === '';
+        }
+        return w.startsWith('label=') && record.label === w.slice(6);
+    });
+};
+
+/**
+ * Check a package: expected is "installed" or "removed".
+ *
+ * @param {Object} snap
+ * @param {Object} a assertion with package
+ * @returns {boolean}
+ */
+const checkPackage = (snap, a) => {
+    if (!Array.isArray(snap.packages) || typeof a.package !== 'string' || a.package === '') {
+        return false;
+    }
+    const installed = snap.packages.includes(a.package);
+    return a.expected === 'installed' ? installed : a.expected === 'removed' && !installed;
+};
+
+/**
+ * Check that a partition (the one given, or any) is mounted on a directory.
+ *
+ * @param {Object} snap
+ * @param {Object} a assertion with path and optionally device
+ * @returns {boolean}
+ */
+const checkMounted = (snap, a) => {
+    if (typeof a.path !== 'string' || a.path === '') {
+        return false;
+    }
+    const list = Array.isArray(snap.disks) ? snap.disks : [];
+    return list.some((p) => p && p.mountpoint === norm(a.path) && (typeof a.device !== 'string' || p.device === a.device));
 };
 
 /**
@@ -361,6 +491,16 @@ export const check = (snap, a) => {
             return checkAcl(f, a.expected);
         case 'quota_limits':
             return checkQuota(snap, a);
+        case 'sudo_allowed':
+            return checkSudo(snap, a);
+        case 'service_state':
+            return checkService(snap, a);
+        case 'disk_partition':
+            return checkPartition(snap, a);
+        case 'mounted':
+            return checkMounted(snap, a);
+        case 'package_state':
+            return checkPackage(snap, a);
         case 'symlink_target':
             return !!f && f.type === 'link' && f.target === a.expected;
         case 'cwd_equals':
