@@ -34,6 +34,7 @@ export const SYNOPSIS = {
     md5sum: 'md5sum [-b] [-c] [--tag] [FILE]...', sha1sum: 'sha1sum [-b] [-c] [--tag] [FILE]...',
     sha256sum: 'sha256sum [-b] [-c] [--tag] [FILE]...', xxd: 'xxd [-p] [-r] [-b] [-c N] [-g N] [-l N] [-s N] [IN [OUT]]',
     openssl: 'openssl command [options]  (openssl help lists the commands)',
+    gpg: 'gpg [options] --command [file]  (gpg --help lists the commands)',
     od: 'od [-cxbdov] [-A RADIX] [-t TYPE] [-j N] [-N N] [FILE]...',
     cd: 'cd [dir]', chgrp: 'chgrp [-R] GROUP FILE...', chmod: 'chmod [-R] MODE FILE...', chown: 'chown [-R] OWNER[:GROUP] FILE...',
     clear: 'clear', cp: 'cp [-r] [-a] [-p] [-v] [-n] [-i] [-u] SOURCE... DEST', cut: 'cut -d DELIM -f LIST | -c LIST [FILE]...',

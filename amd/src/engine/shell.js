@@ -41,6 +41,7 @@ import {quotaCommands} from './builtins_quota';
 import {hashCommands} from './builtins_hash';
 import {dumpCommands} from './builtins_dump';
 import {opensslCommands} from './builtins_openssl';
+import {gpgCommands} from './builtins_gpg';
 import {rsync} from './rsync';
 import {Services, serviceCommands} from './services';
 import {Disks, diskCommands} from './disks';
@@ -255,7 +256,7 @@ export class Shell {
         this.builtinTable = Object.assign(shellBuiltins(this), {printf: printfBuiltin(this)});
         this.commands = Object.assign({}, fsCommands, fs2Commands, textCommands, text2Commands, sysCommands, userCommands,
             aclCommands, quotaCommands, hashCommands, dumpCommands,
-            opensslCommands,
+            opensslCommands, gpgCommands,
             serviceCommands, diskCommands, aptCommands, cronCommands, sudoCommands,
             machineCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
         this.setupSystem();

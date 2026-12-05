@@ -35,6 +35,7 @@ import {QUOTA_CASES} from './cases_quota.mjs';
 import {ACL_CASES} from './cases_acl.mjs';
 import {HASH_CASES} from './cases_hash.mjs';
 import {OPENSSL_CASES} from './cases_openssl.mjs';
+import {GPG_CASES} from './cases_gpg.mjs';
 import {RSYNC_CASES} from './cases_rsync.mjs';
 
 const LOG = 'echo -e "200 /index.html\\n404 /missing\\n500 /api/err\\n404 /old" > access.log';
@@ -230,4 +231,4 @@ const BASE_CASES = [
 
 export const CASES = [...BASE_CASES, ...LANG_CASES, ...FS_CASES, ...TEXT_CASES, ...SYS_CASES, ...GIT_CASES, ...IGNORE_CASES,
     ...ACL_CASES, ...BC_CASES,
-    ...QUOTA_CASES, ...HASH_CASES, ...OPENSSL_CASES, ...RSYNC_CASES];
+    ...QUOTA_CASES, ...HASH_CASES, ...OPENSSL_CASES, ...GPG_CASES, ...RSYNC_CASES];

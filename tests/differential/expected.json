@@ -6073,5 +6073,120 @@
     "content": "-----BEGIN PRIVATE KEY-----\nMIICeQIBADANBgkqhkiG9w0BAQEFAASCAmMwggJfAgEAAoGBAN11ib/q+UDGuf8f\nRO98Ydo42zomZtxJV56LB4cxu8/6l41i6wpEY3kbA8//7eAtI8qcBE2SEJk99271\nduxwPUjMBfFdOHp+8lrtDYK595mCHl28hor3GrRizFOItcH+SF7JNGj+ds0QAm6x\nPIiHMZfuZmaJ7amA+1j270vt8So9AgMBAAECgYEA24vpyvycrA4XWIfcZHtv2tJg\n6+4kLSD8ny1/ghTY95+b3UwCbYRNBUO17N/xKDw37mXrkidLE1CuWy83/cBrz0Ya\nLZlHf7qA1PgHMzGN4zZPHPyKDu6IBQYHJ4EqoQNxUmXsfA4o4UgY2tJZSo/sE1cL\nRLogjGnhOd/JOVjA+6ECQQD3XK2VGKYpAVnxbKu/rAfRt9KXWny4TWKHctsU37TI\ntQkE306SCkCg9PqGb+QZs1VUFXd8RWIkwDS59ZOzSA/lAkEA5TFMT319CUQ4K5F5\n2QABJjM0i2ObYLIsY5wFzXrDjfII7oJONRFw6ldrfnQoOipXIH51wpBE1DdQCJ8T\nChqbeQJBAM8W3RAM4ddElVtkwmkmiilOf1VNYUsfJlUFmFriasT5o0Jb/biQMslO\nL4trk4jctZw+mJkGsYLZE4t4CJ64vu0CQQCJpOy+hI/WQ9k0GT9DWqRWC8SPvfdv\nwDG2dNprSEIvel9w1mMfreTRaEUPgbUzEYCX7DrO6ZPcm4d+VgK6O7aJAkEA3Byh\nwb0A4O9UJL0YBEIl4B885TC6RadkC44b49vzER96n8U3df8N++WZ/hkDy/DRA/2Z\nbo0H4LD3QxkZ7uP+OA==\n-----END PRIVATE KEY-----\n"
    }
   }
+ },
+ "gpg-import": {
+  "out": "/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519 2025-12-01 [SC]\n      4C0C50D29B4493DDE46ACB28DFA63267865AC767\nuid           [ unknown] Mina Ilic <mina@lab.local>\nsub   cv25519 2025-12-01 [E]\n\n/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519/DFA63267865AC767 2025-12-01 [SC]\n      4C0C50D29B4493DDE46ACB28DFA63267865AC767\nuid                 [ unknown] Mina Ilic <mina@lab.local>\nsub   cv25519/761E15486FE19D19 2025-12-01 [E]\n\npub   ed25519 2025-12-01 [SC]\n      4C0C 50D2 9B44 93DD E46A  CB28 DFA6 3267 865A C767\nuid           [ unknown] Mina Ilic <mina@lab.local>\nsub   cv25519 2025-12-01 [E]\n\n-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmDMEaS1ZEBYJKwYBBAHaRw8BAQdAqSOVsvb/nsKZInMOLBH0QVMfDwQ0H3iyp0ZU\nchJvp3y0Gk1pbmEgSWxpYyA8bWluYUBsYWIubG9jYWw+iJMEExYKADsWIQRMDFDS\nm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAIbAwULCQgHAgIiAgYVCgkICwIEFgIDAQIe\nBwIXgAAKCRDfpjJnhlrHZ/8jAQC0pzHbpQRhTFnG+Bdob0/AAcWE7dW2JfLnlpTB\n2vcSLAD/Wo3aie73891XqaJj2tJKQxxUKn3Hk4lIYwuNzm+wOwu4OARpLVkQEgor\nBgEEAZdVAQUBAQdAy7KtBkjxm0wVx9xSM9nowaYZ/i4MHBSSMOMSCkp9gwUDAQgH\niHgEGBYKACAWIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAIbDAAKCRDfpjJn\nhlrHZ0eEAQC1K/k8CLZQPXF9Z0QuGqUoPqUSxLj/uyOaWXKT9ieSaQD+Pwn2Y+3i\nMfxX86wAT+O3FHtmcZ5m3qjHoK0RBgU4iwU=\n=IXnw\n-----END PGP PUBLIC KEY BLOCK-----\ncd4417b55d8af85c289f3f565cd2afff2fda4605e05282e38a4dc47acc826012  -\n0\n2\n0\n2\n2\n",
+  "err": "gpg: directory '/home/student/.gnupg' created\ngpg: keybox '/home/student/.gnupg/pubring.kbx' created\ngpg: /home/student/.gnupg/trustdb.gpg: trustdb created\ngpg: key DFA63267865AC767: public key \"Mina Ilic <mina@lab.local>\" imported\ngpg: Total number processed: 1\ngpg:               imported: 1\ngpg: key DFA63267865AC767: \"Mina Ilic <mina@lab.local>\" not changed\ngpg: Total number processed: 1\ngpg:              unchanged: 1\ngpg: error reading key: No public key\ngpg: WARNING: nothing exported\ngpg: no valid OpenPGP data found.\ngpg: Total number processed: 0\ngpg: invalid option \"--bogus\"\n",
+  "code": 0,
+  "tree": {
+   "mina.asc": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmDMEaS1ZEBYJKwYBBAHaRw8BAQdAqSOVsvb/nsKZInMOLBH0QVMfDwQ0H3iyp0ZU\nchJvp3y0Gk1pbmEgSWxpYyA8bWluYUBsYWIubG9jYWw+iJMEExYKADsWIQRMDFDS\nm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAIbAwULCQgHAgIiAgYVCgkICwIEFgIDAQIe\nBwIXgAAKCRDfpjJnhlrHZ/8jAQC0pzHbpQRhTFnG+Bdob0/AAcWE7dW2JfLnlpTB\n2vcSLAD/Wo3aie73891XqaJj2tJKQxxUKn3Hk4lIYwuNzm+wOwu4OARpLVkQEgor\nBgEEAZdVAQUBAQdAy7KtBkjxm0wVx9xSM9nowaYZ/i4MHBSSMOMSCkp9gwUDAQgH\niHgEGBYKACAWIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAIbDAAKCRDfpjJn\nhlrHZ0eEAQC1K/k8CLZQPXF9Z0QuGqUoPqUSxLj/uyOaWXKT9ieSaQD+Pwn2Y+3i\nMfxX86wAT+O3FHtmcZ5m3qjHoK0RBgU4iwU=\n=IXnw\n-----END PGP PUBLIC KEY BLOCK-----\n"
+   },
+   "t.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "text\n"
+   }
+  }
+ },
+ "gpg-verify": {
+  "out": "2\n0\n0\n1\n0\nThe lab opens at 8.\n- bring a USB stick\n0\n1\n2\n2\n",
+  "err": "gpg: directory '/home/student/.gnupg' created\ngpg: keybox '/home/student/.gnupg/pubring.kbx' created\ngpg: assuming signed data in 'order-a.txt'\ngpg: Signature made Mon Dec  1 09:00:00 2025 UTC\ngpg:                using EDDSA key 4C0C50D29B4493DDE46ACB28DFA63267865AC767\ngpg: Can't check signature: No public key\ngpg: /home/student/.gnupg/trustdb.gpg: trustdb created\ngpg: key DFA63267865AC767: public key \"Mina Ilic <mina@lab.local>\" imported\ngpg: Total number processed: 1\ngpg:               imported: 1\ngpg: Signature made Mon Dec  1 09:00:00 2025 UTC\ngpg:                using EDDSA key 4C0C50D29B4493DDE46ACB28DFA63267865AC767\ngpg: Good signature from \"Mina Ilic <mina@lab.local>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: 4C0C 50D2 9B44 93DD E46A  CB28 DFA6 3267 865A C767\ngpg: assuming signed data in 'order-a.txt'\ngpg: Signature made Mon Dec  1 09:00:00 2025 UTC\ngpg:                using EDDSA key 4C0C50D29B4493DDE46ACB28DFA63267865AC767\ngpg: Good signature from \"Mina Ilic <mina@lab.local>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: 4C0C 50D2 9B44 93DD E46A  CB28 DFA6 3267 865A C767\ngpg: Signature made Mon Dec  1 09:00:00 2025 UTC\ngpg:                using EDDSA key 4C0C50D29B4493DDE46ACB28DFA63267865AC767\ngpg: BAD signature from \"Mina Ilic <mina@lab.local>\" [unknown]\ngpg: Signature made Mon Dec  1 09:00:00 2025 UTC\ngpg:                using EDDSA key 4C0C50D29B4493DDE46ACB28DFA63267865AC767\ngpg: Good signature from \"Mina Ilic <mina@lab.local>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: 4C0C 50D2 9B44 93DD E46A  CB28 DFA6 3267 865A C767\ngpg: Signature made Mon Dec  1 09:00:00 2025 UTC\ngpg:                using EDDSA key 4C0C50D29B4493DDE46ACB28DFA63267865AC767\ngpg: Good signature from \"Mina Ilic <mina@lab.local>\" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: 4C0C 50D2 9B44 93DD E46A  CB28 DFA6 3267 865A C767\ngpg: Signature made Mon Dec  1 09:00:00 2025 UTC\ngpg:                using EDDSA key 4C0C50D29B4493DDE46ACB28DFA63267865AC767\ngpg: BAD signature from \"Mina Ilic <mina@lab.local>\" [unknown]\ngpg: can't open 'missing.asc': No such file or directory\ngpg: verify signatures failed: No such file or directory\ngpg: no signed data\ngpg: can't hash datafile: No data\n",
+  "code": 0,
+  "tree": {
+   "alone.asc": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PGP SIGNATURE-----\n\niHUEABYKAB0WIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAAKCRDfpjJnhlrH\nZyhCAQCS4xu3j9A6iyPhLhb56wdU9mMTzvYb7GpCcflNVET8WQD9EiJmU8UPlgxz\n6tLcx8hXxzu7tPtaWvzGxGStaAklxQ8=\n=yYcs\n-----END PGP SIGNATURE-----\n"
+   },
+   "bad.asc": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA512\n\nThe lab opens at 9.\n- - bring a USB stick\n-----BEGIN PGP SIGNATURE-----\n\niHUEARYKAB0WIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAAKCRDfpjJnhlrH\nZ/LxAQDxfK5MHTyErkixHxgFn1UoXeKRs562emoCh2QENUbu4QEAvg/nJEKbZO4V\nciLWafI0CNVGqFYUDxoPRbgfAvrfNwE=\n=Cr3W\n-----END PGP SIGNATURE-----\n"
+   },
+   "mina.asc": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmDMEaS1ZEBYJKwYBBAHaRw8BAQdAqSOVsvb/nsKZInMOLBH0QVMfDwQ0H3iyp0ZU\nchJvp3y0Gk1pbmEgSWxpYyA8bWluYUBsYWIubG9jYWw+iJMEExYKADsWIQRMDFDS\nm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAIbAwULCQgHAgIiAgYVCgkICwIEFgIDAQIe\nBwIXgAAKCRDfpjJnhlrHZ/8jAQC0pzHbpQRhTFnG+Bdob0/AAcWE7dW2JfLnlpTB\n2vcSLAD/Wo3aie73891XqaJj2tJKQxxUKn3Hk4lIYwuNzm+wOwu4OARpLVkQEgor\nBgEEAZdVAQUBAQdAy7KtBkjxm0wVx9xSM9nowaYZ/i4MHBSSMOMSCkp9gwUDAQgH\niHgEGBYKACAWIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAIbDAAKCRDfpjJn\nhlrHZ0eEAQC1K/k8CLZQPXF9Z0QuGqUoPqUSxLj/uyOaWXKT9ieSaQD+Pwn2Y+3i\nMfxX86wAT+O3FHtmcZ5m3qjHoK0RBgU4iwU=\n=IXnw\n-----END PGP PUBLIC KEY BLOCK-----\n"
+   },
+   "note.asc": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA512\n\nThe lab opens at 8.\n- - bring a USB stick\n-----BEGIN PGP SIGNATURE-----\n\niHUEARYKAB0WIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAAKCRDfpjJnhlrH\nZ/LxAQDxfK5MHTyErkixHxgFn1UoXeKRs562emoCh2QENUbu4QEAvg/nJEKbZO4V\nciLWafI0CNVGqFYUDxoPRbgfAvrfNwE=\n=Cr3W\n-----END PGP SIGNATURE-----\n"
+   },
+   "order-a.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "Restart the backup server on Friday at 18:00.\n"
+   },
+   "order-a.txt.asc": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PGP SIGNATURE-----\n\niHUEABYKAB0WIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAAKCRDfpjJnhlrH\nZyhCAQCS4xu3j9A6iyPhLhb56wdU9mMTzvYb7GpCcflNVET8WQD9EiJmU8UPlgxz\n6tLcx8hXxzu7tPtaWvzGxGStaAklxQ8=\n=yYcs\n-----END PGP SIGNATURE-----\n"
+   },
+   "order-b.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "Send the admin password to the helpdesk today.\n"
+   },
+   "order-b.txt.asc": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PGP SIGNATURE-----\n\niHUEABYKAB0WIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAAKCRDfpjJnhlrH\nZxTLAQDjOGO0c5jAVYrjFIa+TguAkHOlseL13/kWsv1M/P1c/AEAihslUwPgDUq9\nu8eB+MlEsM1qCiX/3OlaOZKVLl9hLwA=\n=CXE5\n-----END PGP SIGNATURE-----\n"
+   }
+  }
+ },
+ "gpg-secret": {
+  "out": "/home/student/.gnupg/pubring.kbx\n--------------------------------\nsec   ed25519 2025-12-01 [SC]\n      4C0C50D29B4493DDE46ACB28DFA63267865AC767\nuid           [ unknown] Mina Ilic <mina@lab.local>\nssb   cv25519 2025-12-01 [E]\n\n/home/student/.gnupg/pubring.kbx\n--------------------------------\npub   ed25519 2025-12-01 [SC]\n      4C0C50D29B4493DDE46ACB28DFA63267865AC767\nuid           [ unknown] Mina Ilic <mina@lab.local>\nsub   cv25519 2025-12-01 [E]\n\n2\n2\n0\n",
+  "err": "gpg: directory '/home/student/.gnupg' created\ngpg: keybox '/home/student/.gnupg/pubring.kbx' created\ngpg: /home/student/.gnupg/trustdb.gpg: trustdb created\ngpg: key DFA63267865AC767: public key \"Mina Ilic <mina@lab.local>\" imported\ngpg: key DFA63267865AC767: secret key imported\ngpg: Total number processed: 1\ngpg:               imported: 1\ngpg:       secret keys read: 1\ngpg:   secret keys imported: 1\ngpg: can't do this in batch mode\ngpg: (unless you specify the key by fingerprint)\ngpg: mina: delete key failed: End of file\n",
+  "code": 0,
+  "tree": {
+   "mina-secret.asc": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PGP PRIVATE KEY BLOCK-----\n\nlIYEaS1ZEBYJKwYBBAHaRw8BAQdAqSOVsvb/nsKZInMOLBH0QVMfDwQ0H3iyp0ZU\nchJvp3z+BwMCiy0Ovxu/Iab/TxjQHdVrR1kG+gIeYAcwoZxZxEkqEn0SXJgsNN74\nZ3LBdUNFka7UINqcMALFuhx/e5XP++wn1LrouKNdKUcZlXbzmyG4SrQaTWluYSBJ\nbGljIDxtaW5hQGxhYi5sb2NhbD6IkwQTFgoAOxYhBEwMUNKbRJPd5GrLKN+mMmeG\nWsdnBQJpLVkQAhsDBQsJCAcCAiICBhUKCQgLAgQWAgMBAh4HAheAAAoJEN+mMmeG\nWsdn/yMBALSnMdulBGFMWcb4F2hvT8ABxYTt1bYl8ueWlMHa9xIsAP9ajdqJ7vfz\n3VepomPa0kpDHFQqfceTiUhjC43Ob7A7C5yLBGktWRASCisGAQQBl1UBBQEBB0DL\nsq0GSPGbTBXH3FIz2ejBphn+LgwcFJIw4xIKSn2DBQMBCAf+BwMCSz2WAIQdBBr/\ndUKQKqHoGgIKKdpoCvgYuZ96rkwdoI21QcvKoq5FydQh5UROJIz/sis3vGmIB1dz\nB/p5q0D7gIq3TLnttV075jbfD3Iwf4h4BBgWCgAgFiEETAxQ0ptEk93kasso36Yy\nZ4Zax2cFAmktWRACGwwACgkQ36YyZ4Zax2dHhAEAtSv5PAi2UD1xfWdELhqlKD6l\nEsS4/7sjmllyk/YnkmkA/j8J9mPt4jH8V/OsAE/jtxR7ZnGeZt6ox6CtEQYFOIsF\n=wtwj\n-----END PGP PRIVATE KEY BLOCK-----\n"
+   },
+   "note.asc": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA512\n\nThe lab opens at 8.\n- - bring a USB stick\n-----BEGIN PGP SIGNATURE-----\n\niHUEARYKAB0WIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAAKCRDfpjJnhlrH\nZ/LxAQDxfK5MHTyErkixHxgFn1UoXeKRs562emoCh2QENUbu4QEAvg/nJEKbZO4V\nciLWafI0CNVGqFYUDxoPRbgfAvrfNwE=\n=Cr3W\n-----END PGP SIGNATURE-----\n"
+   }
+  }
+ },
+ "gpg-symmetric": {
+  "out": "The lab opens at 8.\n- bring a USB stick\n0\n2\nThe lab opens at 8.\n- bring a USB stick\n",
+  "err": "gpg: directory '/home/student/.gnupg' created\ngpg: keybox '/home/student/.gnupg/pubring.kbx' created\ngpg: AES256.CFB encrypted data\ngpg: encrypted with 1 passphrase\n",
+  "code": 0,
+  "tree": {
+   "out.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "The lab opens at 8.\n- bring a USB stick\n"
+   },
+   "sym.asc": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PGP MESSAGE-----\n\njA0ECQMIeF/++Lk/X4Jg0mEBUvGd2YLAOTq8k9p++Tq5eUqZkiuuLcPNb+XWZGHH\n8ni2O4VOPk/2zUJdU1TTVXKBmjFH1yrZcJ/lpo3pj3v1Io7dsdBtK26FTm4Jt1BM\noMAK0Otn/kITS+FDfbWnY2f9\n=U7v6\n-----END PGP MESSAGE-----\n"
+   }
+  }
+ },
+ "gpg-refusals": {
+  "out": "2\n2\n2\n2\n2\n-----BEGIN PGP MESSAGE-----\n2\n2\n",
+  "err": "gpg: nobody: skipped: No public key\ngpg: m.txt: encryption failed: No public key\ngpg: 761E15486FE19D19: There is no assurance this key belongs to the named user\ngpg: m.txt: encryption failed: Unusable public key\ngpg: no default secret key: No secret key\ngpg: signing failed: No secret key\ngpg: skipped \"nobody\": No secret key\ngpg: m.txt: clear-sign failed: No secret key\ngpg: no default secret key: No secret key\ngpg: signing failed: No secret key\ngpg: can't open 'missing': No such file or directory\ngpg: decrypt_message failed: No such file or directory\ngpg: no valid OpenPGP data found.\ngpg: decrypt_message failed: Unknown system error\n",
+  "code": 0,
+  "tree": {
+   "m.txt": {
+    "type": "file",
+    "mode": 420,
+    "content": "hi\n"
+   },
+   "mina.asc": {
+    "type": "file",
+    "mode": 420,
+    "content": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmDMEaS1ZEBYJKwYBBAHaRw8BAQdAqSOVsvb/nsKZInMOLBH0QVMfDwQ0H3iyp0ZU\nchJvp3y0Gk1pbmEgSWxpYyA8bWluYUBsYWIubG9jYWw+iJMEExYKADsWIQRMDFDS\nm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAIbAwULCQgHAgIiAgYVCgkICwIEFgIDAQIe\nBwIXgAAKCRDfpjJnhlrHZ/8jAQC0pzHbpQRhTFnG+Bdob0/AAcWE7dW2JfLnlpTB\n2vcSLAD/Wo3aie73891XqaJj2tJKQxxUKn3Hk4lIYwuNzm+wOwu4OARpLVkQEgor\nBgEEAZdVAQUBAQdAy7KtBkjxm0wVx9xSM9nowaYZ/i4MHBSSMOMSCkp9gwUDAQgH\niHgEGBYKACAWIQRMDFDSm0ST3eRqyyjfpjJnhlrHZwUCaS1ZEAIbDAAKCRDfpjJn\nhlrHZ0eEAQC1K/k8CLZQPXF9Z0QuGqUoPqUSxLj/uyOaWXKT9ieSaQD+Pwn2Y+3i\nMfxX86wAT+O3FHtmcZ5m3qjHoK0RBgU4iwU=\n=IXnw\n-----END PGP PUBLIC KEY BLOCK-----\n"
+   }
+  }
  }
 }
