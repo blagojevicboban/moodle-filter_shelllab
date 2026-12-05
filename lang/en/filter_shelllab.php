@@ -282,6 +282,8 @@ $string['preset_openssl-encrypt_task'] = 'The file "secret.txt.enc" was encrypte
 $string['preset_openssl-encrypt_title'] = 'Encryption with OpenSSL';
 $string['preset_openssl-self-signed_task'] = 'Make the folder "tls". In it create the RSA key "server.key" and a self-signed certificate "server.crt" for the name lab01 (CN=lab01), valid for 365 days. Only you may read the key. Write the subject of the certificate into "tls/info.txt".';
 $string['preset_openssl-self-signed_title'] = 'A self-signed certificate';
+$string['preset_openssl-tls-check_task'] = 'The web server nginx on this machine presents a wrong certificate on port 443. Look at it with openssl s_client and write its subject into "old.txt". Make a new self-signed certificate for CN=lab01 in place of /etc/nginx/ssl/server.crt and server.key (you need sudo) and let nginx load it. Finally check the server again with s_client, trusting the new certificate with -CAfile, and save the output into "check.txt": the verify return code must be 0.';
+$string['preset_openssl-tls-check_title'] = 'Checking an HTTPS server';
 $string['preset_organize_task'] = 'Move the pictures (.jpg and .png) from "inbox" into a new folder "images" and the text files (.txt) into a new folder "texts".';
 $string['preset_organize_title'] = 'Tidy up the inbox';
 $string['preset_package-install_task'] = 'Update the package lists with apt, install the packages tree and cowsay and remove rsync. Then write the structure of the folder "project" into "structure.txt" with tree. You need sudo.';

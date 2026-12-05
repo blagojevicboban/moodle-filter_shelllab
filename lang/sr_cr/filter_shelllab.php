@@ -282,6 +282,8 @@ $string['preset_openssl-encrypt_task'] = 'Фајл "secret.txt.enc" је шиф�
 $string['preset_openssl-encrypt_title'] = 'Шифровање помоћу OpenSSL';
 $string['preset_openssl-self-signed_task'] = 'Направи фолдер "tls". У њему направи RSA кључ "server.key" и самопотписани сертификат "server.crt" за име lab01 (CN=lab01), који важи 365 дана. Кључ смеш да читаш само ти. Subject сертификата упиши у "tls/info.txt".';
 $string['preset_openssl-self-signed_title'] = 'Самопотписани сертификат';
+$string['preset_openssl-tls-check_task'] = 'Веб сервер nginx на овој машини на порту 443 нуди погрешан сертификат. Погледај га помоћу openssl s_client и његов subject упиши у "old.txt". Направи нов самопотписани сертификат за CN=lab01 уместо /etc/nginx/ssl/server.crt и server.key (треба ти sudo) и учини да га nginx учита. На крају поново провери сервер помоћу s_client, уз поверење у нови сертификат преко -CAfile, и излаз сачувај у "check.txt": повратни код провере мора бити 0.';
+$string['preset_openssl-tls-check_title'] = 'Провера HTTPS сервера';
 $string['preset_organize_task'] = 'Премести слике (.jpg и .png) из "inbox" у нови директоријум "images", а текстуалне фајлове (.txt) у нови директоријум "texts".';
 $string['preset_organize_title'] = 'Сређивање директоријума';
 $string['preset_package-install_task'] = 'Освежи спискове пакета командом apt, инсталирај пакете tree и cowsay и уклони rsync. Затим командом tree упиши структуру фолдера "project" у "structure.txt". Потребан је sudo.';

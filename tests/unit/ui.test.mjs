@@ -74,6 +74,12 @@ const SOLUTIONS = {
     'openssl-self-signed': ['mkdir tls && cd tls',
         'openssl req -x509 -newkey rsa:2048 -nodes -keyout server.key -out server.crt -days 365 -subj "/CN=lab01"',
         'openssl x509 -in server.crt -noout -subject > info.txt'],
+    'openssl-tls-check': [
+        'openssl s_client -connect localhost:443 < /dev/null 2>/dev/null | openssl x509 -noout -subject > old.txt',
+        'sudo openssl req -x509 -newkey rsa:2048 -nodes -keyout /etc/nginx/ssl/server.key -out /etc/nginx/ssl/server.crt ' +
+            '-days 365 -subj "/CN=lab01"',
+        'sudo systemctl reload nginx',
+        'openssl s_client -connect localhost:443 -CAfile /etc/nginx/ssl/server.crt < /dev/null > check.txt 2>&1'],
     'service-manage': ['sudo journalctl -u nginx', "sudo sed -i 's/listen 80$/listen 80;/' /etc/nginx/nginx.conf",
         'sudo systemctl enable --now nginx', 'sudo systemctl enable --now ssh'],
     'backup-restore': ['rsync -a backup/report.txt project/', "rsync -a --exclude='*.tmp' project/ mirror"],
