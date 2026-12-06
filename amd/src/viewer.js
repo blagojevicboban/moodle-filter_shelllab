@@ -35,13 +35,14 @@ import {GitGraph} from './ui/git_graph';
 import {openEditor} from './ui/editor';
 import {complete} from './ui/complete';
 import {fullscreenButton} from './fullscreen';
+import {themeButton} from './theme';
 
 const COMPONENT = 'filter_shelllab';
 const MESSAGE_KEYS = ['invalidconfig', 'msg_steps', 'msg_output', 'msg_depth', 'msg_quota', 'msg_git_editor', 'msg_sudo_shell',
     'msg_history_clear', 'msg_nested_shell', 'msg_editor_usage', 'msg_editor_terminal', 'man_name', 'man_synopsis',
     'help_intro', 'editor_readonly', 'editor_saved', 'editor_unsaved', 'term_search', 'term_search_failed', 'tree_denied',
     'tree_more', 'files', 'gitgraph', 'gitgraph_empty', 'gitgraph_aria', 'checkpassed', 'checkfailed', 'fullscreen',
-    'exitfullscreen', ...CHECK_KEYS,
+    'exitfullscreen', 'toggletheme', 'theme_light', 'theme_dark', 'theme_contrast', ...CHECK_KEYS,
     ...Object.keys(SYNOPSIS).map((n) => `man_${n}`)];
 let idCounter = 0;
 
@@ -124,7 +125,9 @@ export const mount = async(element, config, options = {}) => {
     const checklistHost = root.querySelector('[data-region="checklist"]');
     const filesEl = root.querySelector('[data-region="files"]');
     const graphEl = root.querySelector('[data-region="graph"]');
-    root.querySelector('.shelllab-toolbar').append(fullscreenButton({root, label: t('fullscreen'),
+    root.querySelector('.shelllab-toolbar').append(themeButton({root, label: t('toggletheme'),
+        names: {'vs': t('theme_light'), 'vs-dark': t('theme_dark'), 'hc-black': t('theme_contrast')},
+        className: 'btn btn-secondary btn-sm'}), fullscreenButton({root, label: t('fullscreen'),
         exitLabel: t('exitfullscreen'), className: 'btn btn-secondary btn-sm'}));
     let sh;
     let pending = '';

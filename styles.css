@@ -493,3 +493,23 @@ html.shelllab-noscroll body {
 .shelllab.shelllab-fullscreen .shelllab-files {
     max-height: 75vh;
 }
+
+/* Colour themes (filter_shelllab/theme): dark and high contrast turn the colours of the workspace round. */
+.shelllab[data-labtheme="vs-dark"] {
+    background-color: #fff;
+    filter: invert(0.92) hue-rotate(180deg);
+}
+
+.shelllab[data-labtheme="hc-black"] {
+    background-color: #fff;
+    filter: invert(1) hue-rotate(180deg) contrast(1.5);
+}
+
+/* The terminal is dark in every theme: it gets the same turn as the workspace, so the two cancel out. */
+.shelllab[data-labtheme="vs-dark"] .shelllab-terminal {
+    filter: invert(0.92) hue-rotate(180deg);
+}
+
+.shelllab[data-labtheme="hc-black"] .shelllab-terminal {
+    filter: invert(1) hue-rotate(180deg) contrast(1.5);
+}
