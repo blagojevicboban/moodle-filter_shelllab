@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 (2026120700), 2026-12-07
+
+- Class view for teachers: the copies of the students' terminals (command lines and saved nano edits), shown large and
+  replayed read-only, names can be hidden.
+- Follow the teacher: the teacher broadcasts an exercise live, students are offered to follow it (never automatic), the
+  terminal is locked while following; Take a copy and Stop following.
+- Restore original brings the exercise back to its start and removes the student's copy.
+- New tables `filter_shelllab_work` and `filter_shelllab_live`, capabilities `viewclasswork`, `sharework` and
+  `broadcast`, a cleanup task and privacy provider.
+
 ## 0.5.1 (2026120601), 2026-12-06
 
 - Colour theme button beside the full-screen button: light, dark and high contrast, saved in the browser under

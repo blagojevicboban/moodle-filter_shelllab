@@ -36,6 +36,7 @@ import {openEditor} from './ui/editor';
 import {complete} from './ui/complete';
 import {fullscreenButton} from './fullscreen';
 import {themeButton} from './theme';
+import {attach, workKey} from './classlive';
 
 const COMPONENT = 'filter_shelllab';
 const MESSAGE_KEYS = ['invalidconfig', 'msg_steps', 'msg_output', 'msg_depth', 'msg_quota', 'msg_git_editor', 'msg_sudo_shell',
@@ -132,10 +133,12 @@ export const mount = async(element, config, options = {}) => {
     let sh;
     let pending = '';
     let editing = false;
+    const listeners = [];
     const changed = () => {
         if (options.onChange) {
             options.onChange(buildSnapshot(sh));
         }
+        listeners.forEach((callback) => callback());
     };
     const tree = filesEl ? new FileTree(filesEl, {t}) : null;
     const graph = graphEl ? new GitGraph(graphEl, {t, visible: cfg.ui.showGitGraph}) : null;
@@ -231,21 +234,23 @@ export const mount = async(element, config, options = {}) => {
     };
     reset();
     // A saved attempt: the lines again, with the saved edits of nano after the line that opened the editor.
-    const edits = Array.isArray(options.edits) ? options.edits : [];
-    const applied = new Set();
-    const applyEdits = () => {
-        edits.forEach((e, i) => {
-            if (!applied.has(i) && e && e.line === sh.history.length && typeof e.path === 'string' &&
-                    typeof e.content === 'string') {
-                applied.add(i);
-                sh.saveEdit(e.path, e.content, e.uid === 0 ? 0 : null);
-            }
-        });
+    const replayAll = (lines, edits) => {
+        const applied = new Set();
+        const applyEdits = () => {
+            edits.forEach((e, i) => {
+                if (!applied.has(i) && e && e.line === sh.history.length && typeof e.path === 'string' &&
+                        typeof e.content === 'string') {
+                    applied.add(i);
+                    sh.saveEdit(e.path, e.content, e.uid === 0 ? 0 : null);
+                }
+            });
+        };
+        for (const line of lines) {
+            run(line, true);
+            applyEdits();
+        }
     };
-    for (const line of options.replay || []) {
-        run(line, true);
-        applyEdits();
-    }
+    replayAll(options.replay || [], Array.isArray(options.edits) ? options.edits : []);
     refresh();
     root.addEventListener('click', (e) => {
         const button = e.target.closest('[data-action]');
@@ -267,13 +272,32 @@ export const mount = async(element, config, options = {}) => {
             term.focus();
         }
     });
-    return {run: (line) => run(line), reset, snapshot: () => buildSnapshot(sh), shell: () => sh};
+    // The work for the class view and follow the teacher: the command lines and the saved edits of nano.
+    const key = workKey(JSON.stringify(cfg));
+    const workState = () => JSON.stringify({k: key, h: sh.history.slice(), e: sh.edits.map((e) => Object.assign({}, e))});
+    const loadState = (json) => {
+        let data = null;
+        try {
+            data = JSON.parse(json);
+        } catch (e) {
+            data = null;
+        }
+        reset();
+        if (data && Array.isArray(data.h)) {
+            replayAll(data.h.filter((line) => typeof line === 'string'), Array.isArray(data.e) ? data.e : []);
+            refresh();
+        }
+    };
+    return {run: (line) => run(line), reset, snapshot: () => buildSnapshot(sh), shell: () => sh, key,
+        work: {root, state: workState, load: loadState, onChange: (callback) => listeners.push(callback)}};
 };
 
 /**
  * Mount every embedded exercise on the page (elements with data-shelllab and the scenario in data-config).
+ *
+ * @param {Object} [work] the class view and follow the teacher: {contextid, share, view, broadcast, follow}
  */
-export const init = () => {
+export const init = (work = {}) => {
     document.querySelectorAll('[data-shelllab]:not([data-shelllab-ready])').forEach((element) => {
         element.dataset.shelllabReady = '1';
         const config = parseConfig(element.getAttribute('data-config'));
@@ -287,6 +311,29 @@ export const init = () => {
             }).catch(Notification.exception);
             return;
         }
-        mount(element, config).catch(Notification.exception);
+        mount(element, config).then((widget) => {
+            if (work && work.contextid) {
+                const original = JSON.stringify({k: widget.key, h: [], e: []});
+                return attach({work, adapter: {
+                    root: widget.work.root,
+                    editable: true,
+                    original,
+                    getState: widget.work.state,
+                    setState: widget.work.load,
+                    onChange: widget.work.onChange,
+                    mount: (host, json) => {
+                        let data = {};
+                        try {
+                            data = JSON.parse(json);
+                        } catch (e) {
+                            data = {};
+                        }
+                        return mount(host, config, {readOnly: true, replay: Array.isArray(data.h) ? data.h : [],
+                            edits: Array.isArray(data.e) ? data.e : []});
+                    },
+                }});
+            }
+            return null;
+        }).catch(Notification.exception);
     });
 };
