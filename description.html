@@ -1,6 +1,6 @@
 <div>
   <p><strong>ShellLab Viewer: Linux and Git terminal</strong></p>
-  <p><em>A Linux and Git terminal that runs in the browser: a virtual file system, about 100 commands, a full Git workflow and 52 ready exercises inside any Moodle text.</em></p>
+  <p><em>A Linux and Git terminal that runs in the browser: a virtual file system, about 100 commands, a full Git workflow and 56 ready exercises inside any Moodle text.</em></p>
   <div>
     <a href="https://github.com/blagojevicboban/moodle-filter_shelllab/actions/workflows/ci.yml" target="_blank" rel="noreferrer noopener"><img src="https://github.com/blagojevicboban/moodle-filter_shelllab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
     <a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
@@ -10,23 +10,12 @@
   <p><strong>Live demo:</strong> try the plugins on <a href="https://demo.codelabedu.com/course/view.php?id=18" target="_blank" rel="noreferrer noopener">demo.codelabedu.com</a>. Log in as a guest, or use the demo accounts <strong>teacher</strong> and <strong>student</strong>, password <strong>Demo-2026</strong>.</p>
 
   <hr>
-  <p><strong>What's new in 0.5.0</strong></p>
+  <p><strong>What's new in 0.5.1</strong></p>
   <ul>
-    <li><strong>gpg:</strong> keys, signatures and encryption with Ed25519 and cv25519.</li>
-    <li><strong>openssl s_client</strong> and HTTPS in the simulated nginx, to inspect a server certificate.</li>
-    <li><strong>System administration:</strong> w and last, /etc/crontab and /etc/cron.d.</li>
-    <li><strong>2 new ready exercises</strong>, 52 in all (41 Linux and 11 Git).</li>
-  </ul>
-
-  <p><strong>New in 0.4.0</strong></p>
-  <ul>
-    <li><strong>System administration:</strong> ACLs, disk quotas, sudo rules, cron, rsync and incremental tar, and simulated services, packages, disks and network.</li>
-    <li><strong>Security:</strong> openssl with encryption, keys and certificates, checksums, base64 and hex dumps.</li>
-    <li><strong>bc calculator</strong> with any number base, for exercises on number systems.</li>
-    <li><strong>Git ignore rules:</strong> .gitignore, check-ignore, clean, ls-files and describe.</li>
-    <li><strong>20 new ready exercises</strong>, 50 in all (39 Linux and 11 Git).</li>
-    <li><strong>Full screen</strong> workspace.</li>
-    <li><strong>351 differential tests</strong> against the real Linux tools, OpenSSL and git, all identical.</li>
+    <li><strong>Colour themes:</strong> light, dark and high contrast button beside full screen, remembered across all lab plugins.</li>
+    <li><strong>Disks and swap:</strong> extended and logical MBR partitions, GPT partition tables in fdisk, plus mkswap, swapon and swapoff.</li>
+    <li><strong>Packages:</strong> apt install places package files on the virtual machine so nginx can be removed and reinstalled.</li>
+    <li><strong>4 new ready exercises</strong> (shared-folder-acl, swap-partition, logical-partitions and gpt-partition), 56 in all (45 Linux and 11 Git).</li>
   </ul>
 
   <hr>
@@ -34,7 +23,7 @@
   <ul>
     <li><strong>Real shell language:</strong> pipes, redirects, variables, globs, if, for, while, case, functions, here-documents and scripts.</li>
     <li><strong>About 100 commands</strong> for files, text, system, security, tar and Git, with permissions, ACLs, disk quotas, users and groups as on Ubuntu.</li>
-    <li><strong>Terminal:</strong> colours, Tab completion, history search, a file tree with permissions and a nano editor.</li>
+    <li><strong>Terminal:</strong> colours, Tab completion, history search, a file tree with permissions, light/dark/high-contrast themes, full screen and a nano editor.</li>
     <li><strong>Exercises with a Check button:</strong> a task, a live checklist and model solutions.</li>
     <li><strong>Safe by design:</strong> everything runs in the browser on a virtual file system. A step budget stops endless loops and nothing reaches the server.</li>
     <li><strong>Translatable:</strong> English and Serbian (Latin and Cyrillic) strings.</li>
@@ -57,7 +46,7 @@
 
   <hr>
   <p><strong>Privacy</strong></p>
-  <p>The plugin stores no personal data and makes no requests to external services. It implements the Moodle Privacy API.</p>
+  <p>The plugin stores no personal data on the server and makes no requests to external services. The selected colour theme is kept locally in the browser (localStorage). It implements the Moodle Privacy API.</p>
 
   <hr>
   <p><strong>About</strong></p>

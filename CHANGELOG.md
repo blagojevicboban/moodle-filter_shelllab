@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 (2026120601), 2026-12-06
 
+- Colour theme button beside the full-screen button: light, dark and high contrast, saved in the browser under
+  `codelab_theme` so the choice follows the student across all lab plugins.
 - `fdisk` creates extended and logical partitions in MBR tables and GPT tables (`g`); the lists of partition types are
   shortened.
 - Swap space: `mkswap`, `swapon` and `swapoff`; the machine starts with the swap file `/swapfile`, which `free` and

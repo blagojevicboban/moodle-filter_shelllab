@@ -4,7 +4,7 @@ ShellLab turns an embedded exercise into a live Linux terminal with a virtual fi
 the browser: no server, container or virtual machine per student, and nothing the student types can reach the real
 server.
 
-**Status: 0.5.0 alpha.** Both the Linux set and the Git set are done: the shell language for scripts, about 100
+**Status: 0.5.1 alpha.** Both the Linux set and the Git set are done: the shell language for scripts, about 100
 Linux commands, the full Git workflow (`diff`, `show`, `log --graph`, `reset`, `restore`, `revert`, `tag`, `mv`, `rm`,
 `commit --amend`, `reflog`, bare remotes with `clone`/`remote`/`fetch`/`pull`/`push`, `cherry-pick`, `rebase`, `stash`,
 `.gitignore` with `check-ignore` and `clean`, `describe`), a terminal with colours, Tab completion and history search, a
@@ -35,8 +35,8 @@ file tree, a live SVG Git commit graph, the nano editor and 56 ready exercises (
   is downloaded, sizes are estimates, no differential cases), `crontab` (the jobs run while the
   `cron` service is active; every command line is one minute of the virtual clock and the output of jobs is dropped),
   the machine and its network (`free`, `lscpu`, `ip address|link|route`, `ping` of the machine and its gateway; made up
-  values), disks (`lsblk`, `blkid`, `fdisk` including its interactive commands, `mkfs.ext4`, `mkfs.vfat`, `mount`, `umount`, `df` and
-  `/etc/fstab` over a simulated system disk and an empty second disk `/dev/sdb` with MBR primary partitions; messages
+  values), disks (`lsblk`, `blkid`, `fdisk` including MBR primary, extended and logical partitions and GPT tables, `mkfs.ext4`, `mkfs.vfat`, `mkswap`, `swapon`, `swapoff`, `mount`, `umount`, `df` and
+  `/etc/fstab` over a simulated system disk and an empty second disk `/dev/sdb`; messages
   follow util-linux 2.39 and e2fsprogs 1.47, sizes of free space are estimates, no differential cases), system
   (`sudo` with the rules of `/etc/sudoers` and `/etc/sudoers.d`, `sudo -l`, `visudo`; no password
   is asked, `useradd`, `usermod`, `groupadd`, `passwd`, `id`, `groups`, `ps`, `env`, `which`, `type`, `uname`, `date`),
@@ -48,7 +48,8 @@ file tree, a live SVG Git commit graph, the nano editor and 56 ready exercises (
 - **Live Git graph** beside the terminal (`ui.showGitGraph`, on by default in `git` mode) showing commit lanes, `HEAD`,
   branches, tags and remote-tracking refs, refreshed after every command.
 - **Terminal:** ANSI colours (`ls --color`, `grep --color`), Tab completion (commands, paths, `~`, variables), history
-  with the arrow keys, Ctrl+R, Ctrl+C, Ctrl+L, Ctrl+A/E/U/K/W, continuation lines and a key bar on touch screens.
+  with the arrow keys, Ctrl+R, Ctrl+C, Ctrl+L, Ctrl+A/E/U/K/W, continuation lines, light/dark/high-contrast colour themes
+  and a key bar on touch screens.
 - **File tree** beside the terminal with permissions and owners, refreshed after every command (`ui.showFileTree`).
 - **nano / edit** open an editor panel; saving goes through the virtual file system, so permissions and quotas apply.
 - **Accounts:** users, groups, rwx permissions, POSIX ACLs (`getfacl`, `setfacl` with masks and default ACLs), disk
