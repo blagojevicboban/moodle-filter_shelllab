@@ -4,11 +4,11 @@ ShellLab turns an embedded exercise into a live Linux terminal with a virtual fi
 the browser: no server, container or virtual machine per student, and nothing the student types can reach the real
 server.
 
-**Status: 0.6.0 alpha.** Both the Linux set and the Git set are done: the shell language for scripts, about 100
+**Status: 0.7.0 alpha.** Both the Linux set and the Git set are done: the shell language for scripts, about 100
 Linux commands, the full Git workflow (`diff`, `show`, `log --graph`, `reset`, `restore`, `revert`, `tag`, `mv`, `rm`,
 `commit --amend`, `reflog`, bare remotes with `clone`/`remote`/`fetch`/`pull`/`push`, `cherry-pick`, `rebase`, `stash`,
 `.gitignore` with `check-ignore` and `clean`, `describe`), a terminal with colours, Tab completion and history search, a
-file tree, a live SVG Git commit graph, the nano editor and 56 ready exercises (45 Linux + 11 Git) with a Check button.
+file tree, a live SVG Git commit graph, the nano editor and 60 ready exercises (45 Linux + 15 Git) with a Check button.
 
 ## What it has
 
@@ -45,6 +45,20 @@ file tree, a live SVG Git commit graph, the nano editor and 56 ready exercises (
   -a/-r/-vv`, `switch`, `checkout`, `merge`, `reset`, `restore`, `revert`, `cherry-pick`, `rebase`, `stash`, `tag`
   including `-n`, `describe`, `reflog`, `rev-parse`, `cat-file`, `config`, `ls-files`, `check-ignore`, `clean`; `status
   --ignored`). Ignore rules come from `.gitignore` in every directory, `.git/info/exclude` and `core.excludesFile`.
+- **Simulated GitHub** on the remote (bare) repository: the `gh` command (`issue create/list/view/close/reopen/comment`,
+  `pr create/list/view/diff/checks/comment/close/review/merge` with `--merge`, `--squash`, `--rebase`, `--delete-branch`,
+  `run list/view` with `--log`, `auth status`), protected branches (a direct push is refused with the GH006 message),
+  closing keywords (`Fixes #3` in a commit or pull request closes the issue when it reaches the default branch) and
+  **Actions**: `.github/workflows/*.yml` is parsed (a YAML subset checked against PyYAML) and runs on `push` and
+  `pull_request` with `branches` filters, `jobs`, `needs`, `strategy.matrix`, `env`, `${{ }}` for `github`, `env`,
+  `matrix`, `runner`, `run:` steps (executed in a copy of the commit by the ShellLab shell, `bash -e`), `if:` with
+  `success()`, `failure()`, `always()` and `==`, `continue-on-error`; `uses:` actions are no-ops. A Remote panel next to
+  the terminal lists issues, pull requests and runs. Saving a `.yml` file in nano reports the line of a YAML error.
+  There is no real GitHub to compare with, so this part has unit tests (`tests/unit/github.test.mjs`), not differential
+  ones; you cannot approve your own pull request, as on GitHub, so reviews come from teammates seeded by the scenario:
+  `git.remote.hub = {protected: ["main"], requireReview: true, issues: [{title, body, author, labels, closed}],
+  prs: [{title, body, head, base, author, reviews: [{author, state}]}]}`, and `git.remote.ahead` steps may carry a
+  `branch` to create the head branch of a seeded pull request.
 - **Live Git graph** beside the terminal (`ui.showGitGraph`, on by default in `git` mode) showing commit lanes, `HEAD`,
   branches, tags and remote-tracking refs, refreshed after every command.
 - **Terminal:** ANSI colours (`ls --color`, `grep --color`), Tab completion (commands, paths, `~`, variables), history
@@ -61,7 +75,7 @@ file tree, a live SVG Git commit graph, the nano editor and 56 ready exercises (
 
 ## Ready exercises
 
-A scenario with `"preset": "<id>"` loads one of 56 exercises (45 Linux and 11 Git) with its files, task text and checks;
+A scenario with `"preset": "<id>"` loads one of 60 exercises (45 Linux and 15 Git) with its files, task text and checks;
 the Check button shows which checks pass. Linux ids: `first-steps`, `navigate`, `organize`, `backup-copy`, `cleanup`,
 `make-executable`, `shared-folder`, `shared-folder-acl`, `symlink`, `write-file`, `append-log`, `grep-errors`, `count-lines`, `sort-unique`,
 `top-visitor`, `cut-column`, `sed-config`, `awk-total`, `find-logs`, `script-greet`, `script-backup`, `users-groups`,
@@ -70,7 +84,7 @@ the Check button shows which checks pass. Linux ids: `first-steps`, `navigate`, 
 `service-manage`, `disk-partition`, `mount-fstab`, `swap-partition`, `logical-partitions`, `gpt-partition`,
 `package-install`, `cron-backup`, `tar-incremental`, `least-privilege`,
 `sudo-least-privilege`, `privesc-find-fix`. Git ids: `git-first-repo`, `git-branch`, `git-merge-ff`,
-`git-merge-conflict`, `git-rebase`, `git-undo`, `git-stash`, `git-team`, `git-ignore`, `git-untrack`, `git-semver`.
+`git-merge-conflict`, `git-rebase`, `git-undo`, `git-stash`, `git-team`, `git-ignore`, `git-untrack`, `git-semver`, `gh-issue-fix`, `gh-actions-test`, `gh-protected-main`, `team-conflict`.
 Own files and checks of the scenario are added to those of the preset.
 
 ## Tested against real bash and git

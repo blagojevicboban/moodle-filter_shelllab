@@ -23,6 +23,7 @@
  */
 
 import Templates from 'core/templates';
+import {yamlProblem} from '../engine/yaml';
 
 /**
  * Open the editor.
@@ -66,7 +67,12 @@ export const openEditor = async(host, edit, options) => {
         }
         saved = text.value;
         warned = false;
-        setStatus(t('editor_saved'));
+        const problem = /\.ya?ml$/.test(edit.path) ? yamlProblem(text.value) : '';
+        if (problem) {
+            setStatus(t('editor_yaml_problem', problem), true);
+        } else {
+            setStatus(t('editor_saved'));
+        }
         return true;
     };
     const close = (force = false) => {

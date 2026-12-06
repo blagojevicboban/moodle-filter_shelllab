@@ -1,0 +1,72 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template filter_shelllab/remote
+
+    The Remote panel of the simulated GitHub: protected branches, issues, pull requests and workflow runs.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * slug - owner/name of the repository
+    * protected - names of the protected branches (comma separated)
+    * hasprotected - there are protected branches
+    * issues - list of {number, title, open, state, labels}
+    * prs - list of {number, title, head, base, state, open, merged, approved}
+    * runs - list of {id, workflow, branch, event, passed, conclusion}
+
+    Example context (json):
+    {
+        "slug": "student/shop",
+        "protected": "main",
+        "hasprotected": true,
+        "issues": [{"number": 1, "title": "Wrong currency", "open": true, "state": "open", "labels": "bug"}],
+        "prs": [{"number": 2, "title": "Use EUR", "head": "fix-currency", "base": "main", "state": "open", "open": true,
+            "merged": false, "approved": false}],
+        "runs": [{"id": 1, "workflow": "CI", "branch": "main", "event": "push", "passed": true, "conclusion": "success"}]
+    }
+}}
+<div class="shelllab-remote-head">{{#str}}remote, filter_shelllab{{/str}}: {{slug}}</div>
+{{#hasprotected}}
+<p class="shelllab-remote-note">{{#str}}remote_protected, filter_shelllab, {{protected}}{{/str}}</p>
+{{/hasprotected}}
+<h4 class="shelllab-remote-title">{{#str}}remote_issues, filter_shelllab{{/str}}</h4>
+{{#issues}}
+<div class="shelllab-remote-item {{^open}}shelllab-remote-done{{/open}}">
+    <span class="shelllab-remote-id">#{{number}}</span> {{title}}
+    <span class="shelllab-remote-badge">{{state}}</span>{{#labels}} <span class="shelllab-remote-label">{{labels}}</span>{{/labels}}
+</div>
+{{/issues}}
+{{^issues}}<p class="shelllab-remote-empty">{{#str}}remote_none, filter_shelllab{{/str}}</p>{{/issues}}
+<h4 class="shelllab-remote-title">{{#str}}remote_prs, filter_shelllab{{/str}}</h4>
+{{#prs}}
+<div class="shelllab-remote-item {{^open}}shelllab-remote-done{{/open}}">
+    <span class="shelllab-remote-id">#{{number}}</span> {{title}}
+    <span class="shelllab-remote-branches">{{head}} &rarr; {{base}}</span>
+    <span class="shelllab-remote-badge">{{state}}</span>{{#approved}} <span class="shelllab-remote-label">{{#str}}remote_approved, filter_shelllab{{/str}}</span>{{/approved}}
+</div>
+{{/prs}}
+{{^prs}}<p class="shelllab-remote-empty">{{#str}}remote_none, filter_shelllab{{/str}}</p>{{/prs}}
+<h4 class="shelllab-remote-title">{{#str}}remote_runs, filter_shelllab{{/str}}</h4>
+{{#runs}}
+<div class="shelllab-remote-item">
+    <span class="shelllab-remote-run {{#passed}}shelllab-remote-pass{{/passed}}{{^passed}}shelllab-remote-fail{{/passed}}">{{conclusion}}</span>
+    {{workflow}} <span class="shelllab-remote-branches">{{branch}} / {{event}} / #{{id}}</span>
+</div>
+{{/runs}}
+{{^runs}}<p class="shelllab-remote-empty">{{#str}}remote_none, filter_shelllab{{/str}}</p>{{/runs}}

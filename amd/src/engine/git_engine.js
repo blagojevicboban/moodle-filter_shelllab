@@ -433,6 +433,7 @@ export class Repo {
             remotes: Object.assign({}, this.remotes),
             upstream: Object.assign({}, this.upstream),
             config: Object.assign({}, this.config),
+            ...(this.hub ? {hub: this.hub} : {}),
         };
     }
 }
@@ -1074,7 +1075,7 @@ const checkInTheWay = (shell, repo, baseFiles, theirFiles, verb = 'merge') => {
  * @param {{ours: string, theirs: string}} labels names in conflict markers and messages
  * @returns {{result: Map, conflicts: Array, log: string}}
  */
-const mergeTrees = (repo, baseFiles, ourFiles, theirFiles, labels) => {
+export const mergeTrees = (repo, baseFiles, ourFiles, theirFiles, labels) => {
     const result = new Map();
     const conflicts = [];
     let log = '';
@@ -1290,8 +1291,24 @@ const SUB = {
         return 0;
     },
 
-    commit(ctx, args, repo) {
+    commit(ctx, rawArgs, repo) {
         const sh = ctx.shell;
+        // Clusters of short flags: -qam "text" is -q -a -m "text".
+        const args = [];
+        for (const a of rawArgs) {
+            if (/^-[a-zA-Z]{2,}$/.test(a) && !a.startsWith('-m') && a !== '-am') {
+                const at = a.indexOf('m', 1);
+                const flags = at < 0 ? a.slice(1) : a.slice(1, at);
+                for (const f of flags) {
+                    args.push(`-${f}`);
+                }
+                if (at >= 0) {
+                    args.push(at + 1 < a.length ? `-m${a.slice(at + 1)}` : '-m');
+                }
+            } else {
+                args.push(a);
+            }
+        }
         const messages = [];
         let quiet = false;
         let all = false;
@@ -1897,6 +1914,18 @@ export const gitCommand = (ctx) => {
     if (!sub) {
         ctx.out('usage: git [-v | --version] [-h | --help] [-C <path>] [-c <name>=<value>]\n           <command> [<args>]\n');
         return 1;
+    }
+    // Clusters of short flags (-qu, -qc) are separate flags, except where the first letter takes an attached value.
+    if (['push', 'pull', 'fetch', 'switch', 'checkout', 'merge'].includes(sub)) {
+        const spread = [];
+        for (const a of args) {
+            if (/^-[a-zA-Z]{2,}$/.test(a) && !/^-[bBmCt]/.test(a)) {
+                spread.push(...[...a.slice(1)].map((f) => `-${f}`));
+            } else {
+                spread.push(a);
+            }
+        }
+        args.splice(0, args.length, ...spread);
     }
     const impl = SUB[sub];
     if (!impl) {

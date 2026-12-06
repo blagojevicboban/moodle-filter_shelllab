@@ -58,6 +58,8 @@ import {globRegex, braceExpand} from './glob';
 
 export {globRegex};
 import {gitCommand} from './git_engine';
+import {ghCommands} from './builtins_gh';
+import {githubHooks} from './github';
 
 /** Seconds the virtual clock moves for every command line. */
 export const CLOCK_STEP = 60;
@@ -258,7 +260,8 @@ export class Shell {
             aclCommands, quotaCommands, hashCommands, dumpCommands,
             opensslCommands, gpgCommands,
             serviceCommands, diskCommands, aptCommands, cronCommands, sudoCommands,
-            machineCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
+            machineCommands, ghCommands, {git: gitCommand, sed, awk, gawk: awk, tar, bc, rsync});
+        this.gitHooks = githubHooks;
         this.setupSystem();
         this.packages = new Packages(this);
         const home = this.users[this.user].home;

@@ -30,6 +30,7 @@
     * checkable - the exercise has checks and a Check button
     * filetree - show the file tree
     * gitgraph - show the live Git commit graph
+    * remote - show the Remote panel (issues, pull requests and runs of the simulated GitHub)
 
     Example context (json):
     {
@@ -39,7 +40,8 @@
         "task": "Create the folder projects and the empty file notes.txt in it.",
         "checkable": true,
         "filetree": true,
-        "gitgraph": false
+        "gitgraph": false,
+        "remote": false
     }
 }}
 <div class="shelllab" data-region="shelllab">
@@ -53,6 +55,10 @@
         <button type="button" class="btn btn-secondary btn-sm" data-action="graph" aria-pressed="true"
             aria-controls="{{uid}}-graph">{{#str}}gitgraph, filter_shelllab{{/str}}</button>
         {{/gitgraph}}
+        {{#remote}}
+        <button type="button" class="btn btn-secondary btn-sm" data-action="remote" aria-pressed="true"
+            aria-controls="{{uid}}-remote">{{#str}}remote, filter_shelllab{{/str}}</button>
+        {{/remote}}
         {{^readonly}}
         {{#checkable}}
         <button type="button" class="btn btn-primary btn-sm" data-action="check">{{#str}}check, filter_shelllab{{/str}}</button>
@@ -91,6 +97,9 @@
         {{#gitgraph}}
         <div class="shelllab-graph" id="{{uid}}-graph" data-region="graph" hidden></div>
         {{/gitgraph}}
+        {{#remote}}
+        <div class="shelllab-graph shelllab-remote" id="{{uid}}-remote" data-region="remote" hidden></div>
+        {{/remote}}
         {{#filetree}}
         <div class="shelllab-files" id="{{uid}}-files" data-region="files"></div>
         {{/filetree}}

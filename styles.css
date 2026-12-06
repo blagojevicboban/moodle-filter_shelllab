@@ -593,3 +593,62 @@ html.shelllab-noscroll body {
         grid-template-columns: 1fr;
     }
 }
+
+.shelllab-remote-head {
+    font-weight: bold;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #495057;
+    margin-bottom: 0.25rem;
+}
+
+.shelllab-remote-title {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: bold;
+}
+
+.shelllab-remote-note,
+.shelllab-remote-empty {
+    margin: 0.25rem 0 0;
+    color: #6c757d;
+}
+
+.shelllab-remote-item {
+    padding: 0.125rem 0;
+    border-bottom: 1px solid #eef0f2;
+}
+
+.shelllab-remote-done {
+    color: #6c757d;
+}
+
+.shelllab-remote-id {
+    font-weight: bold;
+}
+
+.shelllab-remote-badge,
+.shelllab-remote-label,
+.shelllab-remote-run {
+    display: inline-block;
+    padding: 0 0.375rem;
+    border-radius: 0.5rem;
+    background: #e9ecef;
+    color: #212529;
+    font-size: 0.6875rem;
+}
+
+.shelllab-remote-pass {
+    background: #d1e7dd;
+    color: #0a3622;
+}
+
+.shelllab-remote-fail {
+    background: #f8d7da;
+    color: #58151c;
+}
+
+.shelllab-remote-branches {
+    color: #6c757d;
+    font-size: 0.75rem;
+}

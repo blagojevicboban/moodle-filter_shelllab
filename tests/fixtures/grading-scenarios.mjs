@@ -103,6 +103,38 @@ const TEAM = {
     ],
 };
 
+const GH_WORKFLOW = 'name: CI\non:\n  push:\n    branches: [main]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: bash test.sh\n';
+
+const GH = {
+    schema: 'shelllab-v1',
+    mode: 'git',
+    cwd: '/home/student/proj',
+    git: {
+        path: '/home/student/proj',
+        history: [{commit: 'Start', files: {'app.txt': 'v1\n', 'test.sh': 'test -s app.txt\n', '.github/workflows/ci.yml': GH_WORKFLOW}}],
+        remote: {
+            name: 'origin',
+            path: '/srv/git/proj.git',
+            hub: {protected: ['main'], issues: [{title: 'Update the app', author: 'teacher'}]},
+        },
+    },
+    assertions: [
+        {type: 'gh_issue', number: 1, state: 'closed', weight: 1},
+        {type: 'gh_issue', title: 'update the', state: 'open', weight: 1},
+        {type: 'gh_pr', title: 'Update', state: 'merged', base: 'main', weight: 1},
+        {type: 'gh_pr', head: 'update', method: 'squash', weight: 1},
+        {type: 'gh_pr', number: 7, weight: 1},
+        {type: 'gh_run', workflow: 'CI', branch: 'main', weight: 1},
+        {type: 'gh_run', workflow: 'ci.yml', event: 'push', conclusion: 'failure', weight: 1},
+        {type: 'file_yaml', path: '/home/student/proj/.github/workflows/ci.yml', key: 'jobs.test.steps.1.run', value: 'bash test.sh',
+            weight: 1},
+        {type: 'file_yaml', path: '/home/student/proj/.github/workflows/ci.yml', key: 'on.push.branches.0', value: 'main', weight: 1},
+        {type: 'file_yaml', path: '/home/student/proj/.github/workflows/ci.yml', key: 'jobs.test', weight: 1},
+        {type: 'file_yaml', path: '/home/student/proj/.github/workflows/ci.yml', key: 'jobs.build', weight: 1},
+        {type: 'file_yaml', path: '/home/student/proj/app.txt', key: 'v1', weight: 1},
+    ],
+};
+
 const IGNORE = {
     schema: 'shelllab-v1',
     mode: 'git',
@@ -348,4 +380,9 @@ export const FIXTURES = [
         commands: [sudoRules('ana ALL = /usr/bin/systemctl restart nginx, \\\n  /bin/ls\nana ALL = (root cat')]},
     {name: 'sudo-world-writable-file', scenario: SUDO, commands: ['sudo chmod 666 /etc/sudoers.d/ana']},
     {name: 'sudo-removed', scenario: SUDO, commands: ['sudo rm /etc/sudoers.d/ana']},
+    {name: 'gh-flow-done', scenario: GH, commands: ['git switch -c update', 'echo v2 > app.txt',
+        'git commit -qam "Update app. Fixes #1"', 'git push -u origin update', 'gh pr create -t "Update app" -b "Fixes #1"',
+        'gh pr merge 2 --squash']},
+    {name: 'gh-flow-untouched', scenario: GH, commands: ['ls']},
+    {name: 'gh-protected-push', scenario: GH, commands: ['echo v2 > app.txt', 'git commit -qam "Direct"', 'git push origin main']},
 ];

@@ -26,6 +26,7 @@
 import {Shell, DEFAULT_CLOCK, DEFAULT_STEPS} from './engine/shell';
 import {DEFAULT_LIMITS} from './engine/vfs';
 import {applyPreset, PRESETS} from './presets';
+import {seedHub} from './engine/github';
 
 export const SCHEMA = 'shelllab-v1';
 export const MODES = ['linux', 'git'];
@@ -100,6 +101,7 @@ export const normalise = (input) => {
         ui: {
             showFileTree: ui.showFileTree !== false,
             showGitGraph: typeof ui.showGitGraph === 'boolean' ? ui.showGitGraph : mode === 'git',
+            showRemote: typeof ui.showRemote === 'boolean' ? ui.showRemote : !!(raw.git && raw.git.remote && raw.git.remote.hub),
             showCheatSheet: ui.showCheatSheet !== false,
         },
         assertions: Array.isArray(raw.assertions) ? raw.assertions : [],
@@ -218,6 +220,9 @@ const loadGit = (sh, cfg) => {
         sh.gitAuthor = {name: String(git.author.name || 'Student'), email: String(git.author.email || 'student@shelllab.local')};
     }
     const saved = sh.cwd;
+    // The setup pushes are not the student's: no workflow runs from them.
+    const hooks = sh.gitHooks;
+    sh.gitHooks = null;
     const run = (line) => sh.run(line);
     run(`mkdir -p ${shellQuote(root)}`);
     sh.cwd = root;
@@ -294,12 +299,17 @@ const loadGit = (sh, cfg) => {
         }
         if (Array.isArray(git.remote.ahead) && git.remote.ahead.length) {
             const tmp = '/tmp/.shelllab-remote-setup';
+            const defBranch = sh.repos.get(rpath) ? sh.repos.get(rpath).branch() || 'main' : 'main';
             run(`git clone -q ${shellQuote(rpath)} ${shellQuote(tmp)}`);
             sh.cwd = tmp;
             const savedAuthor = sh.gitAuthor;
             for (const step of git.remote.ahead) {
                 if (step.author) {
                     sh.gitAuthor = step.author;
+                }
+                if (typeof step.branch === 'string') {
+                    run(`git switch -q ${shellQuote(defBranch)}`);
+                    run(`git switch -q -c ${shellQuote(step.branch)} 2>/dev/null || git switch -q ${shellQuote(step.branch)}`);
                 }
                 for (const [rel, content] of Object.entries(step.files || {})) {
                     const path = `${tmp}/${rel}`;
@@ -309,13 +319,21 @@ const loadGit = (sh, cfg) => {
                 }
                 run('git add -A');
                 run(`git commit -q --allow-empty -m ${shellQuote(step.commit || 'Remote update')}`);
+                if (typeof step.branch === 'string') {
+                    run(`git push -q origin ${shellQuote(step.branch)}`);
+                }
             }
+            run(`git switch -q ${shellQuote(defBranch)}`);
             run('git push -q');
             sh.gitAuthor = savedAuthor;
             sh.cwd = root;
             run(`rm -rf ${shellQuote(tmp)}`);
             sh.repos.delete(tmp);
         }
+    }
+    sh.gitHooks = hooks;
+    if (git.remote && typeof git.remote === 'object' && git.remote.hub && typeof git.remote.hub === 'object') {
+        seedHub(sh, git.remote.path, git.remote.hub);
     }
     sh.cwd = saved;
 };

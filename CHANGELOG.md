@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0 (2026120702), 2026-12-07
+
+- Simulated GitHub on the remote repository: `gh issue`, `gh pr` (create, list, view, diff, checks, comment, close,
+  review, merge with merge commit, squash or rebase) and `gh run`, protected branches, `Fixes #N` closing issues.
+- GitHub Actions: workflows in `.github/workflows` run on `push` and `pull_request` (branch filters, jobs, `needs`,
+  matrix, `env`, `${{ }}` expressions, `if:`, `continue-on-error`); the steps run in the ShellLab shell. New YAML
+  subset parser (`engine/yaml.js`), tested against PyYAML.
+- Remote panel (issues, pull requests, runs) beside the terminal and a YAML error report when a `.yml` file is saved in nano.
+- Checks `gh_issue`, `gh_pr`, `gh_run` and `file_yaml` (graded in the browser and by `qtype_shelllab` 0.6.0).
+- 4 new ready exercises: `gh-issue-fix`, `gh-actions-test`, `gh-protected-main` and `team-conflict`; 60 in all
+  (45 Linux and 15 Git).
+- `git commit -qam "text"` and other clusters of short flags (`-qu`, `-qc`) work as in Git.
+
 ## 0.6.0 (2026120700), 2026-12-07
 
 - Class view for teachers: the copies of the students' terminals (command lines and saved nano edits), shown large and

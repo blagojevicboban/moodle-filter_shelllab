@@ -27,6 +27,7 @@
 import {gitObjectId, utf8} from './engine/sha1';
 import {Ignore} from './engine/git_ignore';
 import {loadPolicy, decide} from './engine/sudoers';
+import {parseYaml, yamlGet} from './engine/yaml';
 
 export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 'file_content_equals', 'file_content_regex',
     'file_mode', 'file_owner', 'file_acl', 'quota_limits',
@@ -34,7 +35,8 @@ export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 
     'command_used', 'command_not_used',
     'max_commands',
     'last_exit_code', 'git_branch_exists', 'git_head_branch', 'git_commit_count', 'git_file_tracked',
-    'git_file_not_tracked', 'git_clean_working_tree', 'git_merged_into', 'git_tag_exists', 'git_remote_synced'];
+    'git_file_not_tracked', 'git_clean_working_tree', 'git_merged_into', 'git_tag_exists', 'git_remote_synced',
+    'gh_issue', 'gh_pr', 'gh_run', 'file_yaml'];
 
 const ACL_TAGS = {u: 'user', user: 'user', g: 'group', group: 'group', m: 'mask', mask: 'mask', o: 'other', other: 'other'};
 
@@ -84,6 +86,98 @@ const parseAclEntry = (raw) => {
         perm = (counts.r ? 'r' : '-') + (counts.w ? 'w' : '-') + (counts.x ? 'x' : '-');
     }
     return perm ? {isDefault, entry: `${tag}:${who}:${perm}`} : null;
+};
+
+/**
+ * Canonical text of a scalar for comparing YAML values: true, false, null or the string; null for lists and maps.
+ *
+ * @param {*} v
+ * @returns {string|null}
+ */
+const scalarText = (v) => (v !== null && typeof v === 'object' ? null : String(v));
+
+/**
+ * Does a YAML file have the key (a dotted path) and the value that an assertion asks for?
+ *
+ * @param {string} text
+ * @param {Object} a {key, value}
+ * @returns {boolean}
+ */
+const yamlHolds = (text, a) => {
+    let data;
+    try {
+        data = parseYaml(text);
+    } catch (e) {
+        return false;
+    }
+    const got = yamlGet(data, String(a.key ?? ''));
+    if (got === undefined) {
+        return false;
+    }
+    if (!('value' in a)) {
+        return true;
+    }
+    const actual = scalarText(got);
+    return actual !== null && actual === scalarText(a.value);
+};
+
+/**
+ * The newest item of a list of the simulated GitHub that matches the number, title (contains) or head of an assertion.
+ *
+ * @param {Array} list
+ * @param {Object} a
+ * @returns {Object|null}
+ */
+const hubFind = (list, a) => {
+    let found = null;
+    for (const item of list) {
+        if (a.number !== undefined && a.number !== '' && Number(a.number) !== item.number) {
+            continue;
+        }
+        if (a.title && !String(item.title).toLowerCase().includes(String(a.title).toLowerCase())) {
+            continue;
+        }
+        if (a.head && item.head !== a.head) {
+            continue;
+        }
+        found = item;
+    }
+    return found;
+};
+
+/**
+ * Assertions about the simulated GitHub of the remote repository: gh_issue, gh_pr, gh_run.
+ *
+ * @param {Object} snap
+ * @param {Object} a
+ * @returns {boolean}
+ */
+const checkHub = (snap, a) => {
+    const holder = (Array.isArray(snap.repos) ? snap.repos : []).find((r) => r.hub);
+    if (!holder) {
+        return false;
+    }
+    const hub = holder.hub;
+    const state = typeof a.state === 'string' && a.state ? a.state : null;
+    if (a.type === 'gh_issue') {
+        const issue = hubFind(hub.issues, a);
+        return !!issue && (state === null || issue.state === state);
+    }
+    if (a.type === 'gh_pr') {
+        const pr = hubFind(hub.prs, a);
+        return !!pr && (state === null || pr.state === state) && (!a.base || pr.base === a.base) &&
+            (!a.method || pr.method === a.method);
+    }
+    let run = null;
+    for (const c of hub.runs) {
+        const name = `${c.workflow} ${c.path}`.toLowerCase();
+        if ((!a.workflow || name.includes(String(a.workflow).toLowerCase())) && (!a.branch || c.branch === a.branch) &&
+            (!a.event || c.event === a.event)) {
+            run = c;
+        }
+    }
+    const want = typeof a.conclusion === 'string' && a.conclusion ? a.conclusion : 'success';
+    return !!run && run.conclusion === want;
 };
 
 /**
@@ -489,6 +583,12 @@ export const check = (snap, a) => {
             const trim = (s) => (a.trim === false ? s : s.replace(/\s+$/, ''));
             return trim(f.content) === trim(String(a.expected ?? ''));
         }
+        case 'gh_issue':
+        case 'gh_pr':
+        case 'gh_run':
+            return checkHub(snap, a);
+        case 'file_yaml':
+            return !!f && f.type === 'file' && yamlHolds(f.content, a);
         case 'file_content_regex':
             try {
                 const flags = a.flags === 'i' ? 'mi' : 'm';

@@ -816,6 +816,101 @@ export const PRESETS = {
             {type: 'git_clean_working_tree'},
         ],
     },
+    'gh-issue-fix': {
+        mode: 'git',
+        cwd: `${H}/shop`,
+        files: {},
+        git: {
+            path: `${H}/shop`,
+            history: [{commit: 'Start the shop', files: {'price.txt': 'USD 10\n'}}],
+            remote: {
+                name: 'origin',
+                path: '/srv/git/shop.git',
+                hub: {
+                    issues: [{title: 'The price shows the wrong currency', body: 'The product page says USD instead of EUR.',
+                        labels: ['bug'], author: 'ana'}],
+                },
+            },
+        },
+        assertions: [
+            {type: 'gh_pr', head: 'fix-currency', state: 'merged', base: 'main'},
+            {type: 'gh_issue', number: 1, state: 'closed'},
+            {type: 'git_branch_exists', branch: 'fix-currency'},
+            {type: 'command_used', pattern: 'gh\\s+pr\\s+create'},
+        ],
+    },
+    'gh-actions-test': {
+        mode: 'git',
+        cwd: `${H}/calc`,
+        files: {},
+        git: {
+            path: `${H}/calc`,
+            history: [{commit: 'First version of calc', files: {
+                'calc.sh': 'echo $(($1 - $2))\n',
+                'test.sh': 'test "$(bash calc.sh 2 3)" = 5\n',
+            }}],
+            remote: {name: 'origin', path: '/srv/git/calc.git'},
+        },
+        assertions: [
+            {type: 'file_yaml', path: `${H}/calc/.github/workflows/test.yml`, key: 'jobs'},
+            {type: 'gh_run', workflow: 'test.yml', branch: 'main', event: 'push', conclusion: 'success'},
+            {type: 'git_remote_synced', remote: 'origin', branch: 'main'},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
+    'gh-protected-main': {
+        mode: 'git',
+        cwd: `${H}/site`,
+        files: {},
+        git: {
+            path: `${H}/site`,
+            history: [{commit: 'Start the site', files: {'index.txt': 'v1\n'}}],
+            remote: {name: 'origin', path: '/srv/git/site.git', hub: {'protected': ['main']}},
+        },
+        assertions: [
+            {type: 'gh_pr', head: 'update', state: 'merged', base: 'main'},
+            {type: 'git_remote_synced', remote: 'origin', branch: 'main'},
+            {type: 'file_content_regex', path: `${H}/site/index.txt`, pattern: '^v2$'},
+            {type: 'git_head_branch', branch: 'main'},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
+    'team-conflict': {
+        mode: 'git',
+        cwd: `${H}/greeting`,
+        files: {},
+        git: {
+            path: `${H}/greeting`,
+            history: [
+                {commit: 'Start', files: {'greeting.txt': 'Hello\n'}},
+                {branch: 'my-greeting'},
+                {'switch': 'my-greeting'},
+                {commit: 'Greet the class', files: {'greeting.txt': 'Hello, class\n'}},
+                {'switch': 'main'},
+            ],
+            remote: {
+                name: 'origin',
+                path: '/srv/git/greeting.git',
+                ahead: [{
+                    branch: 'ana-greeting',
+                    author: {name: 'Ana', email: 'ana@shelllab.local'},
+                    commit: 'Greet Ana',
+                    files: {'greeting.txt': 'Hello, Ana\n'},
+                }],
+                hub: {
+                    'protected': ['main'],
+                    prs: [{title: 'Greet Ana', body: 'A friendlier greeting.', head: 'ana-greeting', author: 'ana'}],
+                },
+            },
+        },
+        assertions: [
+            {type: 'gh_pr', number: 1, state: 'merged', base: 'main'},
+            {type: 'gh_pr', head: 'my-greeting', state: 'merged', base: 'main'},
+            {type: 'command_used', pattern: 'gh\\s+pr\\s+review'},
+            {type: 'git_head_branch', branch: 'my-greeting'},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
 };
 
 /** Ids in course order. */

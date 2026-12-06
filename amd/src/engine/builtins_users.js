@@ -43,6 +43,7 @@ export const SYNOPSIS = {
     exit: 'exit [n]',
     getfacl: 'getfacl [-aceEsRLPpndvh] FILE...',
     find: 'find [PATH...] [-name PATTERN] [-type f|d|l] [-size N] [-maxdepth N] [-exec COMMAND {} ;] [-delete]',
+    gh: 'gh <issue|pr|run> <command> [flags]  (gh issue create -t TITLE, gh pr create, gh pr merge N, gh run list)',
     git: 'git <command> [<args>]', grep: 'grep [-ivnclorwxEF] [--color] PATTERN [FILE]...', groupadd: 'groupadd GROUP',
     groupdel: 'groupdel GROUP', groups: 'groups [USER]...', head: 'head [-n N] [-c N] [FILE]...', help: 'help [command]',
     history: 'history [-c]', hostname: 'hostname',

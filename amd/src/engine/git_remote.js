@@ -381,11 +381,19 @@ export const remoteCommands = (H) => {
                     'hint: See the \'Note about fast-forwards\' in \'git push --help\' for details.\n');
                 return 1;
             }
+            const refused = sh.gitHooks && sh.gitHooks.refuse(target, remoteBranch, url, localBranch);
+            if (refused) {
+                ctx.err(refused);
+                return 1;
+            }
             copyObjects(repo, target);
             target.refs.set(remoteRef, localId);
             repo.refs.set(`refs/remotes/${remoteName}/${remoteBranch}`, localId);
             if (setUpstream) {
                 repo.upstream[localBranch] = {remote: remoteName, branch: remoteBranch};
+            }
+            if (sh.gitHooks) {
+                sh.gitHooks.pushed(sh, repo, target, remoteBranch, remoteId, localId, remoteName);
             }
             if (!quiet) {
                 const line = !remoteId

@@ -124,6 +124,19 @@ const SOLUTIONS = {
         'git commit -m "Stop tracking .env"'],
     'git-semver': ['git tag -a v1.0.0-rc.1 -m "Release candidate 1"', 'echo stable > app.txt', 'git commit -am "Fix"',
         'git tag -a v1.0.0 -m "First stable release"', 'git describe'],
+    'gh-issue-fix': ['git switch -c fix-currency', 'echo "EUR 10" > price.txt', 'git commit -am "Use EUR in the price. Fixes #1"',
+        'git push -u origin fix-currency', 'gh pr create --title "Use EUR" --body "Fixes #1"', 'gh pr merge 2 --squash'],
+    'gh-actions-test': ['mkdir -p .github/workflows',
+        "printf 'name: Tests\non:\n  push:\n    branches: [main]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n" +
+        "      - uses: actions/checkout@v4\n      - run: bash test.sh\n' > .github/workflows/test.yml",
+        'git add .', 'git commit -m "Add the test workflow"', 'git push', 'gh run view --log', "echo 'echo $(($1 + $2))' > calc.sh",
+        'git commit -am "Fix calc"', 'git push', 'gh run list'],
+    'gh-protected-main': ['echo v2 > index.txt', 'git commit -am "Update index"', 'git push || true', 'git switch -c update',
+        'git push -u origin update', 'gh pr create -t "Update index" -b ""', 'gh pr merge 1', 'git switch main', 'git pull'],
+    'team-conflict': ['gh pr review 1 --approve || true', 'gh pr merge 1', 'git switch my-greeting', 'git push -u origin my-greeting',
+        'gh pr create -t "Greet the class" -b ""', 'gh pr merge 2 || true', 'git fetch', 'git merge origin/main || true',
+        'echo "Hello, everyone" > greeting.txt', 'git add greeting.txt', 'git commit -m "Resolve the greeting conflict"', 'git push',
+        'gh pr merge 2'],
 };
 
 test('presets: every preset has a solution, strings in all languages, and is not solved at the start', () => {

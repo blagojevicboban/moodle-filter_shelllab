@@ -32,6 +32,7 @@ import {SYNOPSIS} from './engine/builtins_users';
 import {Terminal} from './ui/terminal';
 import {FileTree} from './ui/fs_explorer';
 import {GitGraph} from './ui/git_graph';
+import {RemotePanel} from './ui/remote_panel';
 import {openEditor} from './ui/editor';
 import {complete} from './ui/complete';
 import {fullscreenButton} from './fullscreen';
@@ -39,11 +40,13 @@ import {themeButton} from './theme';
 import {attach, workKey} from './classlive';
 
 const COMPONENT = 'filter_shelllab';
+const PANELS = '[data-region="files"], [data-region="graph"], [data-region="remote"], [data-key]';
 const MESSAGE_KEYS = ['invalidconfig', 'msg_steps', 'msg_output', 'msg_depth', 'msg_quota', 'msg_git_editor', 'msg_sudo_shell',
     'msg_history_clear', 'msg_nested_shell', 'msg_editor_usage', 'msg_editor_terminal', 'man_name', 'man_synopsis',
-    'help_intro', 'editor_readonly', 'editor_saved', 'editor_unsaved', 'term_search', 'term_search_failed', 'tree_denied',
-    'tree_more', 'files', 'gitgraph', 'gitgraph_empty', 'gitgraph_aria', 'checkpassed', 'checkfailed', 'fullscreen',
-    'exitfullscreen', 'toggletheme', 'theme_light', 'theme_dark', 'theme_contrast', ...CHECK_KEYS,
+    'help_intro', 'editor_readonly', 'editor_saved', 'editor_unsaved', 'editor_yaml_problem', 'term_search',
+    'term_search_failed', 'tree_denied', 'tree_more', 'files', 'gitgraph', 'gitgraph_empty', 'gitgraph_aria', 'remote',
+    'remote_protected', 'remote_issues', 'remote_prs', 'remote_runs', 'remote_none', 'remote_approved', 'checkfailed',
+    'checkpassed', 'fullscreen', 'exitfullscreen', 'toggletheme', 'theme_light', 'theme_dark', 'theme_contrast', ...CHECK_KEYS,
     ...Object.keys(SYNOPSIS).map((n) => `man_${n}`)];
 let idCounter = 0;
 
@@ -119,6 +122,7 @@ export const mount = async(element, config, options = {}) => {
         checkable: cfg.assertions.length > 0,
         filetree: cfg.ui.showFileTree,
         gitgraph: cfg.ui.showGitGraph,
+        remote: cfg.ui.showRemote,
     });
     Templates.replaceNodeContents(element, html, js);
     const root = element.querySelector('[data-region="shelllab"]');
@@ -126,6 +130,7 @@ export const mount = async(element, config, options = {}) => {
     const checklistHost = root.querySelector('[data-region="checklist"]');
     const filesEl = root.querySelector('[data-region="files"]');
     const graphEl = root.querySelector('[data-region="graph"]');
+    const remoteEl = root.querySelector('[data-region="remote"]');
     root.querySelector('.shelllab-toolbar').append(themeButton({root, label: t('toggletheme'),
         names: {'vs': t('theme_light'), 'vs-dark': t('theme_dark'), 'hc-black': t('theme_contrast')},
         className: 'btn btn-secondary btn-sm'}), fullscreenButton({root, label: t('fullscreen'),
@@ -142,6 +147,7 @@ export const mount = async(element, config, options = {}) => {
     };
     const tree = filesEl ? new FileTree(filesEl, {t}) : null;
     const graph = graphEl ? new GitGraph(graphEl, {t, visible: cfg.ui.showGitGraph}) : null;
+    const remotePanel = remoteEl ? new RemotePanel(remoteEl, {visible: cfg.ui.showRemote}) : null;
     const term = new Terminal(root, {
         t,
         onLine: (line) => run(line),
@@ -162,6 +168,9 @@ export const mount = async(element, config, options = {}) => {
         }
         if (graph) {
             graph.refresh(sh);
+        }
+        if (remotePanel) {
+            remotePanel.refresh(sh).catch(Notification.exception);
         }
     };
     const edit = (request) => {
@@ -264,11 +273,13 @@ export const mount = async(element, config, options = {}) => {
         } else if (action === 'files' && filesEl) {
             filesEl.hidden = !filesEl.hidden;
             button.setAttribute('aria-pressed', filesEl.hidden ? 'false' : 'true');
+        } else if (action === 'remote' && remotePanel) {
+            const on = remotePanel.toggle(sh);
+            button.setAttribute('aria-pressed', on ? 'true' : 'false');
         } else if (action === 'graph' && graph) {
             const on = graph.toggle(sh);
             button.setAttribute('aria-pressed', on ? 'true' : 'false');
-        } else if (!button && !editing && !e.target.closest('[data-region="files"], [data-region="graph"], [data-key]') &&
-                window.getSelection().toString() === '') {
+        } else if (!button && !editing && !e.target.closest(PANELS) && window.getSelection().toString() === '') {
             term.focus();
         }
     });

@@ -1,0 +1,334 @@
+{
+ "scalars": {
+  "ok": true,
+  "value": {
+   "a": 1,
+   "b": -2,
+   "c": 3.5,
+   "d": true,
+   "e": false,
+   "f": null,
+   "g": null,
+   "h": "hello world",
+   "i": "quoted: text",
+   "j": "it's",
+   "l": null,
+   "m": 31
+  }
+ },
+ "comments": {
+  "ok": true,
+  "value": {
+   "a": 1,
+   "b": "x # not a comment",
+   "c": "url#frag",
+   "d": [
+    1,
+    2
+   ]
+  }
+ },
+ "nested": {
+  "ok": true,
+  "value": {
+   "a": {
+    "b": {
+     "c": 1,
+     "d": 2
+    },
+    "e": 3
+   },
+   "f": 4
+  }
+ },
+ "lists": {
+  "ok": true,
+  "value": {
+   "a": [
+    1,
+    "two",
+    3.0
+   ],
+   "b": [
+    "x",
+    "y"
+   ],
+   "c": [
+    [
+     1,
+     2
+    ],
+    [
+     3
+    ]
+   ]
+  }
+ },
+ "list_of_maps": {
+  "ok": true,
+  "value": {
+   "steps": [
+    {
+     "name": "Build",
+     "run": "make"
+    },
+    {
+     "name": "Test",
+     "run": "make test",
+     "env": {
+      "A": 1
+     }
+    },
+    {
+     "uses": "actions/checkout@v4"
+    }
+   ]
+  }
+ },
+ "list_dash_newline": {
+  "ok": true,
+  "value": {
+   "items": [
+    {
+     "a": 1,
+     "b": 2
+    },
+    [
+     "x"
+    ]
+   ]
+  }
+ },
+ "flow": {
+  "ok": true,
+  "value": {
+   "a": [
+    1,
+    2,
+    "three"
+   ],
+   "b": {
+    "x": 1,
+    "y": "two"
+   },
+   "c": [],
+   "d": {},
+   "e": [
+    "a",
+    [
+     "b",
+     "c"
+    ],
+    {
+     "d": 1
+    }
+   ],
+   "f": [
+    "a, b",
+    "c"
+   ]
+  }
+ },
+ "flow_multiline": {
+  "ok": true,
+  "value": {
+   "a": [
+    1,
+    2,
+    3
+   ],
+   "b": {
+    "x": 1,
+    "y": 2
+   }
+  }
+ },
+ "literal": {
+  "ok": true,
+  "value": {
+   "run": "echo one\necho two\n",
+   "after": 1
+  }
+ },
+ "literal_strip": {
+  "ok": true,
+  "value": {
+   "a": "text\nmore",
+   "b": "keep\n\n",
+   "c": 1
+  }
+ },
+ "literal_blank": {
+  "ok": true,
+  "value": {
+   "a": "one\n\ntwo\n",
+   "b": 2
+  }
+ },
+ "literal_indent": {
+  "ok": true,
+  "value": {
+   "a": "x\n  y\nz\n"
+  }
+ },
+ "folded": {
+  "ok": true,
+  "value": {
+   "a": "one two\nthree\n",
+   "b": "x y"
+  }
+ },
+ "folded_more": {
+  "ok": true,
+  "value": {
+   "a": "one\n  indented\ntwo\n",
+   "b": 1
+  }
+ },
+ "plain_multiline": {
+  "ok": true,
+  "value": {
+   "a": "one two three",
+   "b": 2
+  }
+ },
+ "quoted_multiline": {
+  "ok": true,
+  "value": {
+   "a": "one two",
+   "b": 2
+  }
+ },
+ "keys_quoted": {
+  "ok": true,
+  "value": {
+   "a b": 1,
+   "c": 2
+  }
+ },
+ "colons": {
+  "ok": true,
+  "value": {
+   "a": "http://x.org:80/p",
+   "b": "x: y",
+   "c": "a:b"
+  }
+ },
+ "dash_scalars": {
+  "ok": true,
+  "value": {
+   "a": "-x"
+  }
+ },
+ "workflow": {
+  "ok": true,
+  "value": {
+   "name": "CI",
+   "trigger": {
+    "push": {
+     "branches": [
+      "main",
+      "dev"
+     ]
+    },
+    "pull_request": {
+     "branches": [
+      "main"
+     ]
+    }
+   },
+   "jobs": {
+    "test": {
+     "runs-on": "ubuntu-latest",
+     "steps": [
+      {
+       "uses": "actions/checkout@v4"
+      },
+      {
+       "name": "Run tests",
+       "run": "bash test.sh\necho done\n"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "empty_values": {
+  "ok": true,
+  "value": {
+   "a": null,
+   "b": {
+    "c": null
+   },
+   "d": "x"
+  }
+ },
+ "document_start": {
+  "ok": true,
+  "value": {
+   "a": 1,
+   "b": [
+    2
+   ]
+  }
+ },
+ "top_list": {
+  "ok": true,
+  "value": [
+   "a",
+   {
+    "b": 1,
+    "c": 2
+   },
+   [
+    "x",
+    "y"
+   ]
+  ]
+ },
+ "top_scalar": {
+  "ok": true,
+  "value": "hello"
+ },
+ "empty": {
+  "ok": true,
+  "value": null
+ },
+ "crlf": {
+  "ok": true,
+  "value": {
+   "a": 1,
+   "b": [
+    "x"
+   ]
+  }
+ },
+ "deep_list_in_list": {
+  "ok": true,
+  "value": {
+   "a": [
+    {
+     "name": "x",
+     "list": [
+      1,
+      2
+     ],
+     "other": "y"
+    },
+    {
+     "name": "z"
+    }
+   ]
+  }
+ },
+ "strings_like_numbers": {
+  "ok": true,
+  "value": {
+   "a": "123",
+   "b": "1.5",
+   "c": "v1.2.3",
+   "d": "1.2.3",
+   "e": 1.0
+  }
+ }
+}
