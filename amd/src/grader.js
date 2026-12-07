@@ -166,7 +166,8 @@ const checkHub = (snap, a) => {
     if (a.type === 'gh_pr') {
         const pr = hubFind(hub.prs, a);
         return !!pr && (state === null || pr.state === state) && (!a.base || pr.base === a.base) &&
-            (!a.method || pr.method === a.method);
+            (!a.method || pr.method === a.method) &&
+            (!a.reviewer || pr.reviews.some((r) => r.author === a.reviewer && r.state === 'APPROVED'));
     }
     let run = null;
     for (const c of hub.runs) {

@@ -911,6 +911,24 @@ export const PRESETS = {
             {type: 'git_clean_working_tree'},
         ],
     },
+    'gh-two-accounts': {
+        mode: 'git',
+        cwd: '/srv/team/notes',
+        files: {'/home/ana': {type: 'dir', owner: 'ana', mode: '0750'}, '/srv/team': {type: 'dir', mode: '0755'}},
+        git: {
+            path: '/srv/team/notes',
+            history: [{commit: 'Start the notes', files: {'notes.txt': 'v1\n'}}],
+            remote: {name: 'origin', path: '/srv/git/notes.git', hub: {'protected': ['main'], requireReview: true}},
+        },
+        assertions: [
+            {type: 'gh_pr', head: 'update', state: 'merged', base: 'main'},
+            {type: 'command_used', pattern: '^su\\s'},
+            {type: 'gh_pr', head: 'update', reviewer: 'ana'},
+            {type: 'file_content_regex', path: `/srv/team/notes/notes.txt`, pattern: '^v2$'},
+            {type: 'git_head_branch', branch: 'main'},
+            {type: 'git_clean_working_tree'},
+        ],
+    },
 };
 
 /** Ids in course order. */

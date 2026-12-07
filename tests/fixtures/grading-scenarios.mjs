@@ -132,6 +132,7 @@ const GH = {
         {type: 'file_yaml', path: '/home/student/proj/.github/workflows/ci.yml', key: 'jobs.test', weight: 1},
         {type: 'file_yaml', path: '/home/student/proj/.github/workflows/ci.yml', key: 'jobs.build', weight: 1},
         {type: 'file_yaml', path: '/home/student/proj/app.txt', key: 'v1', weight: 1},
+        {type: 'gh_pr', head: 'update', reviewer: 'ana', weight: 1},
     ],
 };
 
@@ -383,6 +384,9 @@ export const FIXTURES = [
     {name: 'gh-flow-done', scenario: GH, commands: ['git switch -c update', 'echo v2 > app.txt',
         'git commit -qam "Update app. Fixes #1"', 'git push -u origin update', 'gh pr create -t "Update app" -b "Fixes #1"',
         'gh pr merge 2 --squash']},
+    {name: 'gh-reviewed-by-ana', scenario: GH, commands: ['sudo useradd -m ana', 'git switch -c update', 'echo v2 > app.txt',
+        'git commit -qam "Update app. Fixes #1"', 'git push -u origin update', 'gh pr create -t "Update app" -b "Fixes #1"',
+        'sudo chmod a+rx /home/student', 'su ana', 'gh pr review 2 --approve', 'exit', 'gh pr merge 2 --squash']},
     {name: 'gh-flow-untouched', scenario: GH, commands: ['ls']},
     {name: 'gh-protected-push', scenario: GH, commands: ['echo v2 > app.txt', 'git commit -qam "Direct"', 'git push origin main']},
 ];

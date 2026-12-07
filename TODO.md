@@ -9,8 +9,8 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 razred** (70 V) i komandna linija iz **Zaštite informacionih sistema, IV razred** (plan na početku proverava rad iz
 komandne linije Linux-a i koristi Kali).
 
-Stanje: `filter_shelllab` 0.7.0 (oko 100 Linux komandi, ceo Git tok, simulirani GitHub sa Actions, 60 preseta, 356
-diferencijalnih testova prema pravim alatima), `tiny_shelllab` 0.4.0, `qtype_shelllab` 0.6.0.
+Stanje: `filter_shelllab` 0.8.0 (oko 100 Linux komandi, ceo Git tok, simulirani GitHub sa Actions, `su`, 61 preset, 356
+diferencijalnih testova prema pravim alatima), `tiny_shelllab` 0.4.0, `qtype_shelllab` 0.7.0.
 
 Pravilo ostaje: svaka nova komanda dobija diferencijalne testove prema pravom alatu (`tests/differential/`,
 `devtools/shelllab-diff.mjs`) gde pravi alat postoji u WSL-u; simulirani alati (Docker, GitHub) dobijaju dokumentovanu
@@ -22,22 +22,17 @@ semantiku i jedinične testove. Stavke označene **[dizajn]** traže odobrenje m
 
 | Tema | Pokrivenost | Šta ima | Šta fali |
 |---|---|---|---|
-| III: Kontrola verzija i saradnja (22 V) | ~95 % | `init`, `clone`, `add`, `commit`, `status`, `remote`, `push`, `pull`, `branch`, `merge`, konflikti, `tag`, `log --graph`, živi graf, `.gitignore`, `git rm --cached`, semantičko verzionisanje | više korisnika u jednoj vežbi (`su`) |
+| III: Kontrola verzija i saradnja (22 V) | ~95 % | `init`, `clone`, `add`, `commit`, `status`, `remote`, `push`, `pull`, `branch`, `merge`, konflikti, `tag`, `log --graph`, živi graf, `.gitignore`, `git rm --cached`, semantičko verzionisanje | – |
 | III: Upravljanje projektom (16 V) + blok | ~10 % | – | kanban tabla povezana sa repo-om (issue ↔ commit „closes #3“), uloge u timu |
 | IV: Simulacija produkcionog okruženja (10 V) | 0 % | – | **Docker**: slike, kontejneri, slojevi, `Dockerfile`, **Docker Compose** sa YAML-om (plan: express + nginx kao reverzni proksi) |
 | IV: Mikroservisi, veb aplikacija | 0 % | – | isti Compose sa više servisa i mrežom (iz D2) |
 
-### S2: ostatak GitHub sloja **[dizajn]**
+### S2: ostatak GitHub sloja
 
-Urađeno u 0.7.0 (vidi CHANGELOG): `gh issue/pr/run`, zaštićene grane, „Fixes #N“, Actions sa YAML-om, panel Remote,
-provere `gh_issue`, `gh_pr`, `gh_run`, `file_yaml`, preseti `gh-issue-fix`, `gh-actions-test`, `gh-protected-main`,
-`team-conflict`. Ostaje:
-
-- **Timski rad u jednoj vežbi**: više „korisnika“ (`su ana`, `su marko`, svaki sa svojim klonom) da učenik sam odigra
-  obe strane review-a (sada se pull request ne može odobriti sam sebi, pa review dolaze od timskih kolega iz scenarija).
-  Prava timska vežba (više učenika na istom remote-u) traži server **[dizajn]**.
-- Actions: `workflow_dispatch`, `paths` filteri, `${{ }}` funkcije (`contains`, `format`), `outputs` između poslova,
-  `gh workflow run`, `gh pr checkout`, `gh api`.
+Urađeno u 0.7.0 i 0.8.0 (vidi CHANGELOG): `gh issue/pr/run/workflow/api`, zaštićene grane, „Fixes #N“, Actions sa YAML-om
+(`workflow_dispatch`, `paths`, izlazi koraka i poslova, funkcije izraza), `su` za dva naloga u jednoj vežbi, panel Remote,
+provere `gh_issue`, `gh_pr` (i `reviewer`), `gh_run`, `file_yaml`. Ostaje samo: prava timska vežba (više učenika na istom
+remote-u) traži server **[dizajn]**; `gh api` je samo za čitanje; `uses:` akcije su prazne radnje.
 
 ### S3: Docker simulacija (`0.6.0`, L) **[dizajn]**
 

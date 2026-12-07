@@ -45,9 +45,10 @@ const EXPECTED = {
     'sudo-untouched': 0.571, 'sudo-restart-only': 0.571, 'sudo-aliases-and-negation': 0.714,
     'sudo-group-runas-arguments': 0.857, 'sudo-continuation-and-error': 0.714, 'sudo-world-writable-file': 0.429,
     'sudo-removed': 0.429,
-    'gh-flow-done': 0.583,
-    'gh-flow-untouched': 0.333,
-    'gh-protected-push': 0.333,
+    'gh-flow-done': 0.538,
+    'gh-reviewed-by-ana': 0.615,
+    'gh-flow-untouched': 0.308,
+    'gh-protected-push': 0.308,
 };
 
 for (const f of FIXTURES) {

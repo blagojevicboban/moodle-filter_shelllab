@@ -137,6 +137,8 @@ const SOLUTIONS = {
         'gh pr create -t "Greet the class" -b ""', 'gh pr merge 2 || true', 'git fetch', 'git merge origin/main || true',
         'echo "Hello, everyone" > greeting.txt', 'git add greeting.txt', 'git commit -m "Resolve the greeting conflict"', 'git push',
         'gh pr merge 2'],
+    'gh-two-accounts': ['git switch -c update', 'echo v2 > notes.txt', 'git commit -am "Update notes"', 'git push -u origin update',
+        'gh pr create -t "Update notes" -b ""', 'su ana', 'gh pr review 1 --approve', 'exit', 'gh pr merge 1', 'git switch main', 'git pull'],
 };
 
 test('presets: every preset has a solution, strings in all languages, and is not solved at the start', () => {

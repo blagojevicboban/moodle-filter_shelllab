@@ -22,13 +22,13 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/* eslint-disable complexity, max-len, no-nested-ternary */
+/* eslint-disable complexity, max-len, no-nested-ternary, camelcase */
 
 import {getopt} from './common';
 import {findRepo} from './git_engine';
 import {
     remoteOf, defaultBranch, addIssue, addPull, commitsBetween, mergeBlocker, mergePull, triggerWorkflows, closeByText,
-    HUB_LIMITS,
+    dispatchable, dispatchWorkflow, workflowFiles, HUB_LIMITS,
 } from './github';
 
 class GhError extends Error {
@@ -43,7 +43,7 @@ class GhError extends Error {
 }
 
 const USAGE = 'Work seamlessly with GitHub from the command line.\n\nUSAGE\n  gh <command> <subcommand> [flags]\n\n' +
-    'CORE COMMANDS\n  issue:      Manage issues\n  pr:         Manage pull requests\n  run:        View details about workflow runs\n\n' +
+    'CORE COMMANDS\n  issue:      Manage issues\n  pr:         Manage pull requests\n  run:        View details about workflow runs\n  workflow:   View details about GitHub Actions workflows\n  api:        Make an authenticated GitHub API request\n\n' +
     'GENERAL COMMANDS\n  auth:       Authenticate gh and git with GitHub\n';
 
 /**
@@ -126,7 +126,24 @@ const RUN_SPEC = {
  * @param {string} sub
  * @returns {Object}
  */
+const WORKFLOW_SPEC = {
+    flags: '',
+    withValue: 'fFrR',
+    'long': {'--raw-field': 'f', '--field': 'F', '--ref': 'r', '--repo': 'R'},
+};
+const API_SPEC = {
+    flags: 'i',
+    withValue: 'XqfFHR',
+    'long': {'--method': 'X', '--jq': 'q', '--raw-field': 'f', '--field': 'F', '--header': 'H', '--include': 'i'},
+};
+
 const specFor = (group, sub) => {
+    if (group === 'workflow') {
+        return WORKFLOW_SPEC;
+    }
+    if (group === 'api') {
+        return API_SPEC;
+    }
     if (group === 'pr' && sub === 'merge') {
         return MERGE_SPEC;
     }
@@ -324,6 +341,14 @@ const gh = (ctx, work, o, group, sub, args) => {
             }
             return 0;
         }
+        if (sub === 'checkout') {
+            const pr = target1(args[0]);
+            const cmd = `git fetch origin ${pr.head} && (git checkout ${pr.head} 2>/dev/null || git checkout -b ${pr.head} origin/${pr.head})`;
+            const res = sh.runText(cmd, '', {'0': null, '1': {kind: 'pipe', buf: ''}, '2': {kind: 'pipe', buf: ''}}, true);
+            out(res.out);
+            err(res.err || '');
+            return res.status;
+        }
         if (['view', 'merge', 'review', 'comment', 'close', 'checks', 'diff'].includes(sub)) {
             const pr = target1(args[0]);
             const label = `${pr.state === 'merged' ? 'Merged' : (pr.state === 'open' ? 'Open' : 'Closed')}`;
@@ -470,8 +495,139 @@ const gh = (ctx, work, o, group, sub, args) => {
             return o.opts.e && run.conclusion !== 'success' ? 1 : 0;
         }
     }
+    if (group === 'workflow') {
+        return ghWorkflow(ctx, remote, o, sub, args, tty);
+    }
     void closeByText;
     throw new GhError(`unknown command "${sub ?? ''}" for "gh ${group}"\n`, 1);
+};
+
+/**
+ * The gh workflow subcommands: list and run.
+ *
+ * @param {Object} ctx
+ * @param {Object} remote
+ * @param {Object} o
+ * @param {string} sub
+ * @param {string[]} args
+ * @param {boolean} tty
+ * @returns {number}
+ */
+const ghWorkflow = (ctx, remote, o, sub, args, tty) => {
+    const {target} = remote;
+    const sh = ctx.shell;
+    const branch = defaultBranch(target);
+    const all = [];
+    const tip = target.refs.get(`refs/heads/${branch}`);
+    for (const wf of tip ? workflowFiles(target, tip) : []) {
+        const m = /^name:\s*(.+)$/m.exec(wf.text);
+        all.push({path: wf.path, file: wf.path.split('/').pop(), name: m ? m[1].replace(/^['"]|['"]$/g, '').trim() : wf.path.split('/').pop()});
+    }
+    if (sub === 'list') {
+        if (!all.length) {
+            if (tty) {
+                ctx.err('\nNo workflows found\n');
+            }
+            return 0;
+        }
+        ctx.out(all.map((w, i) => (tty ? `${w.name}  active  ${1000 + i}\n` : `${w.name}\tactive\t${1000 + i}\n`)).join(''));
+        return 0;
+    }
+    if (sub === 'run') {
+        if (!args.length) {
+            throw new GhError('could not determine workflow: no workflow given\n');
+        }
+        const want = String(args[0]);
+        const wf = all.find((w) => w.file === want || w.name === want || w.path === want);
+        if (!wf) {
+            throw new GhError(`could not find any workflows named ${want}\n`);
+        }
+        const ref = val(o, 'r') || branch;
+        const found = dispatchable(remote, ref).find((d) => d.path === wf.path);
+        if (!found) {
+            throw new GhError(`failed to run workflow: HTTP 422: Workflow does not have 'workflow_dispatch' trigger (https://api.github.com/repos/${remote.slug}/actions/workflows/${wf.file}/dispatches)\n`);
+        }
+        const given = {};
+        for (const kv of [...(o.values.f || []), ...(o.values.F || [])]) {
+            const at = String(kv).indexOf('=');
+            if (at < 1) {
+                throw new GhError(`could not parse field: ${kv}\n`);
+            }
+            given[kv.slice(0, at)] = kv.slice(at + 1);
+        }
+        try {
+            dispatchWorkflow(sh, remote, found, ref, given);
+        } catch (e) {
+            throw new GhError(`failed to run workflow: HTTP 422: ${e.message}\n`);
+        }
+        ctx.out(`\u2713 Created workflow_dispatch event for ${wf.file} at ${ref}\n\nTo see runs for this workflow, try: gh run list --workflow=${wf.file}\n`);
+        return 0;
+    }
+    throw new GhError(`unknown command "${sub ?? ''}" for "gh workflow"\n`);
+};
+
+/**
+ * The gh api command: read-only GET of the endpoints that the simulated GitHub knows.
+ *
+ * @param {Object} ctx
+ * @param {Object} remote
+ * @param {Object} o
+ * @param {string} path
+ * @returns {number}
+ */
+const ghApi = (ctx, remote, o, path) => {
+    const {hub} = remote;
+    const method = String(val(o, 'X') || 'GET').toUpperCase();
+    if (method !== 'GET') {
+        throw new GhError('gh api: only GET requests are available in ShellLab\n');
+    }
+    const clean = String(path || '').replace(/^\//, '').replace('{owner}', remote.owner).replace('{repo}', remote.name)
+        .replace(`repos/${remote.slug}`, 'repos');
+    const url = (kind, n) => `https://github.com/${remote.slug}/${kind}/${n}`;
+    const issue = (i) => ({number: i.number, title: i.title, state: i.state, body: i.body, user: {login: i.author},
+        labels: i.labels.map((name) => ({name})), comments: i.comments.length, html_url: url('issues', i.number)});
+    const pull = (p) => ({number: p.number, title: p.title, state: p.state === 'open' ? 'open' : 'closed', merged: p.state === 'merged',
+        body: p.body, user: {login: p.author}, head: {ref: p.head}, base: {ref: p.base}, html_url: url('pull', p.number)});
+    const run = (r) => ({id: r.id, name: r.workflow, event: r.event, head_branch: r.branch, head_sha: r.sha,
+        status: r.status, conclusion: r.conclusion, html_url: url('actions/runs', r.id)});
+    let data = null;
+    let m;
+    if (clean === 'user') {
+        data = {login: ctx.shell.user};
+    } else if (clean === 'repos') {
+        data = {full_name: remote.slug, name: remote.name, owner: {login: remote.owner}, default_branch: defaultBranch(remote.target),
+            html_url: remote.url};
+    } else if (clean === 'repos/issues') {
+        data = hub.issues.map(issue);
+    } else if (clean === 'repos/pulls') {
+        data = hub.prs.map(pull);
+    } else if (clean === 'repos/actions/runs') {
+        data = {total_count: hub.runs.length, workflow_runs: hub.runs.slice().reverse().map(run)};
+    } else if ((m = /^repos\/(issues|pulls|actions\/runs)\/(\d+)$/.exec(clean))) {
+        const n = parseInt(m[2], 10);
+        const item = m[1] === 'issues' ? hub.issues.find((x) => x.number === n) : (m[1] === 'pulls' ?
+            hub.prs.find((x) => x.number === n) : hub.runs.find((x) => x.id === n));
+        data = item ? {issues: issue, pulls: pull, 'actions/runs': run}[m[1]](item) : null;
+    }
+    if (data === null) {
+        throw new GhError(`gh: Not Found (HTTP 404)\n`);
+    }
+    const q = val(o, 'q');
+    if (q) {
+        const parts = q.replace(/^\./, '').split('.').filter(Boolean);
+        let cur = data;
+        for (const part of parts) {
+            const [key, idx] = /^(\w*)\[(\d*)\]$/.test(part) ? /^(\w*)\[(\d*)\]$/.exec(part).slice(1) : [part, null];
+            cur = key ? (cur === null || cur === undefined ? undefined : cur[key]) : cur;
+            if (idx !== null && Array.isArray(cur)) {
+                cur = idx === '' ? cur : cur[Number(idx)];
+            }
+        }
+        ctx.out(typeof cur === 'object' && cur !== null ? JSON.stringify(cur, null, 2) + '\n' : `${cur ?? ''}\n`);
+        return 0;
+    }
+    ctx.out(JSON.stringify(data, null, 2) + '\n');
+    return 0;
 };
 
 /**
@@ -501,7 +657,7 @@ const ghCommand = (ctx) => {
         ctx.err('gh auth: only "gh auth status" is available in ShellLab\n');
         return 1;
     }
-    if (!['issue', 'pr', 'run'].includes(group)) {
+    if (!['issue', 'pr', 'run', 'workflow', 'api'].includes(group)) {
         ctx.err(`unknown command "${group}" for "gh"\n\nUsage:  gh <command> <subcommand> [flags]\n`);
         return 1;
     }
@@ -516,6 +672,13 @@ const ghCommand = (ctx) => {
         return 1;
     }
     try {
+        if (group === 'api') {
+            const remote = remoteOf(sh, work);
+            if (!remote) {
+                throw new GhError('none of the git remotes configured for this repository correspond to the GitHub.com host.\n');
+            }
+            return ghApi(ctx, remote, o, sub);
+        }
         return gh(ctx, work, o, group, sub, rest);
     } catch (e) {
         if (e instanceof GhError) {

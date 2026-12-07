@@ -65,7 +65,7 @@ export const remoteOf = (sh, repo, name = 'origin') => {
         return null;
     }
     const repoName = url.replace(/\/+$/, '').split('/').pop().replace(/\.git$/, '') || 'repo';
-    const owner = sh.user;
+    const owner = sh.login || sh.user;
     return {target, hub: hubOf(target), owner, name: repoName, slug: `${owner}/${repoName}`,
         url: `https://github.com/${owner}/${repoName}`};
 };
@@ -183,6 +183,51 @@ const branchPasses = (cfg, branch) => {
 };
 
 /**
+ * Paths that differ between two commits (null base: every file of the head).
+ *
+ * @param {Object} repo
+ * @param {string|null} base
+ * @param {string} head
+ * @returns {string[]}
+ */
+export const changedFiles = (repo, base, head) => {
+    const a = base && repo.objects.get(base) ? repo.filesOf(base) : new Map();
+    const b = repo.filesOf(head);
+    const out = [];
+    for (const [path, e] of b) {
+        if (!a.has(path) || a.get(path).hash !== e.hash) {
+            out.push(path);
+        }
+    }
+    for (const path of a.keys()) {
+        if (!b.has(path)) {
+            out.push(path);
+        }
+    }
+    return out.sort();
+};
+
+/**
+ * Do the changed files pass the paths / paths-ignore filters of an event? Unknown files (null) always pass.
+ *
+ * @param {*} cfg
+ * @param {string[]|null} files
+ * @returns {boolean}
+ */
+const pathsPass = (cfg, files) => {
+    if (!cfg || typeof cfg !== 'object' || !files) {
+        return true;
+    }
+    const list = (v) => (Array.isArray(v) ? v : (v === undefined || v === null ? [] : [v])).map(String);
+    const only = list(cfg.paths);
+    const ignore = list(cfg['paths-ignore']);
+    if (only.length) {
+        return files.some((f) => only.some((g) => globRe(g).test(f)));
+    }
+    return ignore.length ? files.some((f) => !ignore.some((g) => globRe(g).test(f))) : true;
+};
+
+/**
  * Normalise the "on" key of a workflow to {event: config}.
  *
  * @param {*} on
@@ -228,16 +273,145 @@ const lookup = (ctx, key) => {
 };
 
 /**
- * Replace ${{ ... }} with values of the contexts (github, env, runner, matrix, secrets are empty).
+ * Evaluate an Actions expression: contexts (github.ref, matrix.os, needs.build.outputs.x), strings, numbers, true,
+ * false, null, == != && || !, parentheses and the functions contains, startsWith, endsWith, format, join, success,
+ * failure, always, cancelled. Comparison of strings ignores case, as on GitHub.
+ *
+ * @param {string} expr
+ * @param {Object} ctx
+ * @param {boolean} [failed=false] a step before has failed (for success() and failure())
+ * @returns {*}
+ */
+export const evaluate = (expr, ctx, failed = false) => {
+    const toks = [];
+    const re = /\s*(?:('(?:[^']|'')*')|(\d+(?:\.\d+)?)|(==|!=|&&|\|\||[()!,])|([A-Za-z_][\w.*-]*))/y;
+    let m;
+    let pos = 0;
+    const src = String(expr);
+    while (pos < src.length && (m = (re.lastIndex = pos, re.exec(src)))) {
+        pos = re.lastIndex;
+        if (m[1] !== undefined) {
+            toks.push({t: 'v', v: m[1].slice(1, -1).replace(/''/g, "'")});
+        } else if (m[2] !== undefined) {
+            toks.push({t: 'v', v: Number(m[2])});
+        } else if (m[3] !== undefined) {
+            toks.push({t: m[3]});
+        } else {
+            toks.push({t: 'id', v: m[4]});
+        }
+    }
+    let i = 0;
+    const truthy = (v) => !(v === '' || v === 0 || v === null || v === false || v === undefined);
+    const str = (v) => (v === null || v === undefined ? '' : (typeof v === 'boolean' ? String(v) : String(v)));
+    const same = (a, b) => {
+        if (typeof a === 'string' && typeof b === 'string') {
+            return a.toLowerCase() === b.toLowerCase();
+        }
+        return String(a === '' || a === null ? '' : a).toLowerCase() === String(b === '' || b === null ? '' : b).toLowerCase();
+    };
+    const fns = {
+        contains: (a, b) => str(a).toLowerCase().includes(str(b).toLowerCase()),
+        startsWith: (a, b) => str(a).toLowerCase().startsWith(str(b).toLowerCase()),
+        endsWith: (a, b) => str(a).toLowerCase().endsWith(str(b).toLowerCase()),
+        format: (f, ...args) => str(f).replace(/\{\{|\}\}|\{(\d+)\}/g, (x, n) => (n === undefined ? x[0] : str(args[Number(n)]))),
+        join: (a, sep) => str(a).split(',').join(sep === undefined ? ',' : str(sep)),
+        success: () => !failed,
+        failure: () => failed,
+        always: () => true,
+        cancelled: () => false,
+        toJSON: (a) => JSON.stringify(a),
+    };
+    const primary = () => {
+        const tk = toks[i++];
+        if (!tk) {
+            throw new Error('unexpected end of expression');
+        }
+        if (tk.t === 'v') {
+            return tk.v;
+        }
+        if (tk.t === '!') {
+            return !truthy(primary());
+        }
+        if (tk.t === '(') {
+            const v = orExpr();
+            i++;
+            return v;
+        }
+        if (tk.t === 'id') {
+            if (toks[i] && toks[i].t === '(') {
+                i++;
+                const args = [];
+                while (toks[i] && toks[i].t !== ')') {
+                    args.push(orExpr());
+                    if (toks[i] && toks[i].t === ',') {
+                        i++;
+                    }
+                }
+                i++;
+                const f = fns[tk.v];
+                if (!f) {
+                    throw new Error(`unknown function ${tk.v}`);
+                }
+                return f(...args);
+            }
+            if (tk.v === 'true' || tk.v === 'false') {
+                return tk.v === 'true';
+            }
+            if (tk.v === 'null') {
+                return null;
+            }
+            return lookup(ctx, tk.v);
+        }
+        throw new Error(`unexpected ${tk.t}`);
+    };
+    const eqExpr = () => {
+        let v = primary();
+        while (toks[i] && (toks[i].t === '==' || toks[i].t === '!=')) {
+            const op = toks[i++].t;
+            const w = primary();
+            v = op === '==' ? same(v, w) : !same(v, w);
+        }
+        return v;
+    };
+    const andExpr = () => {
+        let v = eqExpr();
+        while (toks[i] && toks[i].t === '&&') {
+            i++;
+            const w = eqExpr();
+            v = truthy(v) ? w : v;
+        }
+        return v;
+    };
+    const orExpr = () => {
+        let v = andExpr();
+        while (toks[i] && toks[i].t === '||') {
+            i++;
+            const w = andExpr();
+            v = truthy(v) ? v : w;
+        }
+        return v;
+    };
+    return orExpr();
+};
+
+/**
+ * Replace ${{ ... }} with values of the contexts (secrets are empty).
  *
  * @param {string} text
  * @param {Object} ctx
  * @returns {string}
  */
-const expand = (text, ctx) => String(text).replace(/\$\{\{\s*([^}]*?)\s*\}\}/g, (all, expr) => lookup(ctx, expr));
+const expand = (text, ctx) => String(text).replace(/\$\{\{\s*([^}]*?)\s*\}\}/g, (all, expr) => {
+    try {
+        const v = evaluate(expr, ctx);
+        return v === null || v === undefined ? '' : String(v);
+    } catch (e) {
+        return '';
+    }
+});
 
 /**
- * Evaluate a step condition: success(), failure(), always(), a == 'b', a != 'b'; anything else is true.
+ * Evaluate a step or job condition. Without a status function the condition also needs success().
  *
  * @param {*} cond
  * @param {Object} ctx
@@ -252,21 +426,38 @@ const condition = (cond, ctx, failed) => {
         return cond;
     }
     const e = String(cond).replace(/^\$\{\{\s*|\s*\}\}$/g, '').trim();
-    if (e === 'always()') {
-        return true;
-    }
-    if (e === 'failure()') {
-        return failed;
-    }
-    if (e === 'success()') {
+    try {
+        const v = evaluate(e, ctx, failed);
+        const ok = !(v === '' || v === 0 || v === null || v === false);
+        return /\b(?:always|failure|success|cancelled)\s*\(/.test(e) ? ok : ok && !failed;
+    } catch (err) {
         return !failed;
     }
-    const m = /^([\w.-]+)\s*(==|!=)\s*'([^']*)'$/.exec(e);
-    if (m) {
-        const same = lookup(ctx, m[1]) === m[3];
-        return (m[2] === '==' ? same : !same) && !failed;
+};
+
+/**
+ * Parse the file that GITHUB_OUTPUT points to: name=value lines and name<<DELIMITER blocks.
+ *
+ * @param {string} text
+ * @returns {Object}
+ */
+const readOutputs = (text) => {
+    const out = {};
+    const lines = String(text).split('\n');
+    for (let n = 0; n < lines.length; n++) {
+        const here = /^([^=<\s]+)<<(\S+)$/.exec(lines[n]);
+        if (here) {
+            const body = [];
+            for (n++; n < lines.length && lines[n] !== here[2]; n++) {
+                body.push(lines[n]);
+            }
+            out[here[1]] = body.join('\n');
+        } else if (lines[n].includes('=')) {
+            const at = lines[n].indexOf('=');
+            out[lines[n].slice(0, at)] = lines[n].slice(at + 1);
+        }
     }
-    return !failed;
+    return out;
 };
 
 const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
@@ -323,7 +514,8 @@ const stepTitle = (step) => {
  */
 const runJob = (sh, id, job, base, matrix, dir) => {
     const axes = Object.values(matrix).map(String);
-    const ctx = Object.assign({}, base, {matrix});
+    const ctx = Object.assign({}, base, {matrix, steps: {}});
+    const outFile = `/tmp/.shelllab-out-${base.github.run_id}`;
     const name = (job.name ? expand(job.name, ctx) : id) + (axes.length && !job.name ? ` (${axes.join(', ')})` : '');
     const record = {name, conclusion: 'success', steps: [{name: 'Set up job', conclusion: 'success', log: ''}]};
     const env = Object.assign({}, base.env, job.env && typeof job.env === 'object' ? job.env : {});
@@ -344,7 +536,8 @@ const runJob = (sh, id, job, base, matrix, dir) => {
             entry.log = step.uses ? `${step.uses} (simulated, nothing to do)\n` : '';
             continue;
         }
-        const stepEnv = Object.assign({}, env, step.env && typeof step.env === 'object' ? step.env : {});
+        const stepEnv = Object.assign({}, env, step.env && typeof step.env === 'object' ? step.env : {}, {GITHUB_OUTPUT: outFile});
+        sh.vfs.writeFile(outFile, '/', '');
         const exports = Object.entries(Object.assign({}, stepEnv)).map(([k, v]) => `export ${k}=${shq(expand(v, ctx))}`);
         const wd = step['working-directory'] || (job.defaults && job.defaults.run && job.defaults.run['working-directory']);
         const script = `cd ${shq(wd ? normalizePath(expand(wd, ctx), dir) : dir)} || exit 1\n${exports.join('\n')}\nset -e\nset -o pipefail\n` +
@@ -367,6 +560,9 @@ const runJob = (sh, id, job, base, matrix, dir) => {
             sh.cwd = savedCwd;
         }
         entry.log = clip(pipe.buf, HUB_LIMITS.log);
+        if (step.id) {
+            ctx.steps[String(step.id)] = {outputs: readOutputs(sh.vfs.readFile(outFile, '/'))};
+        }
         if (status !== 0) {
             entry.log += `Error: Process completed with exit code ${status}.\n`;
             if (step['continue-on-error'] === true) {
@@ -379,6 +575,12 @@ const runJob = (sh, id, job, base, matrix, dir) => {
     }
     record.steps.push({name: 'Complete job', conclusion: 'success', log: ''});
     record.conclusion = failed ? 'failure' : 'success';
+    record.outputs = {};
+    if (job.outputs && typeof job.outputs === 'object') {
+        for (const [k, v] of Object.entries(job.outputs)) {
+            record.outputs[k] = expand(v, ctx);
+        }
+    }
     return record;
 };
 
@@ -447,7 +649,8 @@ const runWorkflow = (sh, remote, wf, ev) => {
         repository: remote.slug, workspace: dir, 'run_id': run.id, 'run_number': run.id, 'server_url': 'https://github.com',
         workflow: run.workflow};
     const base = {github, env: Object.assign({}, doc.env && typeof doc.env === 'object' ? doc.env : {}),
-        runner: {os: 'Linux', arch: 'X64'}, secrets: {}};
+        runner: {os: 'Linux', arch: 'X64'}, secrets: {}, needs: {}, inputs: ev.inputs || {}};
+    base.github.event = {inputs: base.inputs};
     // Environment of every step, as on the runner.
     Object.assign(base.env, {CI: 'true', GITHUB_ACTIONS: 'true', GITHUB_SHA: ev.sha, GITHUB_REF: github.ref,
         GITHUB_REF_NAME: ev.branch, GITHUB_REPOSITORY: remote.slug, GITHUB_WORKSPACE: dir, GITHUB_EVENT_NAME: ev.event,
@@ -471,14 +674,23 @@ const runWorkflow = (sh, remote, wf, ev) => {
                 done.set(id, 'skipped');
                 continue;
             }
+            if (job.if !== undefined && !condition(job.if, base, false)) {
+                run.jobs.push({name: job.name ? String(job.name) : id, conclusion: 'skipped', steps: []});
+                done.set(id, 'skipped');
+                continue;
+            }
             let worst = 'success';
+            let outputs = {};
             for (const matrix of matrixOf(job)) {
                 const rec = runJob(sh, id, job, base, matrix, dir);
                 run.jobs.push(rec);
+                outputs = Object.assign(outputs, rec.outputs);
+                delete rec.outputs;
                 if (rec.conclusion !== 'success') {
                     worst = rec.conclusion;
                 }
             }
+            base.needs[id] = {outputs, result: worst};
             done.set(id, worst);
         }
     }
@@ -489,6 +701,9 @@ const runWorkflow = (sh, remote, wf, ev) => {
     }
     run.conclusion = run.jobs.some((j) => j.conclusion === 'failure') ? 'failure' : 'success';
     const saved = sh.status;
+    if (sh.vfs.exists(`/tmp/.shelllab-out-${run.id}`, '/', false)) {
+        sh.vfs.unlink(`/tmp/.shelllab-out-${run.id}`, '/');
+    }
     sh.runText(`rm -rf ${shq(dir)}`, '', {'0': null, '1': {kind: 'pipe', buf: ''}, '2': {kind: 'pipe', buf: ''}}, false);
     sh.status = saved;
     return run;
@@ -503,9 +718,10 @@ const runWorkflow = (sh, remote, wf, ev) => {
  * @param {string} branch branch of the push, or the base branch of the pull request
  * @param {string} sha commit to check out
  * @param {string} title
+ * @param {string[]|null} [files=null] changed files, for the paths filters
  * @returns {Object[]} runs
  */
-export const triggerWorkflows = (sh, remote, event, branch, sha, title) => {
+export const triggerWorkflows = (sh, remote, event, branch, sha, title, files = null) => {
     const runs = [];
     for (const wf of workflowFiles(remote.target, sha)) {
         let on;
@@ -519,11 +735,74 @@ export const triggerWorkflows = (sh, remote, event, branch, sha, title) => {
             runs.push(runWorkflow(sh, remote, wf, {event, branch, sha, title}));
             continue;
         }
-        if (Object.prototype.hasOwnProperty.call(on, event) && branchPasses(on[event], branch)) {
+        if (Object.prototype.hasOwnProperty.call(on, event) && branchPasses(on[event], branch) &&
+            pathsPass(on[event], files)) {
             runs.push(runWorkflow(sh, remote, wf, {event, branch, sha, title}));
         }
     }
     return runs;
+};
+
+/**
+ * Workflows that can be started by hand: [{path, name, inputs, text}].
+ *
+ * @param {Object} remote
+ * @param {string} branch
+ * @returns {Array<{path: string, name: string, inputs: Object, text: string}>}
+ */
+export const dispatchable = (remote, branch) => {
+    const sha = remote.target.refs.get(`refs/heads/${branch}`);
+    const out = [];
+    for (const wf of sha ? workflowFiles(remote.target, sha) : []) {
+        try {
+            const doc = parseYaml(wf.text);
+            const on = eventsOf(doc.on);
+            if (Object.prototype.hasOwnProperty.call(on, 'workflow_dispatch')) {
+                const cfg = on.workflow_dispatch;
+                out.push({path: wf.path, name: doc.name ? String(doc.name) : wf.path.split('/').pop(),
+                    inputs: cfg && typeof cfg === 'object' && cfg.inputs && typeof cfg.inputs === 'object' ? cfg.inputs : {},
+                    text: wf.text});
+            }
+        } catch (e) {
+            if (!(e instanceof YamlError)) {
+                throw e;
+            }
+        }
+    }
+    return out;
+};
+
+/**
+ * Start a workflow by hand (gh workflow run).
+ *
+ * @param {Object} sh
+ * @param {Object} remote
+ * @param {Object} wf entry of dispatchable()
+ * @param {string} branch
+ * @param {Object} given values of the inputs from the command line
+ * @returns {Object} the run
+ * @throws {Error} an input is missing or unknown
+ */
+export const dispatchWorkflow = (sh, remote, wf, branch, given) => {
+    const inputs = {};
+    for (const [name, spec] of Object.entries(wf.inputs)) {
+        const def = spec && typeof spec === 'object' ? spec : {};
+        if (Object.prototype.hasOwnProperty.call(given, name)) {
+            inputs[name] = String(given[name]);
+        } else if (def.required === true && (def.default === undefined || def.default === null)) {
+            throw new Error(`Required input '${name}' not provided`);
+        } else {
+            inputs[name] = def.default === undefined || def.default === null ? '' : String(def.default);
+        }
+    }
+    for (const name of Object.keys(given)) {
+        if (!Object.prototype.hasOwnProperty.call(wf.inputs, name)) {
+            throw new Error(`Unexpected inputs provided: ["${name}"]`);
+        }
+    }
+    const sha = remote.target.refs.get(`refs/heads/${branch}`);
+    return runWorkflow(sh, remote, {path: wf.path, text: wf.text}, {event: 'workflow_dispatch', branch, sha,
+        title: wf.name, inputs});
 };
 
 // ---------------------------------------------------------------- pull requests
@@ -628,7 +907,8 @@ export const mergePull = (sh, remote, pr, method, deleteBranch) => {
     if (deleteBranch) {
         t.refs.delete(`refs/heads/${pr.head}`);
     }
-    triggerWorkflows(sh, remote, 'push', pr.base, tip, t.objects.get(tip).message.split('\n')[0]);
+    triggerWorkflows(sh, remote, 'push', pr.base, tip, t.objects.get(tip).message.split('\n')[0],
+        changedFiles(t, baseId, tip));
     return tip;
 };
 
@@ -685,10 +965,11 @@ export const githubHooks = {
             }
         }
         const title = target.objects.get(newId).message.split('\n')[0];
-        triggerWorkflows(sh, remote, 'push', branch, newId, title);
+        triggerWorkflows(sh, remote, 'push', branch, newId, title, changedFiles(target, oldId, newId));
         for (const pr of remote.hub.prs) {
             if (pr.state === 'open' && pr.head === branch) {
-                triggerWorkflows(sh, remote, 'pull_request', pr.base, newId, pr.title);
+                const baseTip = target.refs.get(`refs/heads/${pr.base}`);
+                triggerWorkflows(sh, remote, 'pull_request', pr.base, newId, pr.title, changedFiles(target, baseTip, newId));
             }
         }
     },

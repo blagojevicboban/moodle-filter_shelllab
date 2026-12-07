@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.0 (2026120703), 2026-12-07
+
+- `su` for two people in one exercise: `su ana`, `su - ana`, `su -c COMMAND ana` and `sudo su`; `exit` returns to the
+  previous account. An account commits under its own name, and the GitHub owner stays the login account, so a pull
+  request can be opened by one account and approved by another. The lab accounts have no passwords; root can be
+  entered only by root (`sudo su`).
+- Actions: `workflow_dispatch` with `inputs` (`gh workflow list` and `gh workflow run NAME -f key=value --ref BRANCH`),
+  `paths` and `paths-ignore` filters, step `id` with `$GITHUB_OUTPUT`, job `outputs` and `needs.JOB.outputs.NAME`,
+  job `if:`, and the expression functions `contains`, `startsWith`, `endsWith`, `format`, `join` with `&&`, `||` and `!`.
+- `gh pr checkout N` and a read-only `gh api` (`user`, `repos/{owner}/{repo}`, issues, pulls and Actions runs, `--jq .key`).
+- New exercise `gh-two-accounts` (a pull request approved from the account `ana`); 61 in all (45 Linux and 16 Git).
+- Fixed: a repository that the current account cannot see was forgotten by the shell for good (a later `git status`
+  as the owner failed).
+
 ## 0.7.0 (2026120702), 2026-12-07
 
 - Simulated GitHub on the remote repository: `gh issue`, `gh pr` (create, list, view, diff, checks, comment, close,

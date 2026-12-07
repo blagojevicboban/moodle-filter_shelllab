@@ -234,6 +234,9 @@ export class Shell {
         };
         this.groups = {root: 0, nogroup: 65534};
         this.user = options.user || 'student';
+        // The account of the login; su changes this.user, and exit goes back through userStack.
+        this.login = this.user;
+        this.userStack = [];
         this.hostname = options.hostname || 'lab01';
         this.tty = !!options.tty;
         this.interactive = !!options.interactive;

@@ -439,6 +439,24 @@ export class Repo {
 }
 
 /**
+ * Does the path exist for root? (Another account may be unable to see a repository; that must not forget it.)
+ *
+ * @param {Object} shell
+ * @param {string} path
+ * @returns {boolean}
+ */
+const existsAsRoot = (shell, path) => {
+    const saved = [shell.vfs.uid, shell.vfs.gid];
+    shell.vfs.uid = 0;
+    shell.vfs.gid = 0;
+    try {
+        return shell.vfs.exists(path, '/', false);
+    } finally {
+        [shell.vfs.uid, shell.vfs.gid] = saved;
+    }
+};
+
+/**
  * The repository that contains a directory, or null.
  *
  * @param {Object} shell
@@ -453,7 +471,7 @@ export const findRepo = (shell, dir) => {
         if (repo && shell.vfs.exists(marker, '/', false)) {
             return repo;
         }
-        if (repo) {
+        if (repo && !existsAsRoot(shell, marker)) {
             shell.repos.delete(path);
         }
         if (path === '/') {
@@ -940,12 +958,16 @@ const toRepoPath = (shell, repo, arg) => {
  * @param {Repo} repo
  * @returns {Object}
  */
-const person = (shell, repo) => ({
-    name: repo.config['user.name'] || shell.gitAuthor?.name || DEFAULT_AUTHOR.name,
-    email: repo.config['user.email'] || shell.gitAuthor?.email || DEFAULT_AUTHOR.email,
-    time: shell.clock,
-    tz: '+0000',
-});
+const person = (shell, repo) => {
+    // After su, an account without its own git settings commits under its own name.
+    const other = shell.login && shell.user !== shell.login ? {name: shell.user, email: `${shell.user}@shelllab.local`} : null;
+    return {
+        name: repo.config['user.name'] || other?.name || shell.gitAuthor?.name || DEFAULT_AUTHOR.name,
+        email: repo.config['user.email'] || other?.email || shell.gitAuthor?.email || DEFAULT_AUTHOR.email,
+        time: shell.clock,
+        tz: '+0000',
+    };
+};
 
 /**
  * Set the work tree and index to a commit, keeping local changes of files the switch does not touch.

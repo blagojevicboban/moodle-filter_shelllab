@@ -92,7 +92,7 @@ const rawSnapshot = (sh) => {
     return {
         ...quotaField(sh),
         schema: SNAPSHOT_SCHEMA,
-        user: sh.user,
+        user: sh.login,
         hostname: sh.hostname,
         cwd: sh.cwd,
         status: sh.status,

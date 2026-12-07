@@ -227,6 +227,72 @@ export const shellBuiltins = (sh) => {
         return Object.assign(opts, {args});
     };
 
+    // Switch the account of the shell (su); leaveUser() undoes the last switch.
+    const enterUser = (name, login) => {
+        const home = sh.users[name].home;
+        sh.userStack.push({user: sh.user, uid: sh.vfs.uid, gid: sh.vfs.gid, groups: sh.vfs.groups, cwd: sh.cwd,
+            env: Object.assign({}, sh.env)});
+        sh.user = name;
+        sh.becomeUser(name);
+        Object.assign(sh.env, {HOME: home, USER: name, LOGNAME: name});
+        if (login) {
+            sh.cwd = home;
+            sh.env.PWD = home;
+        }
+    };
+    const leaveUser = () => {
+        const back = sh.userStack.pop();
+        sh.user = back.user;
+        sh.vfs.uid = back.uid;
+        sh.vfs.gid = back.gid;
+        sh.vfs.groups = back.groups;
+        sh.cwd = back.cwd;
+        sh.env = back.env;
+    };
+
+    const su = (ctx) => {
+        let login = false;
+        let command = null;
+        const args = [];
+        const rest = ctx.args.slice();
+        while (rest.length) {
+            const option = rest.shift();
+            if (option === '--') {
+                args.push(...rest);
+                break;
+            }
+            if (!option.startsWith('-')) {
+                args.push(option);
+            } else if (option === '-' || option === '-l' || option === '--login') {
+                login = true;
+            } else if (option === '-c' || option === '--command') {
+                command = rest.shift() ?? null;
+            } else {
+                ctx.err(`su: invalid option -- '${option.replace(/^-+/, '')}'\nTry 'su --help' for more information.\n`);
+                return 1;
+            }
+        }
+        const name = args[0] ?? 'root';
+        if (!sh.users[name]) {
+            ctx.err(`su: user ${name} does not exist or the user entry does not contain all the required fields\n`);
+            return 1;
+        }
+        // The accounts of a lab have no passwords: any account can be entered from another one, root only by root.
+        if (name === 'root' && sh.vfs.uid !== 0) {
+            ctx.err('su: Authentication failure\n');
+            return 1;
+        }
+        enterUser(name, login);
+        if (command !== null) {
+            try {
+                return sh.runText(command, '', ctx.fds, false).status;
+            } finally {
+                leaveUser();
+            }
+        }
+        return 0;
+    };
+
     const sudo = (ctx) => {
         const opts = sudoOptions(ctx);
         if (!opts) {
@@ -254,19 +320,25 @@ export const shellBuiltins = (sh) => {
                 args[0] = command.name;
             }
         }
-        const before = {uid: sh.vfs.uid, gid: sh.vfs.gid, groups: sh.vfs.groups, user: sh.sudoUser};
+        const before = {uid: sh.vfs.uid, gid: sh.vfs.gid, groups: sh.vfs.groups, user: sh.sudoUser, depth: sh.userStack.length};
         sh.becomeUser(user);
         sh.sudoUser = user;
         try {
-            if (sh.builtinTable[args[0]] && !['echo', 'test', '[', 'printf', 'true', 'false', 'kill', 'sudo'].includes(args[0])) {
+            const allowed = ['echo', 'test', '[', 'printf', 'true', 'false', 'kill', 'sudo', 'su'];
+            if (sh.builtinTable[args[0]] && !allowed.includes(args[0])) {
                 ctx.err(`sudo: ${args[0]}: command not found\n`);
                 return 1;
             }
             return sh.execArgv(args, ctx.fds, ctx.reader);
         } finally {
-            sh.vfs.uid = before.uid;
-            sh.vfs.gid = before.gid;
-            sh.vfs.groups = before.groups;
+            if (sh.userStack.length > before.depth) {
+                // "sudo su" leaves the shell in the account that su entered.
+                sh.becomeUser(sh.user);
+            } else {
+                sh.vfs.uid = before.uid;
+                sh.vfs.gid = before.gid;
+                sh.vfs.groups = before.groups;
+            }
             sh.sudoUser = before.user;
         }
     };
@@ -435,6 +507,11 @@ export const shellBuiltins = (sh) => {
         'false': () => 1,
         ':': () => 0,
         exit: (ctx) => {
+            if (sh.userStack.length) {
+                // Leave the shell that su started and return to the account before it.
+                leaveUser();
+                return 0;
+            }
             if (ctx.args.length && !/^[-+]?[0-9]+$/.test(ctx.args[0])) {
                 ctx.err(`${p()}exit: ${ctx.args[0]}: numeric argument required\n`);
                 throw sh.stop('exit', 2);
@@ -817,6 +894,7 @@ export const shellBuiltins = (sh) => {
         shopt: () => 0,
         hash: () => 0,
         sudo,
+        su,
         bash: (ctx) => {
             let args = ctx.args.slice();
             const saved = Object.assign({}, sh.options);

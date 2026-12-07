@@ -288,3 +288,168 @@ test('the snapshot of a repository without GitHub use has no hub', () => {
     run('git push -q origin main');
     assert.ok(!buildSnapshot(sh).repos.some((r) => r.hub));
 });
+
+test('expressions: contains, format, startsWith, &&, || and !', async () => {
+    const {evaluate} = await import('../../amd/src/engine/github.js');
+    const ctx = {github: {ref: 'refs/heads/main', event_name: 'push'}, matrix: {os: 'Ubuntu'}, needs: {a: {outputs: {v: '7'}}}};
+    assert.equal(evaluate("contains(github.ref, 'MAIN')", ctx), true);
+    assert.equal(evaluate("startsWith(github.ref, 'refs/tags/')", ctx), false);
+    assert.equal(evaluate("endsWith(matrix.os, 'tu')", ctx), true);
+    assert.equal(evaluate("format('{0}-{1}-{{x}}', matrix.os, needs.a.outputs.v)", ctx), 'Ubuntu-7-{x}');
+    assert.equal(evaluate("github.event_name == 'push' && !contains(github.ref, 'dev')", ctx), true);
+    assert.equal(evaluate("github.event_name == 'pull_request' || matrix.os == 'ubuntu'", ctx), true);
+    assert.equal(evaluate("github.nope || 'fallback'", ctx), 'fallback');
+});
+
+test('step if with contains and job if, step outputs and job outputs between jobs', () => {
+    const yaml = [
+        'name: Out',
+        'on: push',
+        'jobs:',
+        '  one:',
+        '    outputs:',
+        '      version: ${{ steps.v.outputs.version }}',
+        '    steps:',
+        '      - id: v',
+        '        run: echo "version=1.${{ github.run_number }}" >> "$GITHUB_OUTPUT"',
+        '      - if: contains(github.ref, \'dev\')',
+        '        run: echo dev-only',
+        '      - run: echo "got ${{ steps.v.outputs.version }}"',
+        '  two:',
+        '    needs: one',
+        '    steps:',
+        '      - run: echo "from ${{ needs.one.outputs.version }}"',
+        '  three:',
+        '    needs: one',
+        '    if: github.ref_name == \'other\'',
+        '    steps:',
+        '      - run: echo no',
+        '',
+    ].join('\n');
+    const {run} = make(scenario({}, {'.github/workflows/o.yml': yaml, 'a': '1\n'}));
+    run('cd proj');
+    run('git commit -q --allow-empty -m "Go"');
+    run('git push -q origin main');
+    const log = run('gh run view 1 --log').out;
+    assert.match(log, /one\tRun echo "got[^\t]*\tgot 1\.1/);
+    assert.match(log, /two\tRun echo "from[^\t]*\tfrom 1\.1/);
+    assert.doesNotMatch(log, /dev-only/);
+    assert.match(run('gh run view 1').out, /- three/);
+});
+
+test('paths and paths-ignore filters look at the files of the push', () => {
+    const only = ['name: Docs', 'on:', '  push:', '    paths: ["docs/**"]', 'jobs:', '  d:', '    steps:', '      - run: echo d', ''].join('\n');
+    const ign = ['name: Code', 'on:', '  push:', '    paths-ignore: ["*.md"]', 'jobs:', '  c:', '    steps:', '      - run: echo c', ''].join('\n');
+    const {run} = make(scenario({}, {'.github/workflows/d.yml': only, '.github/workflows/c.yml': ign, 'a': '1\n'}));
+    run('cd proj');
+    run('echo x > README.md');
+    run('git add .');
+    run('git commit -qm "readme"');
+    run('git push -q origin main');
+    assert.equal(run('gh run list').out, '');
+    run('mkdir docs');
+    run('echo y > docs/a.txt');
+    run('git add .');
+    run('git commit -qm "docs"');
+    run('git push -q origin main');
+    const names = run('gh run list').out.split('\n').filter(Boolean).map((l) => l.split('\t')[3]).sort();
+    assert.deepEqual(names, ['Code', 'Docs']);
+});
+
+test('workflow_dispatch: gh workflow list and run with inputs', () => {
+    const yaml = [
+        'name: Deploy',
+        'on:',
+        '  workflow_dispatch:',
+        '    inputs:',
+        '      target:',
+        '        required: true',
+        '      level:',
+        '        default: low',
+        'jobs:',
+        '  d:',
+        '    steps:',
+        '      - run: echo "deploy ${{ inputs.target }} ${{ github.event.inputs.level }}"',
+        '',
+    ].join('\n');
+    const plain = ['name: Plain', 'on: push', 'jobs:', '  p:', '    steps:', '      - run: echo p', ''].join('\n');
+    const {run} = make(scenario({}, {'.github/workflows/d.yml': yaml, '.github/workflows/p.yml': plain, 'a': '1\n'}));
+    run('cd proj');
+    assert.match(run('gh workflow list').out, /^Deploy\tactive\t/m);
+    assert.match(run('gh workflow run d.yml').err, /Required input 'target' not provided/);
+    assert.match(run('gh workflow run d.yml -f nope=1 -f target=x').err, /Unexpected inputs/);
+    assert.match(run('gh workflow run p.yml').err, /workflow_dispatch/);
+    assert.match(run('gh workflow run d.yml -f target=prod').out, /Created workflow_dispatch event for d\.yml at main/);
+    assert.match(run('gh run view 1 --log').out, /deploy prod low/);
+    assert.match(run('gh run list').out, /workflow_dispatch/);
+});
+
+test('gh pr checkout fetches and switches to the branch; gh api reads the hub', () => {
+    const {run} = make(scenario());
+    run('cd proj');
+    run('git switch -c feat');
+    run('echo v2 > app.txt');
+    run('git commit -qam "feat"');
+    run('git push -q -u origin feat');
+    run('gh pr create -t "Feat" -b "b"');
+    run('git switch -q main');
+    run('git branch -q -D feat');
+    const co = run('gh pr checkout 1');
+    assert.equal(co.code, 0);
+    assert.match(run('git branch').out, /^\* feat$/m);
+    const list = JSON.parse(run('gh api repos/{owner}/{repo}/pulls').out);
+    assert.equal(list[0].head.ref, 'feat');
+    assert.equal(run('gh api repos/{owner}/{repo}/pulls/1 --jq .title').out, 'Feat\n');
+    assert.equal(run('gh api user -q .login').out, 'student\n');
+    assert.match(run('gh api nope').err, /Not Found/);
+});
+
+test('su: two people work on one remote and review each other', () => {
+    const {run} = make(scenario({}, {'app.txt': 'v1\n'}));
+    run('sudo chmod -R a+rwX /srv');
+    run('sudo chmod a+rx /home/student');
+    assert.equal(run('sudo useradd -m ana').code, 0);
+    run('cd proj');
+    run('gh issue create -t "Fix it" -b "b"');
+    run('git switch -c fix');
+    run('echo v2 > app.txt');
+    run('git commit -qam "Fix. Fixes #1"');
+    run('git push -q -u origin fix');
+    run('gh pr create -t "Fix" -b "Fixes #1"');
+    assert.match(run('gh pr review 2 --approve').err, /your own pull request/);
+    // The second person reviews from another account.
+    assert.equal(run('su ana').code, 0);
+    assert.equal(run('whoami').out, 'ana\n');
+    assert.equal(run('gh pr review 2 --approve -b "ok"').code, 0);
+    assert.match(run('gh pr view 2').out, /author:\tstudent/);
+    assert.equal(run('exit').code, 0);
+    assert.equal(run('whoami').out, 'student\n');
+    assert.match(run('gh pr merge 2 --squash').err, /Squashed and merged/);
+    assert.match(run('gh issue view 1').out, /state:\tCLOSED/);
+});
+
+test('su: errors and sudo su', () => {
+    const {run} = make(scenario());
+    assert.match(run('su nobody2').err, /does not exist/);
+    assert.match(run('su').err, /Authentication failure/);
+    run('sudo useradd -m ana');
+    assert.equal(run('su - ana -c "pwd"').out, '/home/ana\n');
+    assert.equal(run('su -c whoami ana').out, 'ana\n');
+    assert.equal(run('whoami').out, 'student\n');
+    run('sudo su');
+    assert.equal(run('whoami').out, 'root\n');
+    assert.equal(run('su ana').code, 0);
+    assert.equal(run('exit').code, 0);
+    assert.equal(run('exit').code, 0);
+    assert.equal(run('whoami').out, 'student\n');
+});
+
+test('an account that cannot see the repository does not make the shell forget it', () => {
+    const {run} = make(scenario());
+    run('sudo useradd -m ana');
+    run('cd proj');
+    run('su ana');
+    assert.match(run('git status').err, /not a git repository/);
+    run('exit');
+    assert.match(run('git status').out, /On branch main/);
+});
