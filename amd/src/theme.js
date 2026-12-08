@@ -16,7 +16,9 @@
 /**
  * The colour theme button: light, dark and high contrast. The choice is kept in the browser under the key
  * codelab_theme, with the values vs, vs-dark and hc-black, the same as the CodeLab editor, so one choice follows the
- * student through every lab. The workspace gets the attribute data-labtheme; styles.css turns it into colours.
+ * student through every lab. Until a choice is made the lab follows the colour mode of Moodle (data-bs-theme on the
+ * html tag, Moodle 5.3 and later): dark Moodle gives the dark theme, older Moodle gives light. The workspace gets
+ * the attribute data-labtheme; styles.css turns it into colours.
  *
  * @module     filter_shelllab/theme
  * @copyright  2026 Boban Blagojević
@@ -31,18 +33,34 @@ const roots = new Set();
 let current = null;
 
 /**
- * The theme chosen in this browser; light when nothing valid was stored.
+ * The theme chosen in this browser; null when nothing valid was stored.
+ *
+ * @returns {?string}
+ */
+const chosen = () => {
+    try {
+        const value = window.localStorage.getItem(KEY);
+        return THEMES.includes(value) ? value : null;
+    } catch (e) {
+        return null;
+    }
+};
+
+/**
+ * The theme that follows the colour mode of Moodle: dark when the page is dark, light otherwise.
  *
  * @returns {string}
  */
-const stored = () => {
-    try {
-        const value = window.localStorage.getItem(KEY);
-        return THEMES.includes(value) ? value : 'vs';
-    } catch (e) {
-        return 'vs';
-    }
-};
+const fromMoodle = () => (document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'vs-dark' : 'vs');
+
+/**
+ * The theme to show: the own choice, else the one of Moodle.
+ *
+ * @returns {string}
+ */
+const stored = () => chosen() || fromMoodle();
+
+let watching = false;
 
 /**
  * Show a theme on every workspace of the page.
@@ -57,6 +75,8 @@ const applyAll = (theme) => {
             return;
         }
         entry.root.dataset.labtheme = theme;
+        // The own themes turn the colours round with a filter, so Bootstrap must stay light inside the workspace.
+        entry.root.setAttribute('data-bs-theme', 'light');
         entry.paint(theme);
     });
 };
@@ -103,7 +123,16 @@ export const themeButton = ({root, label, names, className = 'btn btn-outline-se
         paint: (theme) => setIcon(button, `${label}: ${names[theme]}`),
     };
     roots.add(entry);
+    if (!watching && window.MutationObserver) {
+        watching = true;
+        new window.MutationObserver(() => {
+            if (!chosen()) {
+                applyAll(fromMoodle());
+            }
+        }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-bs-theme']});
+    }
     root.dataset.labtheme = current || stored();
+    root.setAttribute('data-bs-theme', 'light');
     entry.paint(current || stored());
     button.addEventListener('click', () => {
         const next = THEMES[(THEMES.indexOf(current || stored()) + 1) % THEMES.length];
