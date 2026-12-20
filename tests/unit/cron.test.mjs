@@ -22,7 +22,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buildShell} from '../../amd/src/config.js';
-import {isDue, parseCrontab, CRON_DIR} from '../../amd/src/engine/cron.js';
+import {isDue, parseCrontab, CRON_DIR} from '../../amd/src/engine/cron-lazy.js';
 
 const shell = (files) => buildShell({schema: 'shelllab-v1', files}, {interactive: true, tty: true});
 const at = (iso) => Date.parse(iso) / 1000;

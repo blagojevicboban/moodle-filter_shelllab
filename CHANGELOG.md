@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2 - 2026-12-20
+
+- Faster pages on the whole site: the terminal engine and its panels are no longer part of the JavaScript that Moodle loads on every page (first.js). They are loaded only on pages with a terminal.
+
 ## 0.8.1 (2026120900), 2026-12-09
 
 - Colour theme follows the colour mode of Moodle (Moodle 5.3 and later) until the student picks a theme with the button; older Moodle stays light. The own choice, saved under codelab_theme, always wins. Inside the workspace Bootstrap stays light, so the dark theme is not inverted twice.

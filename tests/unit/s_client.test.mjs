@@ -21,8 +21,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Shell} from '../../amd/src/engine/shell.js';
-import {serverBlocks} from '../../amd/src/engine/tls.js';
+import {Shell} from '../../amd/src/engine/shell-lazy.js';
+import {serverBlocks} from '../../amd/src/engine/tls-lazy.js';
 
 const run = (sh, ...lines) => lines.map((l) => sh.run(l)).pop();
 const CONF = 'events {\\n}\\nhttp {\\n  server {\\n    listen 443 ssl;\\n    ssl_certificate s.crt;\\n' +

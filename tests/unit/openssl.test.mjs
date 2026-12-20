@@ -21,9 +21,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Shell} from '../../amd/src/engine/shell.js';
-import {utf8, bytesToText} from '../../amd/src/engine/sha1.js';
-import {encryptCbc, decryptCbc} from '../../amd/src/engine/aes.js';
+import {Shell} from '../../amd/src/engine/shell-lazy.js';
+import {utf8, bytesToText} from '../../amd/src/engine/sha1-lazy.js';
+import {encryptCbc, decryptCbc} from '../../amd/src/engine/aes-lazy.js';
 import {buildSnapshot, serialiseSnapshot} from '../../amd/src/snapshot.js';
 
 const run = (sh, ...lines) => lines.map((l) => sh.run(l)).pop();

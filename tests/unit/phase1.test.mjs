@@ -22,8 +22,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Shell} from '../../amd/src/engine/shell.js';
-import {Vfs, FsError} from '../../amd/src/engine/vfs.js';
+import {Shell} from '../../amd/src/engine/shell-lazy.js';
+import {Vfs, FsError} from '../../amd/src/engine/vfs-lazy.js';
 
 const shell = (options = {}) => new Shell(Object.assign({t: (key) => key}, options));
 

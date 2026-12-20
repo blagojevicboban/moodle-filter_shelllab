@@ -22,9 +22,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import {Shell} from '../../amd/src/engine/shell.js';
-import {sha512Bytes} from '../../amd/src/engine/sha512.js';
-import {edPublic, edSign, edVerify, x25519} from '../../amd/src/engine/ecc.js';
+import {Shell} from '../../amd/src/engine/shell-lazy.js';
+import {sha512Bytes} from '../../amd/src/engine/sha512-lazy.js';
+import {edPublic, edSign, edVerify, x25519} from '../../amd/src/engine/ecc-lazy.js';
 import {buildSnapshot, serialiseSnapshot} from '../../amd/src/snapshot.js';
 
 const run = (sh, ...lines) => lines.map((l) => sh.run(l)).pop();

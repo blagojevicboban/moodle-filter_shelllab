@@ -23,10 +23,10 @@
 
 /* eslint-disable complexity */
 
-import {Shell, DEFAULT_CLOCK, DEFAULT_STEPS} from './engine/shell';
-import {DEFAULT_LIMITS} from './engine/vfs';
+import {Shell, DEFAULT_CLOCK, DEFAULT_STEPS} from './engine/shell-lazy';
+import {DEFAULT_LIMITS} from './engine/vfs-lazy';
 import {applyPreset, PRESETS} from './presets';
-import {seedHub} from './engine/github';
+import {seedHub} from './engine/github-lazy';
 
 export const SCHEMA = 'shelllab-v1';
 export const MODES = ['linux', 'git'];

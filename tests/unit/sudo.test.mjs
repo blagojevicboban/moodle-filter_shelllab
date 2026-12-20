@@ -24,7 +24,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {buildShell} from '../../amd/src/config.js';
-import {parseSudoers, decide, rulesFor, listLines, errorText} from '../../amd/src/engine/sudoers.js';
+import {parseSudoers, decide, rulesFor, listLines, errorText} from '../../amd/src/engine/sudoers-lazy.js';
 
 const RECORDED = JSON.parse(fs.readFileSync('tests/fixtures/sudoers.json', 'utf8'));
 

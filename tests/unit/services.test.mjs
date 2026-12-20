@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import {buildShell, normalise} from '../../amd/src/config.js';
 import {buildSnapshot} from '../../amd/src/snapshot.js';
 import {grade} from '../../amd/src/grader.js';
-import {checkNginxConfig} from '../../amd/src/engine/services.js';
+import {checkNginxConfig} from '../../amd/src/engine/services-lazy.js';
 
 const shell = (scenario = {}) => buildShell(normalise(scenario));
 

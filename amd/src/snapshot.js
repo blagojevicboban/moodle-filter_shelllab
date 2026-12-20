@@ -21,7 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {byteLength} from './engine/vfs';
+import {byteLength} from './engine/vfs-lazy';
 
 export const SNAPSHOT_SCHEMA = 'shelllab-snapshot-v1';
 /** Largest snapshot in bytes (the PHP verifier has the same limit). */

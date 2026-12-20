@@ -21,13 +21,13 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sha1, utf8, gitObjectId} from '../../amd/src/engine/sha1.js';
-import {merge3, countChanges} from '../../amd/src/engine/textdiff.js';
-import {Vfs, FsError} from '../../amd/src/engine/vfs.js';
-import {parse, tokenize, ParseError} from '../../amd/src/engine/parser.js';
-import {Shell, DEFAULT_CLOCK, CLOCK_STEP} from '../../amd/src/engine/shell.js';
-import {posixToJs} from '../../amd/src/engine/builtins_text.js';
-import {applyMode} from '../../amd/src/engine/builtins_fs.js';
+import {sha1, utf8, gitObjectId} from '../../amd/src/engine/sha1-lazy.js';
+import {merge3, countChanges} from '../../amd/src/engine/textdiff-lazy.js';
+import {Vfs, FsError} from '../../amd/src/engine/vfs-lazy.js';
+import {parse, tokenize, ParseError} from '../../amd/src/engine/parser-lazy.js';
+import {Shell, DEFAULT_CLOCK, CLOCK_STEP} from '../../amd/src/engine/shell-lazy.js';
+import {posixToJs} from '../../amd/src/engine/builtins_text-lazy.js';
+import {applyMode} from '../../amd/src/engine/builtins_fs-lazy.js';
 
 test('SHA-1 matches the standard vectors and git blob ids', () => {
     assert.equal(sha1(utf8('')), 'da39a3ee5e6b4b0d3255bfef95601890afd80709');

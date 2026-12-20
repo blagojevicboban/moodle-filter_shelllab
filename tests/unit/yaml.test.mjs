@@ -22,7 +22,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {parseYaml, yamlProblem, yamlGet} from '../../amd/src/engine/yaml.js';
+import {parseYaml, yamlProblem, yamlGet} from '../../amd/src/engine/yaml-lazy.js';
 
 const dir = new URL('../differential/yaml/', import.meta.url);
 const cases = JSON.parse(readFileSync(new URL('cases.json', dir), 'utf8'));

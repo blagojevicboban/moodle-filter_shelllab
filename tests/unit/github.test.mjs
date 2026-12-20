@@ -290,7 +290,7 @@ test('the snapshot of a repository without GitHub use has no hub', () => {
 });
 
 test('expressions: contains, format, startsWith, &&, || and !', async () => {
-    const {evaluate} = await import('../../amd/src/engine/github.js');
+    const {evaluate} = await import('../../amd/src/engine/github-lazy.js');
     const ctx = {github: {ref: 'refs/heads/main', event_name: 'push'}, matrix: {os: 'Ubuntu'}, needs: {a: {outputs: {v: '7'}}}};
     assert.equal(evaluate("contains(github.ref, 'MAIN')", ctx), true);
     assert.equal(evaluate("startsWith(github.ref, 'refs/tags/')", ctx), false);

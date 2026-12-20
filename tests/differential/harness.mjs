@@ -19,8 +19,8 @@
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-import {Shell} from '../../amd/src/engine/shell.js';
-import {utf8} from '../../amd/src/engine/sha1.js';
+import {Shell} from '../../amd/src/engine/shell-lazy.js';
+import {utf8} from '../../amd/src/engine/sha1-lazy.js';
 
 // Real files are read as UTF-8: bytes that are not (encrypted data) become U+FFFD.
 const asRead = (text) => new TextDecoder().decode(utf8(text));

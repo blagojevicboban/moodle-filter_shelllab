@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {wildRegex, parseIgnore, quotePath} from '../../amd/src/engine/git_ignore.js';
+import {wildRegex, parseIgnore, quotePath} from '../../amd/src/engine/git_ignore-lazy.js';
 
 test('wildmatch: stars, double stars, classes and escapes', () => {
     const yes = (p, s) => assert.ok(wildRegex(p).test(s), `${p} should match ${s}`);

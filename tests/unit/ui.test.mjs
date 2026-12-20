@@ -27,9 +27,9 @@ import {buildSnapshot} from '../../amd/src/snapshot.js';
 import {grade} from '../../amd/src/grader.js';
 import {PRESETS, PRESET_IDS} from '../../amd/src/presets.js';
 import {checklist, describe} from '../../amd/src/checklist.js';
-import {parseAnsi, stripAnsi} from '../../amd/src/ui/ansi.js';
-import {complete} from '../../amd/src/ui/complete.js';
-import {layoutGraph} from '../../amd/src/ui/git_graph.js';
+import {parseAnsi, stripAnsi} from '../../amd/src/ui/ansi-lazy.js';
+import {complete} from '../../amd/src/ui/complete-lazy.js';
+import {layoutGraph} from '../../amd/src/ui/git_graph-lazy.js';
 
 const T = (key) => key;
 

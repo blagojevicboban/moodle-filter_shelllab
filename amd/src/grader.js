@@ -24,10 +24,10 @@
 
 /* eslint-disable complexity, no-bitwise */
 
-import {gitObjectId, utf8} from './engine/sha1';
-import {Ignore} from './engine/git_ignore';
-import {loadPolicy, decide} from './engine/sudoers';
-import {parseYaml, yamlGet} from './engine/yaml';
+import {gitObjectId, utf8} from './engine/sha1-lazy';
+import {Ignore} from './engine/git_ignore-lazy';
+import {loadPolicy, decide} from './engine/sudoers-lazy';
+import {parseYaml, yamlGet} from './engine/yaml-lazy';
 
 export const ASSERTION_TYPES = ['file_exists', 'dir_exists', 'file_not_exists', 'file_content_equals', 'file_content_regex',
     'file_mode', 'file_owner', 'file_acl', 'quota_limits',
