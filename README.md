@@ -1,5 +1,7 @@
 # ShellLab filter for Moodle (filter_shelllab)
 
+**Website:** [ShellLab on CodeLab Edu](https://codelabedu.com/linux-git-terminal-moodle) · [playground](https://codelabedu.com/play-shelllab) · [free question packs](https://codelabedu.com/packs)
+
 ShellLab turns an embedded exercise into a live Linux terminal with a virtual file system and Git. Everything runs in
 the browser: no server, container or virtual machine per student, and nothing the student types can reach the real
 server.
