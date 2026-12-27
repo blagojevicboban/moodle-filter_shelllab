@@ -276,7 +276,7 @@ const classView = ({bar, adapter, s, contextid, workkey}) => {
             try {
                 const result = await call('get_class_work', {contextid, workkey});
                 copies = result.copies;
-                notstarted = result.notstarted;
+                notstarted = result.notstarted || [];
                 if (!copies.some((c) => c.userid === chosen)) {
                     chosen = copies.length ? copies[0].userid : 0;
                 }

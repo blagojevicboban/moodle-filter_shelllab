@@ -36,7 +36,7 @@ $capabilities = [
             'manager' => CAP_ALLOW,
         ],
     ],
-    // Broadcast an exercise live, so the students of the page can follow the teacher's algorithm and steps.
+    // Broadcast an exercise live, so the students of the page can follow the teacher's work.
     'filter/shelllab:broadcast' => [
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSE,

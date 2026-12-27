@@ -75,6 +75,6 @@ final class text_filter_test extends \advanced_testcase {
         $filter->filter($text);
         $filter->filter($text);
         $js = $PAGE->requires->get_end_code();
-        $this->assertSame(1, substr_count($js, 'filter_shelllab/viewer'));
+        $this->assertSame(1, substr_count($js, "require(['filter_shelllab/viewer']"));
     }
 }
