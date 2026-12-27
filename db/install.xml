@@ -10,7 +10,7 @@
         <FIELD NAME="contextid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Context of the page with the exercise."/>
         <FIELD NAME="workkey" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" COMMENT="Which exercise of the page (a hash of the starting state)."/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="The student."/>
-        <FIELD NAME="state" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="The student's algorithm (JSON)."/>
+        <FIELD NAME="state" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="The student's terminal session (JSON)."/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the copy was saved."/>
       </FIELDS>
       <KEYS>
@@ -28,7 +28,7 @@
         <FIELD NAME="contextid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Context of the page with the exercise."/>
         <FIELD NAME="workkey" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" COMMENT="Which exercise of the page."/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="The teacher."/>
-        <FIELD NAME="state" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="The teacher's algorithm (JSON)."/>
+        <FIELD NAME="state" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="The teacher's terminal session (JSON)."/>
         <FIELD NAME="extra" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="The step of the run (JSON), empty for none."/>
         <FIELD NAME="seq" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Number of the change."/>
         <FIELD NAME="followminute" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Minute of followcount."/>

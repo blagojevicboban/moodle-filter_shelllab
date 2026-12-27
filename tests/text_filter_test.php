@@ -60,4 +60,21 @@ final class text_filter_test extends \advanced_testcase {
         $this->assertSame($text, $filtered);
         $this->assertStringContainsString('filter_shelllab/viewer', $js);
     }
+
+    /**
+     * Multiple exercises on the same page schedule filter_shelllab/viewer only once.
+     */
+    public function test_deduplicates_viewer_init_per_page(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $PAGE = new \moodle_page();
+        $PAGE->set_url('/');
+        $PAGE->set_context(\context_system::instance());
+        $filter = new text_filter(\context_system::instance(), []);
+        $text = '<div class="shelllab-embed" data-shelllab="1" data-config="{&quot;schema&quot;:&quot;shelllab-v1&quot;}"></div>';
+        $filter->filter($text);
+        $filter->filter($text);
+        $js = $PAGE->requires->get_end_code();
+        $this->assertSame(1, substr_count($js, 'filter_shelllab/viewer'));
+    }
 }

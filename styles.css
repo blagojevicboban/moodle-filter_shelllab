@@ -1,8 +1,27 @@
 .shelllab {
-    border: 1px solid #dee2e6;
+    --sl-bg: #fff;
+    --sl-surface: #f8f9fa;
+    --sl-graph-bg: #fcfcfd;
+    --sl-border: #dee2e6;
+    --sl-border-subtle: #eef0f2;
+    --sl-text: #212529;
+    --sl-muted: #6c757d;
+    --sl-heading: #495057;
+    --sl-dir: #1a5fb4;
+    --sl-link: #0b7285;
+    --sl-denied: #b02a37;
+    --sl-done: #146c43;
+    --sl-badge-bg: #e9ecef;
+    --sl-badge-text: #212529;
+    --sl-pass-bg: #d1e7dd;
+    --sl-pass-text: #0a3622;
+    --sl-fail-bg: #f8d7da;
+    --sl-fail-text: #58151c;
+    border: 1px solid var(--sl-border);
     border-radius: 0.375rem;
     margin: 0.5rem 0 1rem;
-    background: #fff;
+    background: var(--sl-bg);
+    color: var(--sl-text);
 }
 
 .shelllab-toolbar {
@@ -11,8 +30,8 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem;
-    border-bottom: 1px solid #dee2e6;
-    background: #f8f9fa;
+    border-bottom: 1px solid var(--sl-border);
+    background: var(--sl-surface);
 }
 
 .shelllab-title {
@@ -215,18 +234,18 @@
 .shelllab-task {
     margin: 0;
     padding: 0.5rem;
-    border-bottom: 1px solid #dee2e6;
+    border-bottom: 1px solid var(--sl-border);
 }
 
 .shelllab-checklist-host {
     padding: 0.5rem;
-    border-bottom: 1px solid #dee2e6;
-    background: #f8f9fa;
+    border-bottom: 1px solid var(--sl-border);
+    background: var(--sl-surface);
 }
 
 .shelllab-checklist-done {
     font-weight: bold;
-    color: #146c43;
+    color: var(--sl-done);
 }
 
 .shelllab-body {
@@ -244,7 +263,8 @@
     padding: 0.5rem;
     font-family: var(--bs-font-monospace, monospace);
     font-size: 0.8125rem;
-    border-left: 1px solid #dee2e6;
+    border-left: 1px solid var(--sl-border);
+    background: var(--sl-bg);
 }
 
 .shelllab-files[hidden],
@@ -260,21 +280,21 @@
     padding: 0.5rem;
     font-family: var(--bs-font-monospace, monospace);
     font-size: 0.8125rem;
-    border-left: 1px solid #dee2e6;
-    background: #fcfcfd;
+    border-left: 1px solid var(--sl-border);
+    background: var(--sl-graph-bg);
 }
 
 .shelllab-graph-head {
     font-weight: bold;
     font-size: 0.75rem;
     text-transform: uppercase;
-    color: #495057;
+    color: var(--sl-heading);
     margin-bottom: 0.25rem;
 }
 
 .shelllab-graph-empty {
     margin: 0.25rem 0 0;
-    color: #6c757d;
+    color: var(--sl-muted);
 }
 
 .shelllab-graph-svg {
@@ -282,12 +302,12 @@
 }
 
 .shelllab-graph-hash {
-    fill: #6c757d;
+    fill: var(--sl-muted);
     font-size: 11px;
 }
 
 .shelllab-graph-subject {
-    fill: #212529;
+    fill: var(--sl-text);
     font-size: 11px;
 }
 
@@ -336,12 +356,12 @@
 }
 
 .shelllab-tree-dir {
-    color: #1a5fb4;
+    color: var(--sl-dir);
     font-weight: bold;
 }
 
 .shelllab-tree-link {
-    color: #0b7285;
+    color: var(--sl-link);
 }
 
 .shelllab-tree-cwd {
@@ -349,12 +369,12 @@
 }
 
 .shelllab-tree-mode {
-    color: #6c757d;
+    color: var(--sl-muted);
     white-space: nowrap;
 }
 
 .shelllab-tree-denied {
-    color: #b02a37;
+    color: var(--sl-denied);
     font-style: italic;
 }
 
@@ -478,7 +498,7 @@ html.shelllab-noscroll body {
     z-index: 1100;
     margin: 0;
     overflow: auto;
-    background-color: var(--bs-body-bg, #fff);
+    background-color: var(--sl-bg, var(--bs-body-bg, #fff));
 }
 
 .shelllab.shelllab-fullscreen {
@@ -494,24 +514,78 @@ html.shelllab-noscroll body {
     max-height: 75vh;
 }
 
-/* Colour themes (filter_shelllab/theme): dark and high contrast turn the colours of the workspace round. */
-.shelllab[data-labtheme="vs-dark"] {
-    background-color: #fff;
-    filter: invert(0.92) hue-rotate(180deg);
+/* Colour themes (filter_shelllab/theme): explicit CSS variables without filter: invert(). */
+.shelllab[data-labtheme="vs-dark"],
+[data-bs-theme="dark"] .shelllab:not([data-labtheme="vs"]):not([data-labtheme="hc-black"]) {
+    --sl-bg: #181b20;
+    --sl-surface: #21252c;
+    --sl-graph-bg: #1c2026;
+    --sl-border: #343a44;
+    --sl-border-subtle: #2b303a;
+    --sl-text: #e6edf3;
+    --sl-muted: #9aa4b2;
+    --sl-heading: #c9d1d9;
+    --sl-dir: #79c0ff;
+    --sl-link: #56d4dd;
+    --sl-denied: #ff7b72;
+    --sl-done: #56d364;
+    --sl-badge-bg: #2d333b;
+    --sl-badge-text: #e6edf3;
+    --sl-pass-bg: #1b4332;
+    --sl-pass-text: #a7f3d0;
+    --sl-fail-bg: #58151c;
+    --sl-fail-text: #f8d7da;
 }
 
 .shelllab[data-labtheme="hc-black"] {
-    background-color: #fff;
-    filter: invert(1) hue-rotate(180deg) contrast(1.5);
+    --sl-bg: #000;
+    --sl-surface: #0a0a0a;
+    --sl-graph-bg: #000;
+    --sl-border: #fff;
+    --sl-border-subtle: #888;
+    --sl-text: #fff;
+    --sl-muted: #d4d4d4;
+    --sl-heading: #ff0;
+    --sl-dir: #6fc3df;
+    --sl-link: #4ec9b0;
+    --sl-denied: #f48771;
+    --sl-done: #89d185;
+    --sl-badge-bg: #1a1a1a;
+    --sl-badge-text: #fff;
+    --sl-pass-bg: #003818;
+    --sl-pass-text: #89d185;
+    --sl-fail-bg: #4b0000;
+    --sl-fail-text: #ffb3b3;
 }
 
-/* The terminal is dark in every theme: it gets the same turn as the workspace, so the two cancel out. */
-.shelllab[data-labtheme="vs-dark"] .shelllab-terminal {
-    filter: invert(0.92) hue-rotate(180deg);
+.shelllab[data-labtheme="vs-dark"] .btn-secondary,
+[data-bs-theme="dark"] .shelllab:not([data-labtheme="vs"]):not([data-labtheme="hc-black"]) .btn-secondary {
+    background-color: #2d333b;
+    border-color: #444c56;
+    color: #e6edf3;
 }
 
-.shelllab[data-labtheme="hc-black"] .shelllab-terminal {
-    filter: invert(1) hue-rotate(180deg) contrast(1.5);
+.shelllab[data-labtheme="hc-black"] .btn-secondary {
+    background-color: #000;
+    border-color: #fff;
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+    .shelllab-terminal {
+        flex: 1 1 100%;
+    }
+    .shelllab-files,
+    .shelllab-graph {
+        flex: 1 1 100%;
+        min-width: 0;
+        border-left: 0;
+        border-top: 1px solid var(--sl-border);
+    }
+    .shelllab-keys button {
+        min-width: 2.5rem;
+        min-height: 2.25rem;
+    }
 }
 
 /* Class view and Follow the teacher (classlive.js). */
@@ -598,7 +672,7 @@ html.shelllab-noscroll body {
     font-weight: bold;
     font-size: 0.75rem;
     text-transform: uppercase;
-    color: #495057;
+    color: var(--sl-heading);
     margin-bottom: 0.25rem;
 }
 
@@ -611,16 +685,16 @@ html.shelllab-noscroll body {
 .shelllab-remote-note,
 .shelllab-remote-empty {
     margin: 0.25rem 0 0;
-    color: #6c757d;
+    color: var(--sl-muted);
 }
 
 .shelllab-remote-item {
     padding: 0.125rem 0;
-    border-bottom: 1px solid #eef0f2;
+    border-bottom: 1px solid var(--sl-border-subtle);
 }
 
 .shelllab-remote-done {
-    color: #6c757d;
+    color: var(--sl-muted);
 }
 
 .shelllab-remote-id {
@@ -633,22 +707,22 @@ html.shelllab-noscroll body {
     display: inline-block;
     padding: 0 0.375rem;
     border-radius: 0.5rem;
-    background: #e9ecef;
-    color: #212529;
+    background: var(--sl-badge-bg);
+    color: var(--sl-badge-text);
     font-size: 0.6875rem;
 }
 
 .shelllab-remote-pass {
-    background: #d1e7dd;
-    color: #0a3622;
+    background: var(--sl-pass-bg);
+    color: var(--sl-pass-text);
 }
 
 .shelllab-remote-fail {
-    background: #f8d7da;
-    color: #58151c;
+    background: var(--sl-fail-bg);
+    color: var(--sl-fail-text);
 }
 
 .shelllab-remote-branches {
-    color: #6c757d;
+    color: var(--sl-muted);
     font-size: 0.75rem;
 }

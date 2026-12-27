@@ -1,16 +1,18 @@
 # ShellLab TODO: predlozi i izmene
 
-Ovde idu svi predlozi i planirane izmene za ShellLab (`filter_shelllab`, `tiny_shelllab`, `qtype_shelllab`). Urađena
-stavka se briše odavde i upisuje u CHANGELOG. Kod, README i CHANGELOG na engleskom; novi stringovi (zadaci i provere
-preseta, poruke) idu u `en`, `sr_lt` i `sr_cr`.
+Ovde idu svi predlozi i planirane izmene za ShellLab (`filter_shelllab`, `tiny_shelllab`, `qtype_shelllab`,
+`assignsubmission_shelllab`). Urađena stavka se briše odavde i upisuje u CHANGELOG. Kod, README i CHANGELOG na
+engleskom; novi stringovi (zadaci i provere preseta, poruke) idu u `en`, `sr_lt` i `sr_cr`.
 
 Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informacionih tehnologija (`tit_sp_12_2024.pdf`):
 **Razvoj softverskih projekata, III i IV razred** (III: 68 V + 30 blok; IV: 62 V + 30 blok), **Računarski sistemi, II
 razred** (70 V) i komandna linija iz **Zaštite informacionih sistema, IV razred** (plan na početku proverava rad iz
 komandne linije Linux-a i koristi Kali).
 
-Stanje: `filter_shelllab` 0.8.0 (oko 100 Linux komandi, ceo Git tok, simulirani GitHub sa Actions, `su`, 61 preset, 356
-diferencijalnih testova prema pravim alatima), `tiny_shelllab` 0.4.0, `qtype_shelllab` 0.7.0.
+Stanje (2026-12-27): `filter_shelllab` 0.8.2 (oko 100 Linux komandi, ceo Git tok, simulirani GitHub sa Actions, `su`,
+61 preset, 639 Node testova uključujući 356 diferencijalnih testova prema pravim alatima), `tiny_shelllab` 0.5.0,
+`qtype_shelllab` 0.7.0, `assignsubmission_shelllab` 0.1.0. Plan unapređenja i tehničkog duga je u
+`docs/moodle-shelllab/PLAN-04-analiza-i-unapredjenja.md`.
 
 Pravilo ostaje: svaka nova komanda dobija diferencijalne testove prema pravom alatu (`tests/differential/`,
 `devtools/shelllab-diff.mjs`) gde pravi alat postoji u WSL-u; simulirani alati (Docker, GitHub) dobijaju dokumentovanu

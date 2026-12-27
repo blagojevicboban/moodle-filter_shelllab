@@ -17,7 +17,7 @@
  * Checks (assertions) of a scenario evaluated on a snapshot. qtype_shelllab\local\verifier is the PHP twin of this
  * module; both are tested on the same fixtures.
  *
- * @module     filter_shelllab/grader
+ * @module     filter_shelllab/grader-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

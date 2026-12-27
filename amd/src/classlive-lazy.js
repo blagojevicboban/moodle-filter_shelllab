@@ -26,7 +26,7 @@
  * mount(element, json), getExtra(), setExtra(text)}; the state is a JSON text, the extra (optional) a small text with the
  * place of a run.
  *
- * @module     filter_shelllab/classlive
+ * @module     filter_shelllab/classlive-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

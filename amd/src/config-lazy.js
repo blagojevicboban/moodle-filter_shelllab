@@ -16,7 +16,7 @@
 /**
  * The shelllab-v1 scenario: parsing with defaults and building the starting state of a shell.
  *
- * @module     filter_shelllab/config
+ * @module     filter_shelllab/config-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -25,7 +25,7 @@
 
 import {Shell, DEFAULT_CLOCK, DEFAULT_STEPS} from './engine/shell-lazy';
 import {DEFAULT_LIMITS} from './engine/vfs-lazy';
-import {applyPreset, PRESETS} from './presets';
+import {applyPreset, PRESETS} from './presets-lazy';
 import {seedHub} from './engine/github-lazy';
 
 export const SCHEMA = 'shelllab-v1';

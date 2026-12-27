@@ -24,14 +24,15 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 import fs from 'node:fs';
-import {buildShell, normalise} from '../../amd/src/config.js';
-import {buildSnapshot} from '../../amd/src/snapshot.js';
-import {grade} from '../../amd/src/grader.js';
+import {buildShell, normalise} from '../../amd/src/config-lazy.js';
+import {buildSnapshot} from '../../amd/src/snapshot-lazy.js';
+import {grade} from '../../amd/src/grader-lazy.js';
 import {FIXTURES} from './grading-scenarios.mjs';
 
-const out = process.argv[2];
+const checkMode = process.argv.includes('--check');
+const out = process.argv.slice(2).find((a) => a !== '--check');
 if (!out) {
-    process.stderr.write('Usage: write-grading-json.mjs <path of grading.json>\n');
+    process.stderr.write('Usage: write-grading-json.mjs [--check] <path of grading.json>\n');
     process.exit(2);
 }
 const data = FIXTURES.map((f) => {
@@ -45,8 +46,18 @@ const data = FIXTURES.map((f) => {
         clock: cfg.clock,
         assertions: cfg.assertions,
         snapshot,
-        expected: {fraction: result.fraction, passed: result.results.map((r) => r.passed)},
+        expected: {fraction: Math.round(result.fraction * 1e6) / 1e6, passed: result.results.map((r) => r.passed)},
     };
 });
-fs.writeFileSync(out, JSON.stringify(data, null, 1) + '\n');
-process.stdout.write(`${data.length} fixtures written to ${out}\n`);
+const rendered = JSON.stringify(data, null, 1) + '\n';
+if (checkMode) {
+    const current = fs.existsSync(out) ? fs.readFileSync(out, 'utf8').replace(/\r\n/g, '\n') : '';
+    if (current !== rendered) {
+        process.stderr.write(`Stale grading fixture: ${out} differs from filter_shelllab engine output.\n`);
+        process.exit(1);
+    }
+    process.stdout.write(`${data.length} fixtures fresh in ${out}\n`);
+} else {
+    fs.writeFileSync(out, rendered);
+    process.stdout.write(`${data.length} fixtures written to ${out}\n`);
+}

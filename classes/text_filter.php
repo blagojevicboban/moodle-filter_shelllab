@@ -32,6 +32,9 @@ namespace filter_shelllab;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class text_filter extends \core_filters\text_filter {
+    /** @var \WeakMap|null Tracks pages where the viewer AMD module has already been scheduled. */
+    private static ?\WeakMap $loadedpages = null;
+
     /**
      * Load the ShellLab viewer AMD module when the text contains an embedded exercise.
      *
@@ -44,16 +47,22 @@ class text_filter extends \core_filters\text_filter {
         if (!is_string($text) || strpos($text, 'data-shelllab') === false) {
             return $text;
         }
-        // The class view and follow the teacher: students keep their copies, teachers see the class and broadcast.
-        $context = $PAGE->context;
-        $work = ['contextid' => $context->id, 'share' => false, 'view' => false, 'broadcast' => false, 'follow' => false];
-        if (isloggedin() && !isguestuser() && $context->get_course_context(false)) {
-            $work['share'] = has_capability('filter/shelllab:sharework', $context);
-            $work['view'] = has_capability('filter/shelllab:viewclasswork', $context);
-            $work['broadcast'] = has_capability('filter/shelllab:broadcast', $context);
-            $work['follow'] = !$work['broadcast'];
+        if (self::$loadedpages === null) {
+            self::$loadedpages = new \WeakMap();
         }
-        $PAGE->requires->js_call_amd('filter_shelllab/viewer', 'init', [$work]);
+        if (!isset(self::$loadedpages[$PAGE])) {
+            self::$loadedpages[$PAGE] = true;
+            // The class view and follow the teacher: students keep their copies, teachers see the class and broadcast.
+            $context = $PAGE->context;
+            $work = ['contextid' => $context->id, 'share' => false, 'view' => false, 'broadcast' => false, 'follow' => false];
+            if (isloggedin() && !isguestuser() && $context->get_course_context(false)) {
+                $work['share'] = has_capability('filter/shelllab:sharework', $context);
+                $work['view'] = has_capability('filter/shelllab:viewclasswork', $context);
+                $work['broadcast'] = has_capability('filter/shelllab:broadcast', $context);
+                $work['follow'] = !$work['broadcast'];
+            }
+            $PAGE->requires->js_call_amd('filter_shelllab/viewer', 'init', [$work]);
+        }
         return $text;
     }
 }

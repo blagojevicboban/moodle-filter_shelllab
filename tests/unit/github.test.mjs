@@ -21,8 +21,8 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {buildShell} from '../../amd/src/config.js';
-import {buildSnapshot} from '../../amd/src/snapshot.js';
+import {buildShell} from '../../amd/src/config-lazy.js';
+import {buildSnapshot} from '../../amd/src/snapshot-lazy.js';
 
 const WORKFLOW = [
     'name: CI',

@@ -22,8 +22,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildShell, normalise} from '../../amd/src/config.js';
-import {buildSnapshot} from '../../amd/src/snapshot.js';
+import {buildShell, normalise} from '../../amd/src/config-lazy.js';
+import {buildSnapshot} from '../../amd/src/snapshot-lazy.js';
 import {humanSize, sizeSectors} from '../../amd/src/engine/disks-lazy.js';
 
 const shell = (scenario = {}) => buildShell(normalise(scenario));

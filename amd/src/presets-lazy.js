@@ -17,7 +17,7 @@
  * Ready Linux exercises: a scenario with "preset": "<id>" loads the files and checks; the title and the task are the
  * lang strings preset_<id>_title and preset_<id>_task.
  *
- * @module     filter_shelllab/presets
+ * @module     filter_shelllab/presets-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -21,7 +21,7 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {buildShell} from '../../amd/src/config.js';
+import {buildShell} from '../../amd/src/config-lazy.js';
 import {isDue, parseCrontab, CRON_DIR} from '../../amd/src/engine/cron-lazy.js';
 
 const shell = (files) => buildShell({schema: 'shelllab-v1', files}, {interactive: true, tty: true});

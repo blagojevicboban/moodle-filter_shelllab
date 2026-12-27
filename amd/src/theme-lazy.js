@@ -20,7 +20,7 @@
  * html tag, Moodle 5.3 and later): dark Moodle gives the dark theme, older Moodle gives light. The workspace gets
  * the attribute data-labtheme; styles.css turns it into colours.
  *
- * @module     filter_shelllab/theme
+ * @module     filter_shelllab/theme-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

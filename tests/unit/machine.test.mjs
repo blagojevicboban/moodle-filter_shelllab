@@ -21,7 +21,7 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {buildShell} from '../../amd/src/config.js';
+import {buildShell} from '../../amd/src/config-lazy.js';
 
 const sh = buildShell({schema: 'shelllab-v1'});
 

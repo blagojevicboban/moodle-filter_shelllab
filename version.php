@@ -25,10 +25,10 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'filter_shelllab';
-$plugin->version   = 2026122000;
+$plugin->version   = 2026122700;
 $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];
-$plugin->maturity  = MATURITY_ALPHA;
-$plugin->release   = '0.8.2';
+$plugin->maturity  = MATURITY_BETA;
+$plugin->release   = '0.9.0';
 $plugin->source    = 'https://github.com/blagojevicboban/moodle-filter_shelllab';
 $plugin->tracker   = 'https://github.com/blagojevicboban/moodle-filter_shelllab/issues';

@@ -17,12 +17,12 @@
  * The checklist of the Check button: the result of the grader with a readable text for every check (the same text as
  * the checklist of the question type).
  *
- * @module     filter_shelllab/checklist
+ * @module     filter_shelllab/checklist-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {ASSERTION_TYPES, grade} from './grader';
+import {ASSERTION_TYPES, grade} from './grader-lazy';
 
 /** Keys of the lang strings of all check types. */
 export const CHECK_KEYS = ASSERTION_TYPES.map((type) => `check_${type}`);

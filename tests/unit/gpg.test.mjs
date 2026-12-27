@@ -25,7 +25,7 @@ import crypto from 'node:crypto';
 import {Shell} from '../../amd/src/engine/shell-lazy.js';
 import {sha512Bytes} from '../../amd/src/engine/sha512-lazy.js';
 import {edPublic, edSign, edVerify, x25519} from '../../amd/src/engine/ecc-lazy.js';
-import {buildSnapshot, serialiseSnapshot} from '../../amd/src/snapshot.js';
+import {buildSnapshot, serialiseSnapshot} from '../../amd/src/snapshot-lazy.js';
 
 const run = (sh, ...lines) => lines.map((l) => sh.run(l)).pop();
 const base64 = (s) => new Uint8Array(Buffer.from(s, 'base64url'));

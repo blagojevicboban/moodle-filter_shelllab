@@ -21,9 +21,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildShell, normalise, parseConfig} from '../../amd/src/config.js';
-import {buildSnapshot, serialiseSnapshot} from '../../amd/src/snapshot.js';
-import {grade, commandNames} from '../../amd/src/grader.js';
+import {buildShell, normalise, parseConfig} from '../../amd/src/config-lazy.js';
+import {buildSnapshot, serialiseSnapshot} from '../../amd/src/snapshot-lazy.js';
+import {grade, commandNames} from '../../amd/src/grader-lazy.js';
 import {FIXTURES} from '../fixtures/grading-scenarios.mjs';
 
 const EXPECTED = {

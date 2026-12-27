@@ -22,11 +22,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {buildShell, normalise} from '../../amd/src/config.js';
-import {buildSnapshot} from '../../amd/src/snapshot.js';
-import {grade} from '../../amd/src/grader.js';
-import {PRESETS, PRESET_IDS} from '../../amd/src/presets.js';
-import {checklist, describe} from '../../amd/src/checklist.js';
+import {buildShell, normalise} from '../../amd/src/config-lazy.js';
+import {buildSnapshot} from '../../amd/src/snapshot-lazy.js';
+import {grade} from '../../amd/src/grader-lazy.js';
+import {PRESETS, PRESET_IDS} from '../../amd/src/presets-lazy.js';
+import {checklist, describe} from '../../amd/src/checklist-lazy.js';
 import {parseAnsi, stripAnsi} from '../../amd/src/ui/ansi-lazy.js';
 import {complete} from '../../amd/src/ui/complete-lazy.js';
 import {layoutGraph} from '../../amd/src/ui/git_graph-lazy.js';

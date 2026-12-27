@@ -16,7 +16,7 @@
 /**
  * The snapshot a quiz attempt sends to the server: files, Git repositories and the command history.
  *
- * @module     filter_shelllab/snapshot
+ * @module     filter_shelllab/snapshot-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

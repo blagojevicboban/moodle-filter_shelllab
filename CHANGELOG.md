@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0 (2026122700), 2026-12-27
+
+- Lazy loading: moved `presets`, `grader`, `classlive`, `config`, `theme`, `fullscreen`, `snapshot`, `checklist` and `viewer-lazy` out of Moodle's global `first.js` behind a thin `viewer.js` entry point (reducing `filter_shelllab` in `first.js` from 85.3 KB to 2.2 KB).
+- True dark and high-contrast themes using CSS custom properties (including automatic `[data-bs-theme="dark"]` support) without `filter: invert()`, preserving Git graph and Remote panel badge colours and fullscreen stacking.
+- Responsive mobile CSS (`@media (max-width: 768px)`) for stacked panels and larger touch targets.
+- Deduplicated `js_call_amd('filter_shelllab/viewer', 'init')` per page with `\WeakMap`.
+- Added PHPUnit tests for `privacy\provider`, `external\*` (Class view and Follow the teacher), `observer`, `cleanup_work`, and `text_filter` deduplication, plus a Behat test and `--check` freshness mode in `write-grading-json.mjs`.
+- Updated `description.html` Privacy notice and plugin family list; raised maturity to beta.
+
 ## 0.8.2 - 2026-12-20
 
 - Faster pages on the whole site: the terminal engine and its panels are no longer part of the JavaScript that Moodle loads on every page (first.js). They are loaded only on pages with a terminal.

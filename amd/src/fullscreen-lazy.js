@@ -17,7 +17,7 @@
  * Full screen for the ShellLab workspace: through the browser when it can, otherwise by covering the window.
  * Escape (or the button) goes back. As in the CodeLab and Algorithm plugins.
  *
- * @module     filter_shelllab/fullscreen
+ * @module     filter_shelllab/fullscreen-lazy
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
