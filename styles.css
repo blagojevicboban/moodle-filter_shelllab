@@ -417,6 +417,11 @@
     background: #1e1e1e;
 }
 
+/* A new terminal is low: make room for the text and the row with Save, Close and the messages. */
+.shelllab-terminal:has(> .shelllab-editor-host:not([hidden])) {
+    min-height: 18rem;
+}
+
 .shelllab-editor-host[hidden] {
     display: none;
 }
@@ -447,7 +452,7 @@
 
 .shelllab-editor-text {
     flex: 1;
-    min-height: 10rem;
+    min-height: 4rem;
     margin: 0;
     padding: 0.5rem;
     border: 0;

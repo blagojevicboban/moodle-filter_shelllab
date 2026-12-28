@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 (2026122800), 2026-12-28
+
+- Fixed the editor of nano in a low terminal: the row with Save, Close, the keys and the warning about unsaved changes was cut off.
+
 ## 0.9.0 (2026122701), 2026-12-27
 
 - Lazy loading: moved `presets`, `grader`, `classlive`, `config`, `theme`, `fullscreen`, `snapshot`, `checklist` and `viewer-lazy` out of Moodle's global `first.js` behind a thin `viewer.js` entry point (reducing `filter_shelllab` in `first.js` from 85.3 KB to 2.2 KB).
