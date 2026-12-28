@@ -24,6 +24,7 @@
 
 namespace filter_shelllab;
 
+use core_external\external_api;
 use filter_shelllab\external\get_class_work;
 use filter_shelllab\external\get_my_work;
 use filter_shelllab\external\live;
@@ -54,6 +55,7 @@ final class class_live_test extends \advanced_testcase {
         $context = \context_course::instance($course->id);
         $teacher = $this->getDataGenerator()->create_and_enrol($course, 'editingteacher');
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $idle = $this->getDataGenerator()->create_and_enrol($course, 'student');
 
         $this->setUser($student);
         $res = save_work::execute($context->id, 'ex1', '{"h":["ls -la"]}');
@@ -64,15 +66,56 @@ final class class_live_test extends \advanced_testcase {
         $this->assertGreaterThan(0, $mine['timemodified']);
 
         $this->setUser($teacher);
-        $class = get_class_work::execute($context->id, 'ex1');
+        $class = external_api::clean_returnvalue(
+            get_class_work::execute_returns(),
+            get_class_work::execute($context->id, 'ex1')
+        );
         $this->assertCount(1, $class['copies']);
         $this->assertSame((int) $student->id, $class['copies'][0]['userid']);
+        // The student without a copy is listed as not started; the teacher is not.
+        $this->assertSame([(int) $idle->id], array_column($class['notstarted'], 'userid'));
 
         // Empty state removes the student's copy.
         $this->setUser($student);
         $removed = save_work::execute($context->id, 'ex1', '');
         $this->assertFalse($removed['saved']);
         $this->assertSame('', get_my_work::execute($context->id, 'ex1')['state']);
+    }
+
+    /**
+     * With separate groups a teacher gets the students of their own group, also when other groups fill the limit.
+     */
+    public function test_class_work_separate_groups(): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['groupmode' => SEPARATEGROUPS, 'groupmodeforce' => 1]);
+        $context = \context_course::instance($course->id);
+        $teacher = $generator->create_and_enrol($course, 'teacher');
+        $student = $generator->create_and_enrol($course, 'student');
+        $idle = $generator->create_and_enrol($course, 'student');
+        $generator->create_and_enrol($course, 'student');
+        $group = $generator->create_group(['courseid' => $course->id]);
+        foreach ([$teacher, $student, $idle] as $user) {
+            $generator->create_group_member(['groupid' => $group->id, 'userid' => $user->id]);
+        }
+
+        $row = ['contextid' => $context->id, 'workkey' => 'ex1', 'state' => '{"h":["pwd"]}'];
+        $rows = [(object) ($row + ['userid' => $student->id, 'timemodified' => time() - HOURSECS])];
+        // Newer copies of users outside the group, as many as the service returns at most.
+        for ($i = 1; $i <= get_class_work::MAX_COPIES; $i++) {
+            $rows[] = (object) ($row + ['userid' => $student->id + 1000 + $i, 'timemodified' => time()]);
+        }
+        $DB->insert_records('filter_shelllab_work', $rows);
+
+        $this->setUser($teacher);
+        $class = external_api::clean_returnvalue(
+            get_class_work::execute_returns(),
+            get_class_work::execute($context->id, 'ex1')
+        );
+        $this->assertSame([(int) $student->id], array_column($class['copies'], 'userid'));
+        $this->assertSame([(int) $idle->id], array_column($class['notstarted'], 'userid'));
     }
 
     /**

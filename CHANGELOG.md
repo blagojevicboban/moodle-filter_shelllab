@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2 (2026122801), 2026-12-28
+
+- The terminal fills the whole height of the screen in full screen, and long output scrolls inside it.
+- Class view lists the students who have not started the exercise.
+- Class view in courses with separate groups: copies of other groups no longer take the place of the students of the teacher.
+
 ## 0.9.1 (2026122800), 2026-12-28
 
 - Fixed the editor of nano in a low terminal: the row with Save, Close, the keys and the warning about unsaved changes was cut off.

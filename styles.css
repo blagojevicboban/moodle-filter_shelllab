@@ -507,16 +507,53 @@ html.shelllab-noscroll body {
 }
 
 .shelllab.shelllab-fullscreen {
+    display: flex;
+    flex-direction: column;
     border-radius: 0;
 }
 
+/* The body takes the height that is left; its columns scroll on their own, so the prompt stays in view. */
+.shelllab.shelllab-fullscreen .shelllab-body {
+    flex: 1 0 60vh;
+    flex-wrap: nowrap;
+    border-radius: 0;
+}
+
+.shelllab.shelllab-fullscreen .shelllab-terminal {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
 .shelllab.shelllab-fullscreen .shelllab-output {
-    min-height: 60vh;
+    flex: 1 1 0;
+    min-height: 0;
     max-height: none;
 }
 
-.shelllab.shelllab-fullscreen .shelllab-files {
-    max-height: 75vh;
+.shelllab.shelllab-fullscreen .shelllab-files,
+.shelllab.shelllab-fullscreen .shelllab-graph {
+    max-height: none;
+}
+
+/* Too narrow for columns: the panels go under the terminal and the page scrolls to them. */
+@media (max-width: 992px) {
+    .shelllab.shelllab-fullscreen .shelllab-body {
+        flex: 1 0 auto;
+        flex-direction: column;
+    }
+
+    .shelllab.shelllab-fullscreen .shelllab-terminal {
+        flex: 1 0 60vh;
+    }
+
+    .shelllab.shelllab-fullscreen .shelllab-files,
+    .shelllab.shelllab-fullscreen .shelllab-graph {
+        flex: 0 0 auto;
+        max-height: 40vh;
+        border-left: 0;
+        border-top: 1px solid var(--sl-border);
+    }
 }
 
 /* Colour themes (filter_shelllab/theme): explicit CSS variables without filter: invert(). */
