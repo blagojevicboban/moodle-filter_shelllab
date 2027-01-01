@@ -12,5 +12,11 @@ CONTRIBUTING.md export-ignore
 tests export-ignore
 lang/sr_lt export-ignore
 lang/sr_cr export-ignore
+lang/de export-ignore
+lang/es export-ignore
+lang/fr export-ignore
+lang/it export-ignore
+lang/pl export-ignore
+lang/pt export-ignore
 docs export-ignore
 TODO.md export-ignore
