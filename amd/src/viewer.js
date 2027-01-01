@@ -36,13 +36,14 @@ export const mount = (element, config, options = {}) =>
  * Mount every embedded exercise on the page.
  *
  * @param {Object} [work] class view and follow the teacher capabilities
+ * @param {?Object} [tutor] Lab Tutor config (local_labtutor), null when off
  */
-export const init = (work = {}) => {
+export const init = (work = {}, tutor = null) => {
     if (!document.querySelector('[data-shelllab]:not([data-shelllab-ready])')) {
         return;
     }
     import('filter_shelllab/viewer-lazy').then((mod) => {
-        mod.init(work);
+        mod.init(work, tutor);
         return null;
     }).catch(() => null);
 };

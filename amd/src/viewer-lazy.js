@@ -304,11 +304,71 @@ export const mount = async(element, config, options = {}) => {
 };
 
 /**
+ * Plain-text statement of a ShellLab exercise from its widget or preceding paragraph.
+ *
+ * @param {HTMLElement} element
+ * @param {HTMLElement} root
+ * @returns {string}
+ */
+const taskOf = (element, root) => {
+    const taskEl = root.querySelector('.shelllab-task, [data-region="task"]');
+    if (taskEl && taskEl.textContent.trim()) {
+        return taskEl.textContent.trim().slice(0, 1500);
+    }
+    const before = element.previousElementSibling;
+    return before && /^(P|H[1-6]|DIV)$/.test(before.tagName) && !before.querySelector('[data-shelllab]')
+        ? before.textContent.trim().slice(0, 1500) : '';
+};
+
+/**
+ * Mount the optional Lab Tutor character (local_labtutor) beside a ShellLab terminal.
+ *
+ * @param {HTMLElement} element
+ * @param {Object} widget
+ * @param {?Object} tutor
+ */
+const addTutor = async(element, widget, tutor) => {
+    if (!tutor || !widget || !widget.work || !widget.work.root) {
+        return;
+    }
+    const root = widget.work.root;
+    const task = taskOf(element, root);
+    try {
+        const {mount: mountTutor} = await import('local_labtutor/avatar');
+        await mountTutor(root, {
+            contextid: tutor.contextid,
+            kind: 'shelllab',
+            name: tutor.name,
+            ai: tutor.ai,
+            openquiz: tutor.openquiz || '',
+            speech: Boolean(tutor.speech),
+            speechlang: tutor.speechlang || '',
+            lang: () => 'Linux/Git',
+            getTask: () => task,
+            getWork: () => {
+                const sh = widget.shell ? widget.shell() : null;
+                const hist = sh && Array.isArray(sh.history) ? sh.history.slice(-30) : [];
+                return hist.join('\n').slice(0, 4000);
+            },
+            getProblem: () => {
+                const term = root.querySelector('.shelllab-term, .shelllab-output, [data-region="terminal"]');
+                const text = term ? term.textContent.trim() : '';
+                return text.length > 1000 ? text.slice(-1000) : text;
+            },
+            getOutcome: () => (root.querySelector('.alert-danger, .shelllab-err') ? 'error' : ''),
+        });
+    } catch (e) {
+        // Optional companion plugin: without local_labtutor the terminal works as before.
+    }
+};
+
+/**
  * Mount every embedded exercise on the page (elements with data-shelllab and the scenario in data-config).
  *
  * @param {Object} [work] the class view and follow the teacher: {contextid, share, view, broadcast, follow}
+ * @param {?Object} [tutor] Lab Tutor config (local_labtutor), null when off
  */
-export const init = (work = {}) => {
+export const init = (work = {}, tutor = null) => {
     document.querySelectorAll('[data-shelllab]:not([data-shelllab-ready])').forEach((element) => {
         element.dataset.shelllabReady = '1';
         const config = parseConfig(element.getAttribute('data-config'));
@@ -323,6 +383,7 @@ export const init = (work = {}) => {
             return;
         }
         mount(element, config).then((widget) => {
+            addTutor(element, widget, tutor);
             if (work && work.contextid) {
                 const original = JSON.stringify({k: widget.key, h: [], e: []});
                 return attach({work, adapter: {

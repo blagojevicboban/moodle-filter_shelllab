@@ -61,7 +61,9 @@ class text_filter extends \core_filters\text_filter {
                 $work['broadcast'] = has_capability('filter/shelllab:broadcast', $context);
                 $work['follow'] = !$work['broadcast'];
             }
-            $PAGE->requires->js_call_amd('filter_shelllab/viewer', 'init', [$work]);
+            // The tutor character (local_labtutor, optional): null when the plugin is missing or off on this page.
+            $tutor = class_exists('\\local_labtutor\\local\\tutor') ? \local_labtutor\local\tutor::config($context) : null;
+            $PAGE->requires->js_call_amd('filter_shelllab/viewer', 'init', [$work, $tutor]);
         }
         return $text;
     }
